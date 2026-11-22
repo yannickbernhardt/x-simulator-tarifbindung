@@ -90,6 +90,7 @@ Stand 26.10.2026, S. 9: Staat 101, Einkauf 80, Rest 30 Cent), Seiten in `public/
 |---|---|
 | Lehrkraft (Beamer) | `/gruppen?lehrer=<LEHRER_TOKEN>` → „Neue Gruppenwahl starten“ |
 | Klasse (QR-Code am Beamer) | `/gruppen/<code>`, ohne QR: `/gruppen` → Code eingeben |
+| Klasse (fester Link, z. B. als Material in Pult) | `/gruppen/jetzt` → zuletzt gestartete Gruppenwahl, ohne Code |
 
 Jede Person gibt ihren Vornamen ein und bekommt einen zufälligen Decknamen („Melancholische Bratwurst“)
 mit einer zufälligen Figur (Farbe, Form, Augen, Mund, Hut, Brille, Extra). Danach ein Profil mit sechs Fragen:

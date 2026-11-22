@@ -133,6 +133,8 @@ const k = {
   sitze: (c: string) => ["gruppen", c, "s"],
   tn: (c: string, pid: string) => ["gruppen", c, "p", pid],
   pos: (c: string, fid: string) => ["gruppen", c, "o", fid],
+  /* zuletzt gestartete Gruppenwahl – Ziel des festen Links /gruppen/jetzt (z. B. als Material in Pult) */
+  jetzt: ["gruppen_jetzt"],
 };
 const POS_CACHE_MS = 300;
 const versionHoch = (code: string) => [k.version(code), Date.now(), { expireIn: ABLAUF }] as const;
@@ -222,6 +224,12 @@ export async function gruppenRoute(req: Request, url: URL, pfad: string, lehrer:
     if (code !== seite[1]) return Response.redirect(new URL(`/gruppen/${code}${url.search}`, url), 302);
     return await h.statisch(lehrer ? "gruppen/beamer.html" : "gruppen/schueler.html");
   }
+  /* Fester Link: führt in die zuletzt gestartete Gruppenwahl, ohne Code; läuft sie nicht mehr, zur Code-Eingabe. */
+  if (req.method === "GET" && /^\/gruppen\/jetzt\/?$/.test(pfad)) {
+    const code = kv ? (await kv.get<string>(k.jetzt)).value : null;
+    const ziel = kv && code && (await holeRaum(kv, code)) ? `/gruppen/${code}` : "/gruppen";
+    return new Response(null, { status: 302, headers: { location: new URL(ziel + url.search, url).href, "cache-control": "no-store" } });
+  }
 
   if (!pfad.startsWith("/api/gruppen")) return null;
   if (!kv) return h.kvFehlt();
@@ -238,6 +246,7 @@ export async function gruppenRoute(req: Request, url: URL, pfad: string, lehrer:
     };
     await speichereRaum(kv, raum);
     await kv.set(...versionHoch(code));
+    await kv.set(k.jetzt, code, { expireIn: ABLAUF });
     return h.json({ code }, 201);
   }
 
