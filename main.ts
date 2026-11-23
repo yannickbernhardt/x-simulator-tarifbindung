@@ -573,6 +573,40 @@ type Vorlage = Omit<Raum, "pin" | "bild" | "erstellt" | "geaendert" | "vorlageSt
 
 const VORBEREITET: Vorlage[] = [
   {
+    /* Didaktische Reserve im UB „Plakette oder Mängelbericht?“ (KFZU2, 27.11.2026): klassisches Exit-Ticket als Post.
+       Für die Parallelklasse in der Verwaltung „Für andere Klasse kopieren“. */
+    code: "kfzu2-exit",
+    titel: "Exit-Ticket: HU-Tag",
+    klasse: "KFZU2",
+    status: "offen",
+    pin: {
+      name: "Politik KFZ",
+      handle: "PolitikBKTL",
+      e: "🎫",
+      c: "#F4B43A",
+      verifiziert: true,
+      text:
+        "🎫 Exit-Ticket zum HU-Tag\n\nSchreiben Sie einen Post. Beginnen Sie mit einem oder mehreren Satzanfängen:\n✅ Das nehme ich mit: …\n❓ Das ist noch unklar: …\n🤔 Das verstehe ich noch nicht ganz: …\n\nWählen Sie einen Spitznamen, nicht Ihren echten Namen. 👇 #Plakette",
+      alt: "",
+    },
+    kriterien: [
+      "Nennt etwas, das hängen geblieben ist",
+      "Nennt etwas, das noch unklar ist",
+      "Bezieht sich auf Prüfpunkte oder Mängelklassen",
+    ],
+    zahlen: [],
+    eh: `## Erwartete Posts
+- ✅ „Das nehme ich mit: Ein Zitat ist kein Beleg.“
+- ✅ „Das nehme ich mit: Plakette heißt gut gebaut, nicht: Ich bin dafür.“
+- ✅ „Das nehme ich mit: Ein Argument braucht Behauptung, Begründung und Beleg.“
+- ❓ „Das ist noch unklar: Wann ist ein Mangel gering und wann erheblich?“
+- 🤔 „Das verstehe ich noch nicht ganz: Wo finde ich einen guten Beleg?“
+
+## Was daraus folgt
+- Häufige Unklarheiten zu Beginn der Debattenstunde aufgreifen
+- Mängelklassen noch einmal am Prüfbericht zeigen, falls „gering“ und „erheblich“ unklar sind`,
+  },
+  {
     code: "kfz-tankrabatt",
     titel: "Aufgabe 3: Ist der Tankrabatt sein Geld wert?",
     klasse: "KFZ",
