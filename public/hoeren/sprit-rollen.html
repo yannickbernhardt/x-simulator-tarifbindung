@@ -23,6 +23,7 @@
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --font-text: Georgia, "Times New Roman", serif;
   --font-ar: "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-pa: "Gurmukhi Sangam MN", "Gurmukhi MN", "Noto Sans Gurmukhi", Raavi, "Nirmala UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -58,10 +59,11 @@ h2 { font-size: 27px; line-height: 1.15; margin: 0; }
   background: var(--pale); background: color-mix(in srgb, var(--f) 14%, var(--surface)); }
 .erfunden { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 
-.sprache { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.sprache { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .lang { font: inherit; font-size: 16px; font-weight: 600; padding: 10px 8px; border: none; background: var(--surface); color: var(--ink); cursor: pointer; }
 .lang + .lang { border-left: 1px solid var(--line); }
 .lang[lang="ar"] { font-family: var(--font-ar); font-size: 18px; line-height: 1.2; }
+.lang[lang="pa"] { font-family: var(--font-pa); font-size: 17px; line-height: 1.2; }
 .lang[aria-pressed="true"] { background: var(--navy); color: var(--paper); }
 
 .player { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
@@ -86,6 +88,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; height:
 .skript p b { font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
 .skript[lang="ar"] p { font-family: var(--font-ar); font-size: 19px; line-height: 1.85; }
 .skript[lang="ar"] p b { font-family: var(--font-ar); font-size: 16px; }
+.skript[lang="pa"] p { font-family: var(--font-pa); font-size: 18px; line-height: 1.8; }
+.skript[lang="pa"] p b { font-family: var(--font-pa); font-size: 15px; }
 .skript p[dir="ltr"] { font-family: var(--font-ui); font-size: 15px; line-height: 1.5; background: var(--pale); border-radius: 8px; padding: 8px 10px; }
 .skript p[dir="ltr"] b { font-family: var(--font-ui); font-size: 14px; }
 
@@ -225,6 +229,7 @@ footer p { margin: 0; }
     <div class="sprache" role="group" aria-label="Sprache der Hörfassung">
       <button class="lang" type="button" data-lang="de" aria-pressed="true">Deutsch</button>
       <button class="lang" type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+      <button class="lang" type="button" data-lang="pa" aria-pressed="false" lang="pa">ਪੰਜਾਬੀ</button>
     </div>
     <div class="player">
       <button class="play" type="button" aria-label="SPD abspielen"></button>
@@ -278,6 +283,24 @@ footer p { margin: 0; }
           <p><b>يانا:</b> ضريبة الطاقة، وسعر ثاني أكسيد الكربون، وضريبة القيمة المضافة. حتى نهاية ديسمبر خُفّضت ضريبة الطاقة بمقدار أربعة عشر سنتًا لكل لتر. هذا هو خصم الوقود.</p>
           <p><b>السيد برنهارت:</b> شكرًا يا يانا. وأنتم في المجموعة: ضعوا علامة على البطاقة عند ما هو مهم بالنسبة للحزب. أين يقف الحزب من السقف؟</p>
           <p dir="ltr" lang="de"><b>السيد برنهارت:</b> Wichtige Wörter auf Deutsch: Marge, Fraktionsvize, Entwurf, Tankrabatt.</p>
+      </div>
+      <div class="skript" data-lang="pa" lang="pa" hidden>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਅੱਜ ਮੈਂ ਯਾਨਾ ਨਾਲ ਗੱਲ ਕਰ ਰਿਹਾ ਹਾਂ। ਉਹ ਬਰਲਿਨ ਵਿੱਚ ਸਾਡੀ ਰਿਪੋਰਟਰ ਹੈ। ਯਾਨਾ, ਅੱਜ ਗੱਲ SPD ਦੀ ਹੈ। ਇਹ ਕਿਹੜੀ ਪਾਰਟੀ ਹੈ?</p>
+          <p><b>ਯਾਨਾ:</b> SPD, CDU ਅਤੇ CSU ਨਾਲ ਮਿਲ ਕੇ ਜਰਮਨੀ ਦੀ ਸਰਕਾਰ ਚਲਾਉਂਦੀ ਹੈ। ਪਾਰਟੀ ਦੇ ਦੋ ਪ੍ਰਧਾਨ ਹਨ: ਬੈਰਬਲ ਬਾਸ ਅਤੇ ਲਾਰਸ ਕਲਿੰਗਬਾਈਲ। ਕਲਿੰਗਬਾਈਲ ਵਿੱਤ ਮੰਤਰੀ ਵੀ ਹਨ। ਉਨ੍ਹਾਂ ਦਾ ਮੰਤਰਾਲਾ ਯੋਜਨਾ ਬਣਾਉਂਦਾ ਹੈ ਕਿ ਸਰਕਾਰ ਕਿੰਨਾ ਪੈਸਾ ਇਕੱਠਾ ਕਰੇਗੀ ਅਤੇ ਕਿੰਨਾ ਖ਼ਰਚ ਕਰੇਗੀ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਤੇਲ ਦੀ ਕੀਮਤ ਦੀ ਹੱਦ ਬਾਰੇ SPD ਕੀ ਕਹਿੰਦੀ ਹੈ?</p>
+          <p><b>ਯਾਨਾ:</b> ਆਰਮਾਂਡ ਤਸੋਰਨ ਬੁੰਡਸਟਾਗ, ਯਾਨੀ ਜਰਮਨ ਪਾਰਲੀਮੈਂਟ, ਵਿੱਚ SPD ਦੇ ਮੈਂਬਰਾਂ ਦੇ ਉਪ-ਨੇਤਾ ਹਨ। ਉਨ੍ਹਾਂ ਨੇ ਦੋ ਨਵੰਬਰ ਨੂੰ ਕਿਹਾ: “ਅਸਲ ਗੱਲ ਇਹ ਹੈ ਕਿ ਅਖ਼ੀਰ ਵਿੱਚ ਗਾਹਕਾਂ ਦੇ ਹੱਥ ਕੀ ਆਉਂਦਾ ਹੈ।” ਉਹ ਕਾਨੂੰਨ ਦੇ ਡਰਾਫ਼ਟ ਨੂੰ ਇਸ ਗੱਲ ਨਾਲ ਪਰਖਣਾ ਚਾਹੁੰਦੇ ਹਨ ਕਿ ਕੀ ਇਹ “ਤੇਲ ਕੰਪਨੀਆਂ ਦੇ ਮਾਰਜਿਨ ਨੂੰ ਅਸਰਦਾਰ ਢੰਗ ਨਾਲ ਸੀਮਤ ਕਰਦਾ ਹੈ ਅਤੇ ਲੋਕਾਂ ਨੂੰ ਸਾਫ਼ ਮਹਿਸੂਸ ਹੋਣ ਵਾਲੀ ਰਾਹਤ ਦਿੰਦਾ ਹੈ”।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਮਾਰਜਿਨ, ਜਰਮਨ ਵਿੱਚ “ਮਾਰਸ਼ੇ”, ਇਹ ਕੀ ਹੁੰਦਾ ਹੈ?</p>
+          <p><b>ਯਾਨਾ:</b> ਉਹ ਪੈਸਾ, ਜੋ ਕੋਈ ਕੰਪਨੀ ਇੱਕ ਲੀਟਰ 'ਤੇ ਕਮਾਉਂਦੀ ਹੈ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਅਤੇ ਵਿੱਤ ਮੰਤਰਾਲਾ?</p>
+          <p><b>ਯਾਨਾ:</b> ZDF ਟੀਵੀ ਦੇ ਮੁਤਾਬਕ, ਮੰਤਰਾਲਾ “ਬੇਹਿਸਾਬ ਕੀਮਤਾਂ ਵਧਾ ਕੇ ਪੈਟਰੋਲ ਪੰਪਾਂ 'ਤੇ ਲੁੱਟ” ਨੂੰ ਰੋਕਣਾ ਚਾਹੁੰਦਾ ਹੈ। ਅਤੇ ਉਹ ਚਿਤਾਵਨੀ ਦਿੰਦਾ ਹੈ: ਵੱਡੀਆਂ ਕੰਪਨੀਆਂ ਚਾਲਾਂ ਚੱਲ ਕੇ ਇਸ ਹੱਦ ਤੋਂ ਬਚ ਸਕਦੀਆਂ ਹਨ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਪਰ ਪਹਿਲਾ ਡਰਾਫ਼ਟ ਆਰਥਿਕ ਮਾਮਲਿਆਂ ਦੇ ਮੰਤਰਾਲੇ ਨੇ ਲਿਖਿਆ ਸੀ, ਯਾਨੀ CDU ਦੀ ਕਾਤੇਰੀਨਾ ਰਾਈਸ਼ੇ ਨੇ।</p>
+          <p><b>ਯਾਨਾ:</b> ਬਿਲਕੁਲ। ਅਖ਼ਬਾਰ “ਸ਼ਟੁਟਗਾਰਟਰ ਤਸਾਈਟੁੰਗ” ਦੇ ਮੁਤਾਬਕ, SPD ਦੀ ਆਂਕੇ ਰੇਲਿੰਗਰ ਨੇ, ਜੋ ਜ਼ਾਰਲੈਂਡ ਸੂਬੇ ਦੀ ਮੁੱਖ ਮੰਤਰੀ ਹਨ, ਇਸ ਡਰਾਫ਼ਟ ਨੂੰ “ਤੇਲ ਦੀ ਕੀਮਤ ਦੀ ਹੱਦ ਨੂੰ ਰੋਕਣ ਵਾਲਾ ਕਾਨੂੰਨ” ਕਿਹਾ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਅਤੇ ਅਠਾਰਾਂ ਨਵੰਬਰ ਨੂੰ ਕੀ ਹੋਇਆ?</p>
+          <p><b>ਯਾਨਾ:</b> ਸਤਾਰਾਂ ਤੋਂ ਅਠਾਰਾਂ ਨਵੰਬਰ ਦੀ ਰਾਤ ਨੂੰ ਸਰਕਾਰੀ ਗੱਠਜੋੜ ਨੇ ਸਮਝੌਤਾ ਕਰ ਲਿਆ: ਕੀਮਤ ਦੀ ਹੱਦ ਇੱਕ ਜਨਵਰੀ 2027 ਤੋਂ ਲਾਗੂ ਹੋਣੀ ਹੈ, ਪਹਿਲਾਂ ਤਿੰਨ ਮਹੀਨਿਆਂ ਲਈ। ਇਹ ਹੱਦ ਕਿੰਨੀ ਹੋਵੇਗੀ, ਇਹ ਅਜੇ ਤੈਅ ਨਹੀਂ। ਦੋ ਦਸੰਬਰ ਨੂੰ ਕੈਬਨਿਟ ਫ਼ੈਸਲਾ ਕਰੇਗੀ, ਉਸ ਤੋਂ ਬਾਅਦ ਬੁੰਡਸਟਾਗ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਇੱਕ ਆਖ਼ਰੀ ਸਵਾਲ: ਹਰ ਲੀਟਰ ਵਿੱਚੋਂ ਸਰਕਾਰ ਨੂੰ ਕੀ ਮਿਲਦਾ ਹੈ?</p>
+          <p><b>ਯਾਨਾ:</b> ਐਨਰਜੀ ਟੈਕਸ, CO2 ਦੀ ਕੀਮਤ ਅਤੇ ਸੇਲਜ਼ ਟੈਕਸ। ਦਸੰਬਰ ਦੇ ਅੰਤ ਤੱਕ ਐਨਰਜੀ ਟੈਕਸ ਚੌਦਾਂ ਸੈਂਟ ਪ੍ਰਤੀ ਲੀਟਰ ਘਟਾਇਆ ਗਿਆ ਹੈ। ਇਸ ਨੂੰ “ਟਾਂਕਰਾਬਾਟ” ਕਹਿੰਦੇ ਹਨ, ਯਾਨੀ ਤੇਲ 'ਤੇ ਛੋਟ।</p>
+          <p><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> ਸ਼ੁਕਰੀਆ, ਯਾਨਾ। ਅਤੇ ਤੁਸੀਂ ਆਪਣੇ ਗਰੁੱਪ ਵਿੱਚ: ਕਾਰਡ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਓ ਕਿ SPD ਲਈ ਕੀ ਜ਼ਰੂਰੀ ਹੈ। ਕੀਮਤ ਦੀ ਹੱਦ ਬਾਰੇ SPD ਦਾ ਪੱਖ ਕੀ ਹੈ?</p>
+          <p dir="ltr" lang="de"><b>ਹੈਰ ਬਰਨਹਾਰਟ:</b> Wichtige Wörter auf Deutsch: Marge, Fraktionsvize, Entwurf, Tankrabatt.</p>
       </div>
     </details>
     <a class="mehr" href="https://www.zdfheute.de/wirtschaft/spritpreisdeckel-tanken-klingbeil-100.html" target="_blank" rel="noopener">
@@ -690,7 +713,7 @@ footer p { margin: 0; }
   'use strict';
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   var PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
-  var SPRACHE = { de: 'Deutsch', ar: 'Arabisch' };
+  var SPRACHE = { de: 'Deutsch', ar: 'Arabisch', pa: 'Punjabi' };
   function zeit(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   var audios = [];
 
