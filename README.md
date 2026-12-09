@@ -103,7 +103,14 @@ Der Rückblick am Beamer im Look eines Musik-Jahresrückblicks (nach einer Bilds
 Logo, kein Name, keine Bilder oder Texte des Vorbilds): Einstieg, hochzählende Zahl der Vermutungen, ein
 Folienpäckchen zum Aufreißen, vier Sammelkarten (häufigste Vermutung, Platz 2 und 3; umgedreht die Top 5) und eine
 Glitzerkarte „Der Steckbrief der Klasse“. Bedienung: Pfeil rechts, Leertaste oder Klick weiter, Pfeil links oder
-Klick am linken Rand zurück, U oder Klick auf die Karte dreht sie um, B schwarz, F Vollbild, Esc zurück zum QR-Code.
+Klick am linken Rand zurück, U oder Klick auf die Karte dreht sie um, S Soundtrack, B schwarz, F Vollbild, Esc zurück zum
+QR-Code.
+Nach der Glitzerkarte (oder direkt mit S) folgt der „Soundtrack der Stunde“ als Reflexion: Der Beamer zeigt eine
+Playlist in der Desktop-Ansicht einer Musik-App, alle Handys bekommen sie automatisch und wählen mit einem Tippen
+„ihren“ Song (Wechsel erlaubt). Der Beamer zählt live mit, der nächste Klick sortiert nach Stimmen. Die 20 Songs mit
+Bedeutung für die Stunde stehen in `public/steckbrief/songs.json` (`{name}` wird durch den Namen der Person ersetzt),
+die Cover sind eigene Muster aus `public/steckbrief/cover.js`, keine Plattencover. In der Freigabe lässt sich die
+Songwahl schließen.
 Server in `steckbrief.ts`, Seiten in `public/steckbrief/`, Schrift Archivo mit Breitenachse (SIL OFL,
 `public/steckbrief/fonts/OFL.txt`).
 

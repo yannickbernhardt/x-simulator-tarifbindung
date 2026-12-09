@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#121212">
 <title>Steckbrief</title>
 <link rel="icon" href="/favicon.svg">
+<script src="/steckbrief/cover.js"></script>
 <style>
 /* Steckbrief am Handy im Look einer Musik-Streaming-App: großes Cover mit Farbverlauf, Karten auf Dunkel,
    grüner Knopf. Kein Logo, kein Name, keine Bilder oder Texte eines Vorbilds. Schrift: Hanken Grotesk (SIL OFL). */
@@ -85,6 +86,53 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
 .aendern:hover { box-shadow: inset 0 0 0 1px #fff; }
 .zentriert { min-height: 70vh; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px 0; }
 .zentriert a { color: #fff; }
+/* Soundtrack der Stunde: Playlist wie in einer Musik-App (eigene Cover, eigene Symbole) */
+.sound { margin: 0 -16px; }
+.s-kopf { padding: calc(14px + env(safe-area-inset-top)) 16px 4px; background: linear-gradient(180deg, #5b3fd6 0, #2c1f6b 52%, var(--bg) 100%); }
+.s-zurueck { border: 0; background: rgba(0, 0, 0, .35); color: #fff; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; }
+.s-zurueck svg { width: 20px; height: 20px; }
+.s-cover { width: min(62vw, 250px); aspect-ratio: 1; margin: 18px auto 0; box-shadow: 0 8px 40px rgba(0, 0, 0, .55); }
+.mosaik { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+.mosaik span { display: block; overflow: hidden; }
+.mosaik svg, .s-c svg { display: block; width: 100%; height: 100%; }
+.s-titel { margin: 20px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.s-text { margin: 6px 0 0; font-size: 14px; color: var(--grau); line-height: 1.45; }
+.s-meta { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.s-meta .ava { width: 24px; height: 24px; border-radius: 50%; background: var(--gruen); color: #000; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.s-meta .g { color: var(--grau); font-weight: 400; }
+.s-aktionen { display: flex; align-items: center; gap: 22px; margin: 8px 0 2px; color: var(--grau); }
+.s-aktionen svg { width: 24px; height: 24px; display: block; }
+.s-aktionen .rechts { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.s-play { width: 52px; height: 52px; border-radius: 50%; background: var(--gruen); display: grid; place-items: center; color: #000; }
+.s-play svg { width: 22px; height: 22px; }
+.s-zu { margin: 8px 16px 0; padding: 10px 12px; border-radius: 6px; background: #2a2a2a; font-size: 14px; color: var(--grau); }
+.s-liste { list-style: none; margin: 0; padding: 4px 0 calc(110px + env(safe-area-inset-bottom)); }
+.s-zeile { width: 100%; display: grid; grid-template-columns: 52px 1fr 30px; gap: 12px; align-items: center; text-align: left; border: 0; background: none; padding: 8px 16px; border-radius: 0; }
+.s-zeile:active { background: #1f1f1f; }
+.s-c { width: 52px; height: 52px; overflow: hidden; border-radius: 2px; }
+.s-t { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: #fff; }
+.s-a { display: block; font-size: 13.5px; color: var(--grau); line-height: 1.3; }
+.s-h { display: block; font-size: 13.5px; color: #dcdcdc; line-height: 1.35; margin-top: 3px; }
+.s-zeile[aria-pressed="true"] .s-t { color: var(--gruen); }
+.s-wahl { width: 26px; height: 26px; color: var(--grau); }
+.s-wahl svg { width: 100%; height: 100%; display: block; }
+.s-zeile[aria-pressed="true"] .s-wahl { color: var(--gruen); }
+.s-mini { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; max-width: 544px; margin: 0 auto; display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px 10px 8px; border-radius: 6px; background: #3b2a7a; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); overflow: hidden; }
+.s-mini .s-c { width: 40px; height: 40px; border-radius: 4px; }
+.s-mini b { display: block; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-mini small { display: block; font-size: 12.5px; color: #d4d0ee; }
+.s-mini .ok { color: var(--gruen); display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.s-mini .ok svg { width: 22px; height: 22px; }
+.s-mini .balken { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; background: rgba(255, 255, 255, .25); border-radius: 1px; overflow: hidden; }
+.s-mini .balken i { display: block; height: 100%; width: 0; background: #fff; animation: lauf 40s linear infinite; }
+@keyframes lauf { to { width: 100%; } }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.eq i { width: 3px; background: var(--gruen); animation: eq .9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { from { height: 3px; } to { height: 12px; } }
+.s-toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: #fff; color: #000; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zum-sound { margin-top: 14px; border: 0; border-radius: 999px; padding: 14px 18px; width: 100%; background: var(--gruen); color: #000; font-weight: 800; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .s-mini .balken i, .eq i { animation: none; } .eq i { height: 9px; } }
 </style>
 </head>
 <body>
@@ -111,6 +159,35 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     <p class="kontext">Lassen Sie diese Seite offen. Sie brauchen Ihren Steckbrief gleich in der Gruppe.</p>
     <div class="zeilen" id="zeilen"></div>
     <button class="aendern" id="aendern" type="button">Ändern</button>
+    <button class="zum-sound" id="zumSound" type="button" hidden>Zum Soundtrack der Stunde</button>
+  </section>
+
+  <section id="sound" class="sound" hidden>
+    <div class="s-kopf">
+      <button class="s-zurueck" id="zumSteckbrief" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ihr Steckbrief</button>
+      <div class="s-cover" id="sCover"></div>
+      <h1 class="s-titel">Soundtrack der Stunde</h1>
+      <p class="s-text">Welcher Song lief heute bei Ihnen? Tippen Sie auf Ihren Song. Bis zum Schluss können Sie wechseln.</p>
+      <p class="s-meta"><span class="ava" aria-hidden="true">♪</span>Ihre Klasse<span class="g"><span class="punkt"></span><span id="sAnzahl">20</span> Songs</span></p>
+      <div class="s-aktionen" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v8.5M8.5 12.5L12 16l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+        <div class="rechts">
+          <svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 4.5S14.5 17 17 17h4M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M13.6 8.4C14.5 7.5 15.6 7 17 7h4M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="s-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <p class="s-zu" id="sZu" hidden>Die Songwahl ist geschlossen.</p>
+    <ol class="s-liste" id="sListe"></ol>
+    <div class="s-mini" id="sMini" hidden>
+      <span class="s-c" id="miniCover"></span>
+      <span><b id="miniTitel"></b><small id="miniKuenstler"></small></span>
+      <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ihr Song</span>
+      <span class="balken" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="s-toast" id="sToast" role="status" hidden></div>
   </section>
 
   <section id="zu" class="zentriert" hidden>
@@ -133,7 +210,7 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     for (var i = 0; i < 12; i++) s += z[b[i] % z.length];
     return s;
   }
-  function zeige(id) { ['laden', 'ausfuellen', 'fertig', 'zu'].forEach(function (x) { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+  function zeige(id) { ['laden', 'ausfuellen', 'fertig', 'zu', 'sound'].forEach(function (x) { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
 
   var daten = lesen() || { pid: neuePid(), v: ['', '', '', ''], g: ['', '', '', ''], gesendet: false };
   if (!/^[a-z0-9]{12}$/.test(daten.pid || '')) daten.pid = neuePid();
@@ -179,9 +256,106 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     st.classList.toggle('warn', !gesendet);
     $('#statusText').textContent = hinweis || (gesendet ? 'Gesendet. Schauen Sie gleich nach vorn.' : 'Nicht gesendet.');
     $('#aendern').hidden = !info.offen;
+    $('#zumSound').hidden = !info.soundtrack;
     if (!speicherOk) $('#statusText').textContent += ' Bitte diese Seite nicht neu laden.';
     zeige('fertig');
   }
+
+  /* ---------- Soundtrack der Stunde ---------- */
+  var songs = null, toastTimer = null;
+  var HAKEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var MEHR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>';
+  function songsLaden() {
+    if (songs) return Promise.resolve(songs);
+    return fetch('/steckbrief/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
+  }
+  function bedeutung(s) { return s.h.replace('{name}', info.name); }
+  function toast(text) {
+    var t = $('#sToast');
+    t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+  function soundMarkieren() {
+    Array.prototype.forEach.call(document.querySelectorAll('.s-zeile'), function (b) {
+      var an = Number(b.dataset.i) === daten.song;
+      b.setAttribute('aria-pressed', String(an));
+      b.querySelector('.s-wahl').innerHTML = an ? HAKEN : MEHR;
+      var t = b.querySelector('.s-t');
+      t.innerHTML = (an ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '');
+      t.appendChild(document.createTextNode(songs[Number(b.dataset.i)].t));
+    });
+    var mini = $('#sMini');
+    if (typeof daten.song === 'number' && songs[daten.song]) {
+      var s = songs[daten.song];
+      $('#miniCover').innerHTML = SoundtrackCover.song(daten.song);
+      $('#miniTitel').textContent = s.t;
+      $('#miniKuenstler').textContent = s.a;
+      mini.hidden = false;
+    } else mini.hidden = true;
+  }
+  function soundBauen() {
+    $('#sCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#sAnzahl').textContent = songs.length;
+    var liste = $('#sListe');
+    liste.innerHTML = '';
+    songs.forEach(function (s, i) {
+      var li = document.createElement('li');
+      li.innerHTML = '<button class="s-zeile" type="button" data-i="' + i + '" aria-pressed="false"><span class="s-c">' + SoundtrackCover.song(i) +
+        '</span><span><span class="s-t"></span><span class="s-a"></span><span class="s-h"></span></span><span class="s-wahl"></span></button>';
+      li.querySelector('.s-a').textContent = s.a;
+      li.querySelector('.s-h').textContent = bedeutung(s);
+      li.querySelector('button').addEventListener('click', function () { waehlen(i); });
+      liste.appendChild(li);
+    });
+    $('#sZu').hidden = !!info.soundtrack;
+    soundMarkieren();
+  }
+  function soundZeigen() { songsLaden().then(function () { soundBauen(); zeige('sound'); }).catch(function () {}); }
+  function waehlen(i) {
+    if (!info.soundtrack) { toast('Die Songwahl ist geschlossen.'); return; }
+    var vorher = daten.song;
+    daten.song = i; schreiben(daten); soundMarkieren();
+    toast('Ihr Song: ' + songs[i].t);
+    fetch('/api/steckbrief/' + code + '/song', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pid: daten.pid, song: i }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (a) {
+        if (a.ok) return;
+        if (a.status === 409) { info.soundtrack = false; $('#sZu').hidden = false; }
+        daten.song = vorher; schreiben(daten); soundMarkieren();
+        toast(a.j.error || 'Das hat nicht geklappt.');
+      })
+      .catch(function () { daten.song = vorher; schreiben(daten); soundMarkieren(); toast('Keine Verbindung. Bitte noch einmal tippen.'); });
+  }
+  /* Zurück zum eigenen Steckbrief, je nach Stand */
+  function heimZeigen() {
+    var hatEtwas = daten.v.some(function (x) { return (x || '').trim(); }) || daten.g.some(function (x) { return (x || '').trim(); });
+    if (daten.gesendet) return steckbriefZeigen(true, info.offen ? null : 'Gesendet.');
+    if (!info.offen) {
+      if (hatEtwas) return steckbriefZeigen(false, 'Nicht gesendet, der Steckbrief ist schon geschlossen. Ihre Notizen sind trotzdem hier.');
+      return zeige('zu');
+    }
+    formularBauen();
+    zeige('ausfuellen');
+  }
+  /* Alle drei Sekunden nachsehen, ob die Lehrkraft die Songwahl geöffnet hat */
+  function pruefen() {
+    if (!info || document.hidden) return;
+    fetch('/api/steckbrief/' + code + '/zustand', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        var war = !!info.soundtrack;
+        info.offen = j.offen; info.soundtrack = !!j.soundtrack;
+        $('#zumSound').hidden = !info.soundtrack;
+        if (info.soundtrack && !war) soundZeigen();
+        if (!$('#sound').hidden) $('#sZu').hidden = info.soundtrack;
+      })
+      .catch(function () {});
+  }
+  $('#zumSteckbrief').addEventListener('click', heimZeigen);
+  $('#zumSound').addEventListener('click', soundZeigen);
+  setInterval(pruefen, 3000);
 
   var nochmal = false;
   $('#form').addEventListener('submit', function (e) {
@@ -226,14 +400,8 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
       document.title = 'Steckbrief: Wer ist ' + info.name + '?';
       $('#coverTitel').textContent = 'Wer ist ' + info.name + '?';
       $('#titel').textContent = 'Steckbrief: ' + info.name;
-      var hatEtwas = daten.v.some(function (x) { return (x || '').trim(); }) || daten.g.some(function (x) { return (x || '').trim(); });
-      if (daten.gesendet) return steckbriefZeigen(true, info.offen ? null : 'Gesendet.');
-      if (!info.offen) {
-        if (hatEtwas) return steckbriefZeigen(false, 'Nicht gesendet, der Steckbrief ist schon geschlossen. Ihre Notizen sind trotzdem hier.');
-        return zeige('zu');
-      }
-      formularBauen();
-      zeige('ausfuellen');
+      if (info.soundtrack) return soundZeigen();
+      heimZeigen();
     })
     .catch(function () {
       $('#zuTitel').textContent = 'Keine Verbindung.';

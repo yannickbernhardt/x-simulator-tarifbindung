@@ -11,7 +11,11 @@
  * Die Klasse öffnet /steckbrief/<code> (QR-Code am Beamer) und vermutet zu vier Fragen. Zum Server gehen nur die
  * Vermutungen. Die Begründungen („Woran sehe ich das?“) bleiben auf dem Handy, dort steht danach der eigene
  * Steckbrief für die Gruppenarbeit. Es werden keine Namen erhoben. Alles läuft nach 12 Stunden ab.
+ *
+ * Zum Schluss öffnet der Beamer den „Soundtrack der Stunde“: Jedes Handy wählt einen Song aus
+ * public/steckbrief/songs.json, der Beamer zeigt live, wie oft jeder gewählt wurde.
  */
+import SONGS from "./public/steckbrief/songs.json" with { type: "json" };
 
 const ABLAUF = 12 * 60 * 60 * 1000;
 const RAUM_CACHE_MS = 700;
@@ -27,8 +31,10 @@ type Raum = {
   offen: boolean;
   aus: string[][]; // je Frage die ausgeblendeten Gruppen (Schlüssel)
   erstellt: number;
+  soundtrack?: boolean; // Songwahl am Ende der Stunde offen
 };
 type Abgabe = { pid: string; v: string[]; ts: number };
+type Stimme = { pid: string; s: number; ts: number };
 export type Gruppe = { schluessel: string; text: string; anzahl: number; aus: boolean };
 
 type Helfer = {
@@ -50,6 +56,7 @@ const k = {
   raum: (c: string) => ["steckbrief", c],
   version: (c: string) => ["steckbrief", c, "v"],
   abgabe: (c: string, pid: string) => ["steckbrief", c, "a", pid],
+  stimme: (c: string, pid: string) => ["steckbrief", c, "s", pid],
 };
 const versionHoch = (code: string) => [k.version(code), Date.now(), { expireIn: ABLAUF }] as const;
 
@@ -157,10 +164,12 @@ export function gruppieren(texte: string[], aus: string[] = []): Gruppe[] {
 /* ---------- Zwischenspeicher dieser Instanz ---------- */
 const raumCache = new Map<string, { zeit: number; raum: Raum | null }>();
 const abgabenCache = new Map<string, { vs: string | null; liste: Abgabe[]; zeit: number }>();
+const stimmenCache = new Map<string, { vs: string | null; liste: Stimme[]; zeit: number }>();
 function aufraeumen() {
   const grenze = Date.now() - ABLAUF;
   for (const [c, r] of raumCache) if (r.zeit < grenze) raumCache.delete(c);
   for (const [c, a] of abgabenCache) if (a.zeit < grenze) abgabenCache.delete(c);
+  for (const [c, a] of stimmenCache) if (a.zeit < grenze) stimmenCache.delete(c);
 }
 async function holeRaum(kv: Deno.Kv, code: string): Promise<Raum | null> {
   if (!codeOk(code)) return null;
@@ -187,10 +196,25 @@ async function abgaben(kv: Deno.Kv, code: string): Promise<Abgabe[]> {
   return liste;
 }
 
-function stand(raum: Raum, liste: Abgabe[]) {
+async function stimmen(kv: Deno.Kv, code: string): Promise<Stimme[]> {
+  const vs = (await kv.get(k.version(code))).versionstamp;
+  const c = stimmenCache.get(code);
+  if (c && c.vs === vs) return c.liste;
+  const liste: Stimme[] = [];
+  for await (const e of kv.list<Stimme>({ prefix: ["steckbrief", code, "s"] })) liste.push(e.value);
+  stimmenCache.set(code, { vs, liste, zeit: Date.now() });
+  return liste;
+}
+
+function stand(raum: Raum, liste: Abgabe[], wahl: Stimme[]) {
   const gruppen: Gruppe[][] = [];
   for (let i = 0; i < FRAGEN; i++) gruppen.push(gruppieren(liste.map((a) => a.v[i] ?? ""), raum.aus[i] ?? []));
-  return { raum, fragen: fragen(raum.pronomen), kurz: KURZ, n: liste.length, gruppen };
+  const songs = SONGS.map(() => 0);
+  for (const st of wahl) if (st.s >= 0 && st.s < songs.length) songs[st.s]++;
+  return {
+    raum, fragen: fragen(raum.pronomen), kurz: KURZ, n: liste.length, gruppen,
+    soundtrack: raum.soundtrack === true, songs, stimmen: wahl.length,
+  };
 }
 
 function einzeilig(x: unknown, max: number): string {
@@ -240,19 +264,23 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
 
   /* ---------- Lehrkraft: Stand mit allen Gruppen ---------- */
   if (aktion === "lehrer" && req.method === "GET") {
-    return h.json(stand(raum, await abgaben(kv, code)));
+    return h.json(stand(raum, await abgaben(kv, code), await stimmen(kv, code)));
   }
 
-  /* ---------- Lehrkraft: Freigabe, Abgabe auf/zu, Löschen ---------- */
+  /* ---------- Lehrkraft: Freigabe, Abgabe auf/zu, Soundtrack auf/zu, Löschen ---------- */
   if (aktion === "steuer" && req.method === "POST") {
     const b = await h.leseBody(req);
     if (!b) return h.fehler("Konnte die Anfrage nicht lesen.");
     const neu: Raum = { ...raum, aus: raum.aus.map((x) => [...x]) };
     if (b.loeschen === true) {
       for await (const e of kv.list({ prefix: ["steckbrief", code, "a"] })) await kv.delete(e.key);
+      for await (const e of kv.list({ prefix: ["steckbrief", code, "s"] })) await kv.delete(e.key);
       neu.aus = [[], [], [], []];
+      neu.soundtrack = false;
     } else if (typeof b.offen === "boolean") {
       neu.offen = b.offen;
+    } else if (typeof b.soundtrack === "boolean") {
+      neu.soundtrack = b.soundtrack;
     } else if (Number.isInteger(b.frage) && (b.frage as number) >= 0 && (b.frage as number) < FRAGEN &&
       typeof b.schluessel === "string" && typeof b.aus === "boolean") {
       const i = b.frage as number, s = einzeilig(b.schluessel, 200);
@@ -262,12 +290,31 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
     } else return h.fehler("Unbekannte Steuerung.");
     await speichereRaum(kv, neu);
     await kv.set(...versionHoch(code));
-    return h.json(stand(neu, await abgaben(kv, code)));
+    return h.json(stand(neu, await abgaben(kv, code), await stimmen(kv, code)));
   }
 
   /* ---------- Schüler*innen ---------- */
   if (aktion === "zustand" && req.method === "GET") {
-    return h.json({ name: raum.name, pronomen: raum.pronomen, fragen: fragen(raum.pronomen), kurz: KURZ, offen: raum.offen });
+    return h.json({
+      name: raum.name, pronomen: raum.pronomen, fragen: fragen(raum.pronomen), kurz: KURZ, offen: raum.offen,
+      soundtrack: raum.soundtrack === true,
+    });
+  }
+
+  /* Soundtrack der Stunde: ein Song je Handy, Wechsel erlaubt, solange die Wahl offen ist */
+  if (aktion === "song" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    if (raum.soundtrack !== true) return h.fehler("Die Songwahl ist gerade nicht offen.", 409);
+    const s = b.song;
+    if (!Number.isInteger(s) || (s as number) < 0 || (s as number) >= SONGS.length) return h.fehler("Diesen Song gibt es nicht.");
+    const pid = b.pid as string;
+    const schluessel = k.stimme(code, pid);
+    const alt = await kv.get<Stimme>(schluessel);
+    if (!alt.value && (await stimmen(kv, code)).length >= MAX_ABGABEN) return h.fehler("Es haben schon sehr viele gewählt.", 409);
+    const stimme: Stimme = { pid, s: s as number, ts: Date.now() };
+    await kv.atomic().set(schluessel, stimme, { expireIn: ABLAUF }).set(...versionHoch(code)).commit();
+    return h.json({ ok: true });
   }
 
   if (aktion === "abgabe" && req.method === "POST") {

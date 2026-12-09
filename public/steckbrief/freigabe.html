@@ -65,8 +65,13 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
   </div>
   <p class="tipp">Tippen blendet eine Vermutung am Beamer aus oder wieder ein. Am Beamer stehen je Frage nur die ersten fünf, sie sind hier mit „am Beamer“ markiert.</p>
   <div id="fragen"></div>
+  <section>
+    <h2>Soundtrack der Stunde <span id="soundZahl"></span></h2>
+    <button class="schalter" id="soundOffen" type="button" role="switch" aria-checked="false"><span id="soundText">Songwahl zu</span><i aria-hidden="true"></i></button>
+    <p class="klein">Öffnet sich am Beamer nach der Glitzerkarte von selbst. Hier lässt sich die Wahl schließen.</p>
+  </section>
   <div class="ende">
-    <button class="loeschen" id="loeschen" type="button">Alle Vermutungen löschen</button>
+    <button class="loeschen" id="loeschen" type="button">Alle Vermutungen und Songs löschen</button>
     <p class="klein">Nach der Stunde löschen. Sonst läuft alles nach 12 Stunden von selbst ab.</p>
   </div>
   <p class="meldung" id="meldung" role="alert"></p>
@@ -99,6 +104,9 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
     var of = $('#offen');
     of.setAttribute('aria-checked', String(stand.raum.offen));
     $('#offenText').textContent = stand.raum.offen ? 'Abgabe offen' : 'Abgabe geschlossen';
+    $('#soundOffen').setAttribute('aria-checked', String(!!stand.soundtrack));
+    $('#soundText').textContent = stand.soundtrack ? 'Songwahl offen' : 'Songwahl zu';
+    $('#soundZahl').textContent = (stand.stimmen || 0) === 1 ? '1 Stimme' : (stand.stimmen || 0) + ' Stimmen';
     var box = $('#fragen');
     var offenesFeld = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
     box.innerHTML = '';
@@ -156,6 +164,15 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
       .then(function (j) { laufend--; if (!laufend) { stand = j; zeichnen(); } meldung(''); })
       .catch(function (e) { laufend--; stand.raum.offen = !neu; zeichnen(); fehlerZeigen(e); });
   });
+  $('#soundOffen').addEventListener('click', function () {
+    if (!stand) return;
+    var neu = !stand.soundtrack;
+    stand.soundtrack = neu; zeichnen();
+    laufend++;
+    api('/steuer', { soundtrack: neu })
+      .then(function (j) { laufend--; if (!laufend) { stand = j; zeichnen(); } meldung(''); })
+      .catch(function (e) { laufend--; stand.soundtrack = !neu; zeichnen(); fehlerZeigen(e); });
+  });
   var scharfBis = 0, scharfTimer = null;
   $('#loeschen').addEventListener('click', function () {
     var knopf = $('#loeschen');
@@ -163,15 +180,15 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
       scharfBis = Date.now() + 5000;
       knopf.classList.add('scharf'); knopf.textContent = 'Wirklich löschen? Noch einmal tippen';
       clearTimeout(scharfTimer);
-      scharfTimer = setTimeout(function () { knopf.classList.remove('scharf'); knopf.textContent = 'Alle Vermutungen löschen'; }, 5000);
+      scharfTimer = setTimeout(function () { knopf.classList.remove('scharf'); knopf.textContent = 'Alle Vermutungen und Songs löschen'; }, 5000);
       return;
     }
     scharfBis = 0; clearTimeout(scharfTimer);
     knopf.classList.remove('scharf'); knopf.textContent = 'Wird gelöscht …'; knopf.disabled = true;
     laufend++;
     api('/steuer', { loeschen: true })
-      .then(function (j) { laufend--; stand = j; zeichnen(); knopf.textContent = 'Gelöscht'; setTimeout(function () { knopf.textContent = 'Alle Vermutungen löschen'; knopf.disabled = false; }, 2500); })
-      .catch(function (e) { laufend--; knopf.textContent = 'Alle Vermutungen löschen'; knopf.disabled = false; fehlerZeigen(e); });
+      .then(function (j) { laufend--; stand = j; zeichnen(); knopf.textContent = 'Gelöscht'; setTimeout(function () { knopf.textContent = 'Alle Vermutungen und Songs löschen'; knopf.disabled = false; }, 2500); })
+      .catch(function (e) { laufend--; knopf.textContent = 'Alle Vermutungen und Songs löschen'; knopf.disabled = false; fehlerZeigen(e); });
   });
 
   function holen() {
