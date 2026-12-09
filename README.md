@@ -85,6 +85,28 @@ Merksatz; jedes Handy sieht die eigene Abweichung („Cent im falschen Topf“).
 Keine Namen, alles läuft nach 12 Stunden ab. Zahlen in `preis.ts` (en2x, Realitätscheck Kraftstoffmarkt,
 Stand 26.10.2026, S. 9: Staat 101, Einkauf 80, Rest 30 Cent), Seiten in `public/preis/`.
 
+## Steckbrief „Wer ist …?“ mit Rückblick (Wahrnehmungsfehler)
+| Wer | Adresse |
+|---|---|
+| Lehrkraft (Beamer) | `/steckbrief?lehrer=<LEHRER_TOKEN>` → Namen der Person und sie/er eintragen, „Steckbrief starten“ |
+| Lehrkraft (Handy, Freigabe) | `/steckbrief/<code>?lehrer=<LEHRER_TOKEN>&ansicht=freigabe` (auf der Startseite: Code eingeben, „Zur Freigabe“) |
+| Klasse (QR-Code am Beamer) | `/steckbrief/<code>`, ohne QR: `/steckbrief` → Code eingeben |
+
+Die Klasse vermutet am Handy zu vier Fragen (Freizeit, Musik, Urlaub, Haustier), jeweils „Meine Vermutung“ und
+„Woran sehe ich das?“. Zum Server gehen nur die Vermutungen; die Begründungen bleiben im Browser des Handys, dort
+steht danach „Ihr Steckbrief“ für die Gruppenarbeit. Ähnliche Vermutungen fasst der Server zusammen („Lesen“, „liest
+gern“, „Bücher lesen“). Am Handy der Lehrkraft lässt sich jede Gruppe für den Beamer ausblenden; am Beamer stehen je
+Frage höchstens die ersten fünf sichtbaren. Keine Namen der Klasse, alles läuft nach 12 Stunden ab, „Alle
+Vermutungen löschen“ in der Freigabe löscht sofort.
+
+Der Rückblick am Beamer im Look eines Musik-Jahresrückblicks (nach einer Bildschirmaufnahme, Dezember 2026; kein
+Logo, kein Name, keine Bilder oder Texte des Vorbilds): Einstieg, hochzählende Zahl der Vermutungen, ein
+Folienpäckchen zum Aufreißen, vier Sammelkarten (häufigste Vermutung, Platz 2 und 3; umgedreht die Top 5) und eine
+Glitzerkarte „Der Steckbrief der Klasse“. Bedienung: Pfeil rechts, Leertaste oder Klick weiter, Pfeil links oder
+Klick am linken Rand zurück, U oder Klick auf die Karte dreht sie um, B schwarz, F Vollbild, Esc zurück zum QR-Code.
+Server in `steckbrief.ts`, Seiten in `public/steckbrief/`, Schrift Archivo mit Breitenachse (SIL OFL,
+`public/steckbrief/fonts/OFL.txt`).
+
 ## Anonyme Gruppenwahl „Herzblatt“
 | Wer | Adresse |
 |---|---|

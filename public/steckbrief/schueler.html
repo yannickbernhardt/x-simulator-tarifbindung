@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<title>Steckbrief</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+/* Steckbrief am Handy im Look einer Musik-Streaming-App: großes Cover mit Farbverlauf, Karten auf Dunkel,
+   grüner Knopf. Kein Logo, kein Name, keine Bilder oder Texte eines Vorbilds. Schrift: Hanken Grotesk (SIL OFL). */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 700; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 800; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo W"; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+:root {
+  --bg: #121212; --karte: #1f1f1f; --karte2: #2a2a2a; --grau: #b3b3b3; --grau-dunkel: #7c7c7c; --gruen: #1ed760; --gruen-hell: #3be477; --rot: #f3727f;
+  --tint: #3b2f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: #fff; font-family: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+main { max-width: 560px; margin: 0 auto; padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
+
+/* Kopf mit Cover */
+.oberteil { margin: 0 -16px; padding: calc(40px + env(safe-area-inset-top)) 16px 8px; background: linear-gradient(180deg, var(--tint) 0, #1a1740 55%, var(--bg) 100%); }
+/* Cover wie das Folienpäckchen am Beamer: schillernde Folie, schmale schwarze Schrift */
+.cover { position: relative; width: min(56vw, 240px); aspect-ratio: 1; margin: 0 auto; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 60px rgba(0, 0, 0, .5); container-type: inline-size;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, .6) 44%, rgba(255, 255, 255, 0) 58%),
+    repeating-linear-gradient(98deg, rgba(255, 255, 255, .2) 0 2px, rgba(30, 20, 60, .035) 2px 7px),
+    radial-gradient(55% 38% at 28% 30%, rgba(255, 205, 243, .95), rgba(255, 205, 243, 0) 70%),
+    radial-gradient(48% 40% at 74% 68%, rgba(160, 238, 226, .95), rgba(160, 238, 226, 0) 70%),
+    radial-gradient(42% 30% at 70% 18%, rgba(255, 238, 180, .9), rgba(255, 238, 180, 0) 70%),
+    conic-gradient(from 210deg at 46% 52%, #eaf8f5, #a6e0e2, #f4d2ef, #c6b7f2, #e8f5ff, #fbe7b6, #b3ebdd, #eaf8f5); }
+.cover-titel { position: absolute; left: 8%; right: 14%; top: 8%; margin: 0; color: #0b0b0c; font-family: "Archivo W", "Hanken Grotesk", sans-serif; font-stretch: 62%; font-weight: 900; font-size: 44px; font-size: 19cqw; line-height: .9; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.cover-vert { position: absolute; right: 5%; top: 7%; margin: 0; writing-mode: vertical-rl; color: #0b0b0c; font-family: "Archivo W", "Hanken Grotesk", sans-serif; font-stretch: 62%; font-weight: 900; font-size: 18px; font-size: 7.5cqw; line-height: 1; }
+.cover-fuss { position: absolute; left: 8%; bottom: 7%; margin: 0; color: #0b0b0c; font-family: "Archivo W", "Hanken Grotesk", sans-serif; font-stretch: 125%; font-weight: 800; font-size: 11px; font-size: 4.6cqw; }
+h1 { margin: 22px 0 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; }
+.kontext { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--grau); }
+.meta { margin: 6px 0 0; font-size: 13px; color: var(--grau); }
+.punkt { display: inline-block; width: 4px; height: 4px; margin: 0 6px; border-radius: 50%; background: currentColor; vertical-align: middle; position: relative; top: -1px; }
+
+/* Fragen */
+form { margin: 20px 0 0; display: grid; gap: 12px; }
+.frage { background: var(--karte); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+.fkopf { display: flex; gap: 14px; align-items: flex-start; }
+.nr { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; font-weight: 800; font-size: 15px; margin-top: 2px; }
+.fkopf h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--grau); letter-spacing: .01em; }
+.fkopf p { margin: 2px 0 0; font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.feld { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+.feld span { color: var(--grau); }
+input, textarea { width: 100%; font: inherit; font-size: 17px; font-weight: 400; color: #fff; background: var(--karte2); border: 0; border-radius: 6px; padding: 12px; box-shadow: inset 0 0 0 1px #3e3e3e; resize: vertical; }
+input { font-weight: 700; }
+input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px #fff; }
+input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weight: 400; }
+.senden { margin-top: 8px; width: 100%; border: 0; border-radius: 999px; padding: 16px; background: var(--gruen); color: #000; font-weight: 800; font-size: 18px; transition: transform .1s ease, background-color .1s ease; }
+.senden:hover { background: var(--gruen-hell); }
+.senden:active { transform: scale(.98); }
+.senden:disabled { opacity: .5; cursor: default; }
+.meldung { margin: 0; min-height: 1.4em; font-size: 15px; color: var(--grau); }
+.meldung.fehler { color: var(--rot); }
+
+/* Eigener Steckbrief nach dem Senden */
+.fertig { padding-top: calc(40px + env(safe-area-inset-top)); }
+.status { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; }
+.haken { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--gruen); color: #000; flex-shrink: 0; }
+.haken svg { width: 22px; height: 22px; }
+.status.warn .haken { background: var(--rot); }
+.fertig h1 { margin-top: 18px; }
+.zeilen { margin: 18px 0 0; display: grid; gap: 10px; }
+.zeile { background: var(--karte); border-radius: 8px; padding: 14px 16px; }
+.zeile h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--grau); }
+.zeile .q { margin: 2px 0 8px; font-size: 14px; color: var(--grau); }
+.zeile .v { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.zeile .g { margin: 6px 0 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.zeile .g b { color: var(--grau); font-weight: 700; }
+.leer { color: var(--grau-dunkel); font-weight: 400; }
+.aendern { margin-top: 18px; border: 0; border-radius: 999px; padding: 10px 18px; background: transparent; color: #fff; font-weight: 700; font-size: 15px; box-shadow: inset 0 0 0 1px var(--grau-dunkel); }
+.aendern:hover { box-shadow: inset 0 0 0 1px #fff; }
+.zentriert { min-height: 70vh; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px 0; }
+.zentriert a { color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <p class="zentriert" id="laden">Lädt …</p>
+
+  <section id="ausfuellen" hidden>
+    <div class="oberteil">
+      <div class="cover" id="cover" aria-hidden="true"><p class="cover-titel" id="coverTitel"></p><p class="cover-vert">Steckbrief 2026</p><p class="cover-fuss">Steckbrief-Karten</p></div>
+      <h1 id="titel">Steckbrief</h1>
+      <p class="kontext">Allein und ohne zu reden. Am Beamer erscheinen nur Ihre Vermutungen, ohne Namen. Was Sie unter „Woran sehe ich das?“ schreiben, bleibt auf diesem Handy.</p>
+      <p class="meta">4 Fragen<span class="punkt"></span>etwa 3 Minuten</p>
+    </div>
+    <form id="form" novalidate autocomplete="off">
+      <div id="fragen"></div>
+      <button class="senden" id="senden" type="submit">Abschicken</button>
+      <p class="meldung" id="meldung" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="fertig" class="fertig" hidden>
+    <div class="status" id="status"><span class="haken" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="statusText">Gesendet. Schauen Sie gleich nach vorn.</span></div>
+    <h1>Ihr Steckbrief</h1>
+    <p class="kontext">Lassen Sie diese Seite offen. Sie brauchen Ihren Steckbrief gleich in der Gruppe.</p>
+    <div class="zeilen" id="zeilen"></div>
+    <button class="aendern" id="aendern" type="button">Ändern</button>
+  </section>
+
+  <section id="zu" class="zentriert" hidden>
+    <h1 id="zuTitel">Der Steckbrief ist geschlossen.</h1>
+    <p class="kontext" id="zuText">Schauen Sie zum Beamer.</p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  function $(s) { return document.querySelector(s); }
+  var code = (location.pathname.split('/')[2] || '').toLowerCase();
+  var SCHLUESSEL = 'steckbrief-' + code;
+  var speicherOk = true;
+  function lesen() { try { return JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { speicherOk = false; return null; } }
+  function schreiben(d) { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(d)); } catch (e) { speicherOk = false; } }
+  function neuePid() {
+    var z = 'abcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(12), s = '';
+    crypto.getRandomValues(b);
+    for (var i = 0; i < 12; i++) s += z[b[i] % z.length];
+    return s;
+  }
+  function zeige(id) { ['laden', 'ausfuellen', 'fertig', 'zu'].forEach(function (x) { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+
+  var daten = lesen() || { pid: neuePid(), v: ['', '', '', ''], g: ['', '', '', ''], gesendet: false };
+  if (!/^[a-z0-9]{12}$/.test(daten.pid || '')) daten.pid = neuePid();
+  var info = null;
+
+  function formularBauen() {
+    var box = $('#fragen');
+    box.innerHTML = '';
+    info.fragen.forEach(function (frage, i) {
+      var s = document.createElement('section');
+      s.className = 'frage';
+      s.innerHTML = '<div class="fkopf"><span class="nr" aria-hidden="true">' + (i + 1) + '</span><div><h2></h2><p></p></div></div>' +
+        '<label class="feld"><span>Meine Vermutung</span><input type="text" maxlength="60" placeholder="Ein, zwei Wörter" enterkeyhint="next"></label>' +
+        '<label class="feld"><span>Woran sehe ich das?</span><textarea rows="2" maxlength="200" placeholder="Stichworte reichen"></textarea></label>';
+      s.querySelector('h2').textContent = info.kurz[i];
+      s.querySelector('p').textContent = frage;
+      var inp = s.querySelector('input'), ta = s.querySelector('textarea');
+      inp.id = 'v' + i; ta.id = 'g' + i;
+      inp.value = daten.v[i] || ''; ta.value = daten.g[i] || '';
+      inp.addEventListener('input', function () { daten.v[i] = inp.value; schreiben(daten); nochmal = false; $('#senden').textContent = 'Abschicken'; $('#meldung').textContent = ''; });
+      ta.addEventListener('input', function () { daten.g[i] = ta.value; schreiben(daten); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ta.focus(); } });
+      box.appendChild(s);
+    });
+  }
+
+  function steckbriefZeigen(gesendet, hinweis) {
+    var box = $('#zeilen');
+    box.innerHTML = '';
+    info.fragen.forEach(function (frage, i) {
+      var z = document.createElement('div');
+      z.className = 'zeile';
+      z.innerHTML = '<h2></h2><p class="q"></p><p class="v"></p><p class="g"><b>Woran ich das sehe: </b><span></span></p>';
+      z.querySelector('h2').textContent = info.kurz[i];
+      z.querySelector('.q').textContent = frage;
+      var v = (daten.v[i] || '').trim(), g = (daten.g[i] || '').trim();
+      var ve = z.querySelector('.v'), ge = z.querySelector('.g span');
+      if (v) ve.textContent = v; else { ve.textContent = 'keine Vermutung'; ve.classList.add('leer'); }
+      if (g) ge.textContent = g; else { ge.textContent = 'nichts notiert'; ge.classList.add('leer'); }
+      box.appendChild(z);
+    });
+    var st = $('#status');
+    st.classList.toggle('warn', !gesendet);
+    $('#statusText').textContent = hinweis || (gesendet ? 'Gesendet. Schauen Sie gleich nach vorn.' : 'Nicht gesendet.');
+    $('#aendern').hidden = !info.offen;
+    if (!speicherOk) $('#statusText').textContent += ' Bitte diese Seite nicht neu laden.';
+    zeige('fertig');
+  }
+
+  var nochmal = false;
+  $('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var meldung = $('#meldung');
+    meldung.classList.remove('fehler');
+    var v = daten.v.map(function (x) { return (x || '').trim(); });
+    if (!v.some(Boolean)) { meldung.textContent = 'Bitte mindestens eine Vermutung eintragen.'; meldung.classList.add('fehler'); $('#v0').focus(); return; }
+    var leer = v.map(function (x, i) { return x ? null : info.kurz[i]; }).filter(Boolean);
+    if (leer.length && !nochmal) {
+      nochmal = true;
+      meldung.textContent = 'Bei ' + leer.join(' und ') + ' fehlt noch Ihre Vermutung. Tippen Sie noch einmal, um trotzdem abzuschicken.';
+      $('#senden').textContent = 'Trotzdem abschicken';
+      return;
+    }
+    var knopf = $('#senden');
+    knopf.disabled = true; knopf.textContent = 'Wird gesendet …';
+    fetch('/api/steckbrief/' + code + '/abgabe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pid: daten.pid, vermutungen: v }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (a) {
+        knopf.disabled = false; knopf.textContent = 'Abschicken'; nochmal = false;
+        if (a.ok) { daten.gesendet = true; schreiben(daten); return steckbriefZeigen(true); }
+        if (a.status === 409) { info.offen = false; return steckbriefZeigen(false, (a.j.error || 'Der Steckbrief ist schon geschlossen.') + ' Ihr Steckbrief ist trotzdem hier gespeichert.'); }
+        meldung.textContent = a.j.error || 'Das hat nicht geklappt. Bitte noch einmal tippen.'; meldung.classList.add('fehler');
+      })
+      .catch(function () {
+        knopf.disabled = false; knopf.textContent = 'Abschicken'; nochmal = false;
+        meldung.textContent = 'Keine Verbindung. Bitte noch einmal tippen.'; meldung.classList.add('fehler');
+      });
+  });
+  $('#aendern').addEventListener('click', function () { formularBauen(); zeige('ausfuellen'); });
+
+  fetch('/api/steckbrief/' + code + '/zustand', { cache: 'no-store' })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+    .then(function (a) {
+      if (!a.ok) {
+        $('#zuTitel').textContent = a.status === 404 ? 'Diesen Steckbrief gibt es nicht (mehr).' : 'Das hat nicht geklappt.';
+        $('#zuText').innerHTML = a.status === 404 ? 'Bitte den Code am Beamer prüfen: <a href="/steckbrief">Code eingeben</a>' : 'Bitte die Seite neu laden.';
+        return zeige('zu');
+      }
+      info = a.j;
+      document.title = 'Steckbrief: Wer ist ' + info.name + '?';
+      $('#coverTitel').textContent = 'Wer ist ' + info.name + '?';
+      $('#titel').textContent = 'Steckbrief: ' + info.name;
+      var hatEtwas = daten.v.some(function (x) { return (x || '').trim(); }) || daten.g.some(function (x) { return (x || '').trim(); });
+      if (daten.gesendet) return steckbriefZeigen(true, info.offen ? null : 'Gesendet.');
+      if (!info.offen) {
+        if (hatEtwas) return steckbriefZeigen(false, 'Nicht gesendet, der Steckbrief ist schon geschlossen. Ihre Notizen sind trotzdem hier.');
+        return zeige('zu');
+      }
+      formularBauen();
+      zeige('ausfuellen');
+    })
+    .catch(function () {
+      $('#zuTitel').textContent = 'Keine Verbindung.';
+      $('#zuText').textContent = 'Bitte die Seite neu laden.';
+      zeige('zu');
+    });
+})();
+</script>
+</body>
+</html>
