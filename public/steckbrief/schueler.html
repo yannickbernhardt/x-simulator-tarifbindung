@@ -112,7 +112,6 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
 .s-c { width: 52px; height: 52px; overflow: hidden; border-radius: 2px; }
 .s-t { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: #fff; }
 .s-a { display: block; font-size: 13.5px; color: var(--grau); line-height: 1.3; }
-.s-h { display: block; font-size: 13.5px; color: #dcdcdc; line-height: 1.35; margin-top: 3px; }
 .s-zeile[aria-pressed="true"] .s-t { color: var(--gruen); }
 .s-wahl { width: 26px; height: 26px; color: var(--grau); }
 .s-wahl svg { width: 100%; height: 100%; display: block; }
@@ -167,7 +166,7 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
       <button class="s-zurueck" id="zumSteckbrief" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ihr Steckbrief</button>
       <div class="s-cover" id="sCover"></div>
       <h1 class="s-titel">Soundtrack der Stunde</h1>
-      <p class="s-text">Welcher Song lief heute bei Ihnen? Tippen Sie auf Ihren Song. Bis zum Schluss können Sie wechseln.</p>
+      <p class="s-text">Welcher Song lief heute bei Ihnen? Tippen Sie auf Ihren Song, wechseln geht bis zum Schluss. Warum genau dieser, erzählen Sie gleich.</p>
       <p class="s-meta"><span class="ava" aria-hidden="true">♪</span>Ihre Klasse<span class="g"><span class="punkt"></span><span id="sAnzahl">20</span> Songs</span></p>
       <div class="s-aktionen" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -269,7 +268,6 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     if (songs) return Promise.resolve(songs);
     return fetch('/steckbrief/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
   }
-  function bedeutung(s) { return s.h.replace('{name}', info.name); }
   function toast(text) {
     var t = $('#sToast');
     t.textContent = text; t.hidden = false;
@@ -302,9 +300,8 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     songs.forEach(function (s, i) {
       var li = document.createElement('li');
       li.innerHTML = '<button class="s-zeile" type="button" data-i="' + i + '" aria-pressed="false"><span class="s-c">' + SoundtrackCover.song(i) +
-        '</span><span><span class="s-t"></span><span class="s-a"></span><span class="s-h"></span></span><span class="s-wahl"></span></button>';
+        '</span><span><span class="s-t"></span><span class="s-a"></span></span><span class="s-wahl"></span></button>';
       li.querySelector('.s-a').textContent = s.a;
-      li.querySelector('.s-h').textContent = bedeutung(s);
       li.querySelector('button').addEventListener('click', function () { waehlen(i); });
       liste.appendChild(li);
     });

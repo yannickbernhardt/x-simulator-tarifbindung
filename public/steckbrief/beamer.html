@@ -290,12 +290,12 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .d-play svg { width: 24px; height: 24px; }
 .d-aktionen .rechts { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .d-aktionen .rechts svg { width: 20px; height: 20px; }
-.d-th { position: sticky; top: 64px; z-index: 2; margin: 0 32px; height: 40px; display: grid; grid-template-columns: 56px minmax(0, 1.05fr) minmax(0, 1fr) 210px; gap: 16px; padding: 0 16px; align-items: center;
+.d-th { position: sticky; top: 64px; z-index: 2; margin: 0 32px; height: 40px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center;
   color: #b3b3b3; font-size: 15px; border-bottom: 1px solid rgba(255, 255, 255, .1); background: #121212; }
 .d-th span:first-child { text-align: center; }
 .d-th span:last-child { text-align: right; }
 .d-liste { position: relative; list-style: none; margin: 10px 32px 0; padding: 0; }
-.d-zeile { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1.05fr) minmax(0, 1fr) 210px; gap: 16px; padding: 0 16px; align-items: center; border-radius: 4px;
+.d-zeile { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center; border-radius: 4px;
   transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
 .d-zeile.oben { background: rgba(255, 255, 255, .08); }
 .d-nr { text-align: center; color: #b3b3b3; font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -304,9 +304,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .d-tz b { display: block; font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-tz small { display: block; font-size: 16px; color: #b3b3b3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-zeile.oben .d-tz b { color: var(--gruen); }
-.d-heute { color: #b3b3b3; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-zahl { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
-.d-zahl i { display: block; width: 110px; height: 5px; border-radius: 3px; background: #4d4d4d; overflow: hidden; }
+.d-zahl i { display: block; width: 180px; height: 5px; border-radius: 3px; background: #4d4d4d; overflow: hidden; }
 .d-zahl em { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .6s ease; }
 .d-zeile.oben .d-zahl em { background: var(--gruen); }
 .d-zahl b { min-width: 34px; text-align: right; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -480,7 +479,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
             <span class="rechts">Liste<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </div>
           <div class="d-tabelle" id="dTabelle">
-            <div class="d-th"><span>#</span><span>Titel</span><span>Heute heißt das</span><span>Stimmen</span></div>
+            <div class="d-th"><span>#</span><span>Titel</span><span>Stimmen</span></div>
             <ol class="d-liste" id="dListe"></ol>
           </div>
         </div>
@@ -844,7 +843,6 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     return fetch('/steckbrief/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
   }
   function soundBauen() {
-    var name = stand ? stand.raum.name : '';
     $('#dCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
     $('#dKachel').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
     $('#dKachel2').innerHTML = SoundtrackCover.song(7);
@@ -856,7 +854,6 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     liste.innerHTML = songs.map(function (s, i) {
       return '<li class="d-zeile" data-i="' + i + '" style="transform:translateY(' + i * ZEILE + 'px)"><span class="d-nr">' + (i + 1) + '</span>' +
         '<span class="d-tz"><span class="d-c">' + SoundtrackCover.song(i) + '</span><span style="min-width:0"><b>' + esc(s.t) + '</b><small>' + esc(s.a) + '</small></span></span>' +
-        '<span class="d-heute">' + esc(s.h.replace('{name}', name)) + '</span>' +
         '<span class="d-zahl"><i><em></em></i><b class="null">0</b></span></li>';
     }).join('');
     $('#pCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
