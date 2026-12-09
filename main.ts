@@ -966,11 +966,14 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+/* rel ist ein entschlüsselter Pfad unter public/. Für die Datei-URL wird jeder Teil neu verschlüsselt: Sonst würde
+   ein „%2F“ oder „%2E“ beim Lesen noch einmal entschlüsselt und könnte aus public/ herausführen. */
 async function statisch(rel: string): Promise<Response> {
-  if (rel.includes("..")) return new Response("Verboten", { status: 403 });
+  if (rel.includes("..") || rel.includes("\\") || rel.includes("\0")) return new Response("Verboten", { status: 403 });
   const endung = rel.slice(rel.lastIndexOf("."));
   try {
-    const datei = await Deno.readFile(new URL(`./public/${rel}`, import.meta.url));
+    const sicher = rel.split("/").map(encodeURIComponent).join("/");
+    const datei = await Deno.readFile(new URL(`./public/${sicher}`, import.meta.url));
     return new Response(datei, {
       headers: { "content-type": TYPES[endung] ?? "application/octet-stream", "cache-control": "no-cache" },
     });
@@ -1550,6 +1553,10 @@ Deno.serve({ port: PORT }, async (req: Request) => {
   /* Lernspiele für den Unterricht: /spiel/<name> zeigt public/spiel/<name>.html */
   const spiel = pfad.match(/^\/spiel\/([a-z0-9-]{3,40})\/?$/);
   if (spiel) return await statisch(`spiel/${spiel[1]}.html`);
-  if (pfad.endsWith(".html")) return new Response("Nicht gefunden", { status: 404 });
-  return await statisch(pfad.replace(/^\/+/, ""));
+  /* Sonst Dateien aus public/, aber keine Seiten (.html) direkt. Die Adresse vorher entschlüsseln, damit
+     „vorlage%2Ehtml“ oder „%2E%2E%2F“ nicht an den Prüfungen vorbeikommen. */
+  let rel = "";
+  try { rel = decodeURIComponent(pfad).replace(/^\/+/, ""); } catch { /* kaputt verschlüsselt: nicht gefunden */ }
+  if (!rel || /\.html?$/i.test(rel)) return new Response("Nicht gefunden", { status: 404 });
+  return await statisch(rel);
 });
