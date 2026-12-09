@@ -4,39 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
 <title>Rollen zum Spritpreisdeckel</title>
 <link rel="icon" href="/favicon.svg">
 <style>
 /* Layout: eine schmale Handy-Spalte. Der QR-Code am Tisch öffnet ?rolle=<id>: dann steht nur diese Rolle da,
    darunter die Wahl der anderen Rollen. Ohne Rolle steht die Wahl oben. */
+/* Farben und Schrift wie die übrigen Hörseiten (dunkel, Grün als Akzent, /hoeren/_player/);
+   der Aufbau mit Rollen und Sprachwahl bleibt eigen */
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 800; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-800-normal.woff2") format("woff2"); }
 :root {
-  --paper: #fdfcf9;
-  --surface: #ffffff;
-  --ink: #1f2a33;
-  --muted: #54616b;
-  --navy: #003c60;
-  --accent: #005490;
-  --sky: #48a8d8;
-  --pale: #eaf2f8;
-  --line: #c9d7e1;
-  --on-accent: #ffffff;
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-text: Georgia, "Times New Roman", serif;
+  --paper: #121212;
+  --surface: #1f1f1f;
+  --ink: #ffffff;
+  --muted: #b3b3b3;
+  --navy: #ffffff;
+  --accent: #1ed760;
+  --sky: #1ed760;
+  --pale: #2a2a2a;
+  --line: #3e3e3e;
+  --on-accent: #000000;
+  --font-ui: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-text: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-ar: "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-pa: "Gurmukhi Sangam MN", "Gurmukhi MN", "Noto Sans Gurmukhi", Raavi, "Nirmala UI", sans-serif;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0f181f; --surface: #16242e; --ink: #e3ecf2; --muted: #9eb1bf;
-    --navy: #d2e7f5; --accent: #6db9e6; --sky: #48a8d8; --pale: #1d3343; --line: #2b4456;
-    --on-accent: #0f181f; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0f181f; --surface: #16242e; --ink: #e3ecf2; --muted: #9eb1bf;
-  --navy: #d2e7f5; --accent: #6db9e6; --sky: #48a8d8; --pale: #1d3343; --line: #2b4456;
-  --on-accent: #0f181f; color-scheme: dark;
-}
+h1 { font-weight: 800; letter-spacing: -.01em; }
+.play { box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.5; }

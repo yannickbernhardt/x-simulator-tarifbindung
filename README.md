@@ -158,6 +158,29 @@ Schild an den Figuren, die Figur jubelt, der Tisch leuchtet in seiner Farbe.
   Sitzplan speichert dafür die Zeit). Das Handy meldet „Die Lehrkraft hat dich umgesetzt“. Der Knopf leuchtet
   gelb, wenn es etwas auszugleichen gibt. Geht auch ohne Rollen.
 
+## Hörseiten (`/hoeren/<name>`)
+Hörfassungen und Podcasts zu Arbeitsblättern, die Klasse öffnet sie per QR-Code. Seit 09.12.2026 sehen alle Seiten
+aus wie eine Podcast-App: dunkel, großes Cover, Folgenliste, Miniplayer. Den Look erzeugt ein gemeinsamer Player.
+
+- **Player:** `public/hoeren/_player/player.css` und `player.js`. Die Seite bringt nur schlichtes HTML mit, das Skript
+  baut daraus Cover, Kopf, Folgenliste, Miniplayer und Vollbild-Player (Handy) bzw. Leiste unten (Rechner).
+  Eine Änderung am Player gilt sofort für alle Seiten. Ohne JavaScript bleibt die einfache Liste lesbar.
+- **Neue Seite:** `public/hoeren/_player/vorlage.html` nach `public/hoeren/<name>.html` kopieren, MP3s nach
+  `public/hoeren/<name>/`. Die Vorlage erklärt alle Felder (Typ, Farbe, Folgen, Abschnitte, Sprungmarken).
+  Sie selbst ist nicht abrufbar, weil der Server keine Adressen auf `.html` ausliefert.
+- **Farbe:** Jede Seite bekommt eine eigene `data-farbe` für Cover und Farbverlauf, weiße Schrift muss darauf gut
+  lesbar sein. Vergebene Farben: `grep -o 'data-farbe="#[0-9a-f]*"' public/hoeren/*.html`
+- **Länge:** steht in `data-dauer` (Sekunden), der Player zeigt sie selbst. „etwa 1:26 Minuten“ in `.meta`
+  blendet er aus.
+- **Einzelne Aufnahme per QR-Code:** `/hoeren/<name>#teil-2` wählt sie aus. Nach dem Ende spielt nichts
+  automatisch weiter, damit Stationen funktionieren.
+- **Abspielen:** Tempo 1× oder 0,85× (gilt für alle Folgen), 10 Sekunden zurück, Steuerung auf dem Sperrbildschirm
+  mit Cover (Media Session). MP3s lädt das Skript als Ganzes, weil der Server keine Teilabrufe (Range) kann.
+  So spielt auch iOS sie sicher ab.
+- **Schrift:** Hanken Grotesk (SIL Open Font License) liegt in `_player/fonts/`, nichts wird von Google geladen.
+- **Ausnahme:** `sprit-rollen.html` (Rollenkarten mit Sprachwahl) hat einen eigenen Aufbau, dort sind nur Farben,
+  Schrift und Play-Knopf angeglichen.
+
 ## Deno Deploy
 KV-Datenbank muss angehängt sein, `LEHRER_TOKEN` als Secret. Update = auf `main` pushen.
 Notschalter für die ganze Seite: `DEAKTIVIERT = true` in `main.ts`.
