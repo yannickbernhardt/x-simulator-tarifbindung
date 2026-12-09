@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Soundtrack der Stunde</title>
+<link rel="icon" href="/favicon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/soundtrack/cover.js"></script>
+<style>
+/* Soundtrack der Stunde am Beamer: Startseite der Lehrkraft und Playlist in der Desktop-Ansicht einer Musik-App
+   mit QR-Code. Eigene Symbole und Cover, kein Logo, kein Name des Vorbilds. Schrift: Hanken Grotesk (SIL OFL). */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 700; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 800; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-800-normal.woff2") format("woff2"); }
+:root { --bg: #121212; --karte: #1f1f1f; --karte2: #2a2a2a; --grau: #b3b3b3; --gruen: #1ed760; --schrift: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: #fff; font-family: var(--schrift); }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gruen); outline-offset: 2px; }
+
+/* ---------- Startseite der Lehrkraft ---------- */
+#start { position: fixed; inset: 0; overflow: auto; padding: 56px 24px; background: linear-gradient(180deg, #3c2a91 0, var(--bg) 420px) no-repeat; }
+#start .innen { max-width: 560px; margin: 0 auto; display: grid; gap: 22px; }
+#start h1 { font-size: 44px; line-height: 1.02; margin: 0; font-weight: 800; letter-spacing: -.02em; }
+#start p { margin: 0; color: var(--grau); font-size: 17px; line-height: 1.5; }
+.karte { background: var(--karte); border-radius: 12px; padding: 20px; display: grid; gap: 14px; }
+.karte h2 { margin: 0; font-size: 20px; }
+label.feld { display: grid; gap: 6px; font-size: 15px; color: var(--grau); }
+input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #3e3e3e; background: var(--karte2); color: #fff; width: 100%; }
+.pille { border: 0; border-radius: 999px; background: var(--gruen); color: #000; font-weight: 800; font-size: 18px; padding: 14px 22px; }
+.pille.leise { background: transparent; color: #fff; border: 1px solid #727272; }
+.pille:disabled { opacity: .45; cursor: default; }
+.meldung { color: #f3727f; font-size: 15px; }
+.meldung:empty { display: none; }
+
+/* ---------- Bühne 1600 × 900, skaliert ---------- */
+#buehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #000; }
+#schwarz { position: fixed; inset: 0; background: #000; z-index: 100; }
+/* ---------- Soundtrack der Stunde: Desktop-Ansicht einer Musik-App (eigene Symbole und Cover, kein Logo) ---------- */
+#f-sound { position: absolute; inset: 0; overflow: hidden; background: #000; font-family: "Hanken Grotesk", var(--schrift); color: #fff; }
+.d-top { position: absolute; left: 8px; right: 8px; top: 8px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.d-rund { width: 48px; height: 48px; border-radius: 50%; background: #1f1f1f; display: grid; place-items: center; color: #fff; }
+.d-rund svg, .d-suche svg { width: 24px; height: 24px; }
+.d-suche { width: 474px; height: 48px; border-radius: 999px; background: #1f1f1f; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #b3b3b3; font-size: 16px; }
+.d-ava { position: absolute; right: 8px; top: 4px; width: 48px; height: 48px; border-radius: 50%; background: #1f1f1f; display: grid; place-items: center; }
+.d-ava span { width: 32px; height: 32px; border-radius: 50%; background: var(--gruen); color: #000; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+.d-seite { position: absolute; left: 8px; top: 72px; bottom: 88px; width: 72px; border-radius: 8px; background: #121212; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; }
+.d-seite > svg { width: 28px; height: 28px; color: #b3b3b3; margin-bottom: 10px; }
+.d-kachel { width: 64px; height: 64px; border-radius: 6px; display: grid; place-items: center; }
+.d-kachel.aktiv { background: #2a2a2a; }
+.d-kachel > span { width: 48px; height: 48px; border-radius: 4px; overflow: hidden; display: block; }
+.d-kachel svg { display: block; width: 100%; height: 100%; }
+.d-kachel .holo-mini { width: 100%; height: 100%; background: conic-gradient(from 210deg at 46% 52%, #eaf8f5, #a6e0e2, #f4d2ef, #c6b7f2, #e8f5ff, #fbe7b6, #b3ebdd, #eaf8f5); }
+.d-haupt { position: absolute; left: 88px; right: 8px; top: 72px; bottom: 88px; border-radius: 8px; background: #121212; overflow: hidden; }
+.d-rollen { position: absolute; inset: 0; overflow: hidden; }
+.d-kopf { display: flex; align-items: flex-end; gap: 28px; padding: 28px 32px 24px; background: linear-gradient(180deg, #6a4ae0 0%, #3c2a91 100%); }
+.d-cover { width: 232px; height: 232px; flex-shrink: 0; box-shadow: 0 6px 60px rgba(0, 0, 0, .55); }
+.mosaik { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+.mosaik span { display: block; overflow: hidden; }
+.mosaik svg, .d-c svg { display: block; width: 100%; height: 100%; }
+.d-art { margin: 0; font-size: 15px; font-weight: 700; }
+.d-titel { margin: 6px 0 18px; font-size: 84px; line-height: 1; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
+.d-text { margin: 0 0 10px; font-size: 17px; color: rgba(255, 255, 255, .72); }
+.d-meta { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.d-meta .ava { width: 26px; height: 26px; border-radius: 50%; background: var(--gruen); color: #000; display: grid; place-items: center; font-size: 14px; font-weight: 800; margin-right: 2px; }
+.d-meta .g { color: rgba(255, 255, 255, .72); }
+.d-meta .punkt { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; margin: 0 6px; vertical-align: middle; }
+.d-aktionen { display: flex; align-items: center; gap: 30px; padding: 24px 32px; height: 104px; color: #b3b3b3; background: linear-gradient(180deg, rgba(60, 42, 145, .55) 0, #121212 100%); }
+.d-aktionen svg { width: 32px; height: 32px; display: block; }
+.d-play { width: 58px; height: 58px; border-radius: 50%; background: var(--gruen); display: grid; place-items: center; color: #000; }
+.d-play svg { width: 24px; height: 24px; }
+.d-aktionen .rechts { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.d-aktionen .rechts svg { width: 20px; height: 20px; }
+.d-th { position: sticky; top: 64px; z-index: 2; margin: 0 32px; height: 40px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center;
+  color: #b3b3b3; font-size: 15px; border-bottom: 1px solid rgba(255, 255, 255, .1); background: #121212; }
+.d-th span:first-child { text-align: center; }
+.d-th span:last-child { text-align: right; }
+.d-liste { position: relative; list-style: none; margin: 10px 32px 0; padding: 0; }
+.d-zeile { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center; border-radius: 4px;
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s, opacity .45s ease; }
+.d-zeile.weg { opacity: 0; pointer-events: none; }
+.d-zeile.oben { background: rgba(255, 255, 255, .08); }
+.d-nr { text-align: center; color: #b3b3b3; font-size: 19px; font-variant-numeric: tabular-nums; }
+.d-tz { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.d-c { width: 48px; height: 48px; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.d-tz b { display: block; font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-tz small { display: block; font-size: 16px; color: #b3b3b3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-zeile.oben .d-tz b { color: var(--gruen); }
+.d-zahl { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.d-zahl i { display: block; width: 180px; height: 5px; border-radius: 3px; background: #4d4d4d; overflow: hidden; }
+.d-zahl em { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .6s ease; }
+.d-zeile.oben .d-zahl em { background: var(--gruen); }
+.d-zahl b { min-width: 34px; text-align: right; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.d-zahl b.null { color: #6a6a6a; font-weight: 600; }
+.d-eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 18px; }
+.d-eq i { width: 4px; background: var(--gruen); animation: deq .85s ease-in-out infinite alternate; }
+.d-eq i:nth-child(2) { animation-delay: -.3s; } .d-eq i:nth-child(3) { animation-delay: -.55s; } .d-eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes deq { from { height: 4px; } to { height: 18px; } }
+.d-leiste { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: #3c2a91;
+  opacity: 0; transform: translateY(-8px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+.d-leiste.an { opacity: 1; transform: none; }
+.d-leiste .d-play { width: 48px; height: 48px; }
+.d-leiste b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.d-player { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: grid; grid-template-columns: 30% 40% 30%; align-items: center; padding: 0 16px; background: #000; }
+.d-jetzt { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.d-jetzt .d-c { width: 58px; height: 58px; }
+.d-jetzt b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-jetzt small { display: block; font-size: 13px; color: #b3b3b3; }
+.d-jetzt .ok { width: 20px; height: 20px; color: var(--gruen); flex-shrink: 0; }
+.d-steuer { display: grid; justify-items: center; gap: 8px; }
+.d-knoepfe { display: flex; align-items: center; gap: 26px; color: #b3b3b3; }
+.d-knoepfe svg { width: 20px; height: 20px; display: block; }
+.d-knoepfe .an { color: var(--gruen); }
+.d-knoepfe .gross { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+.d-knoepfe .gross svg { width: 18px; height: 18px; }
+.d-fort { width: 100%; max-width: 560px; height: 4px; border-radius: 2px; background: #4d4d4d; overflow: hidden; }
+.d-fort i { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+#f-sound.an .d-fort i { animation: dlauf 210s linear infinite; }
+@keyframes dlauf { to { width: 100%; } }
+.d-rechts { display: flex; justify-content: flex-end; align-items: center; gap: 18px; color: #b3b3b3; }
+.d-rechts svg { width: 20px; height: 20px; display: block; }
+.d-rechts .vol { width: 96px; height: 4px; border-radius: 2px; background: #4d4d4d; overflow: hidden; }
+.d-rechts .vol i { display: block; width: 70%; height: 100%; background: #fff; }
+
+.d-infos { flex: 1; min-width: 0; }
+.d-qr { flex-shrink: 0; width: 268px; display: grid; justify-items: center; gap: 8px; }
+.d-qr-bild { width: 188px; height: 188px; border-radius: 12px; padding: 11px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+.d-qr-bild svg { display: block; width: 100%; height: 100%; }
+.d-qr p { margin: 0; text-align: center; font-size: 14px; line-height: 1.32; color: rgba(255, 255, 255, .8); overflow-wrap: anywhere; }
+.d-qr b { color: #fff; letter-spacing: .14em; font-size: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .d-eq i, #f-sound.an .d-fort i { animation: none; }
+  .d-zeile { transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<section id="start" hidden>
+  <div class="innen">
+    <h1>Soundtrack der Stunde</h1>
+    <p>Eine Reflexion mit Songs: Die Klasse wählt am Handy aus gut tausend Songs den, der zur Stunde passt. Der Beamer zeigt die Playlist mit QR-Code und zählt live mit. Warum jemand seinen Song gewählt hat, erzählt er oder sie mündlich.</p>
+    <div class="karte">
+      <h2>Neuer Soundtrack</h2>
+      <label class="feld">Frage an die Klasse
+        <input type="text" id="frage" maxlength="120" autocomplete="off" value="Welcher Song lief heute bei Ihnen?">
+      </label>
+      <button class="pille" id="neu" type="button">Soundtrack starten</button>
+      <p class="meldung" id="startmeldung" role="alert"></p>
+    </div>
+    <div class="karte" id="weiterKarte" hidden>
+      <h2>Weitermachen</h2>
+      <button class="pille leise" id="weiter" type="button"></button>
+    </div>
+    <p>Am Beamer: Pfeil rechts oder Klick sortiert nach Stimmen, Pfeil links zeigt wieder die Playlist mit QR-Code. Z schließt oder öffnet die Songwahl, B macht schwarz, F ist Vollbild.</p>
+    <p>Keine Namen, eine Stimme je Handy. Alles läuft nach 12 Stunden ab.</p>
+  </div>
+</section>
+
+<div id="buehne" hidden>
+    <section class="an" id="f-sound" aria-label="Soundtrack der Stunde">
+      <div class="d-top" aria-hidden="true">
+        <span class="d-rund"><svg viewBox="0 0 24 24"><path d="M4 11.2L12 4.5l8 6.7V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+        <span class="d-suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Suchen</span>
+        <span class="d-ava"><span>♪</span></span>
+      </div>
+      <aside class="d-seite" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 5l5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="d-kachel aktiv"><span id="dKachel"></span></span>
+        <span class="d-kachel"><span class="holo-mini"></span></span>
+        <span class="d-kachel"><span id="dKachel2"></span></span>
+        <span class="d-kachel"><span id="dKachel3"></span></span>
+        <span class="d-kachel"><span id="dKachel4"></span></span>
+      </aside>
+      <div class="d-haupt">
+        <div class="d-leiste" id="dLeiste" aria-hidden="true"><span class="d-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><b>Soundtrack der Stunde</b></div>
+        <div class="d-rollen" id="dRollen">
+          <div class="d-kopf">
+            <div class="d-cover" id="dCover"></div>
+            <div class="d-infos">
+              <p class="d-art">Öffentliche Playlist</p>
+              <h2 class="d-titel">Soundtrack der Stunde</h2>
+              <p class="d-text"><span id="dFrage"></span> Wählen Sie am Handy.</p>
+              <p class="d-meta"><span class="ava" aria-hidden="true">♪</span><b>Ihre Klasse</b><span class="g"><span class="punkt"></span><span id="dSongs">20</span> Songs<span class="punkt"></span><b id="dStimmen">0</b> <span id="dStimmenWort">Stimmen</span><span id="dZu" hidden><span class="punkt"></span>Songwahl geschlossen</span></span></p>
+            </div>
+            <div class="d-qr"><div class="d-qr-bild" id="dQr"></div><p><span id="dHost"></span><br>Code <b id="dCode"></b></p></div>
+          </div>
+          <div class="d-aktionen" aria-hidden="true">
+            <span class="d-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 4.5S14.5 17 17 17h4M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M13.6 8.4C14.5 7.5 15.6 7 17 7h4M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v8.5M8.5 12.5L12 16l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+            <span class="rechts">Liste<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </div>
+          <div class="d-tabelle" id="dTabelle">
+            <div class="d-th"><span>#</span><span>Titel</span><span>Stimmen</span></div>
+            <ol class="d-liste" id="dListe"></ol>
+          </div>
+        </div>
+      </div>
+      <footer class="d-player" aria-hidden="true">
+        <div class="d-jetzt"><span class="d-c" id="pCover"></span><span><b id="pTitel">Soundtrack der Stunde</b><small id="pKuenstler">Wählen Sie am Handy</small></span>
+          <svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="d-steuer">
+          <div class="d-knoepfe">
+            <span class="an"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 4.5S14.5 17 17 17h4M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M13.6 8.4C14.5 7.5 15.6 7 17 7h4M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span class="gross"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H19l-3-3M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="d-fort"><i></i></div>
+        </div>
+        <div class="d-rechts">
+          <svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M18 5v10.5a2.5 2.5 0 1 1-2-2.45" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 19.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="vol"><i></i></span>
+        </div>
+      </footer>
+    </section>
+</div>
+<div id="schwarz" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  function $(s) { return document.querySelector(s); }
+  var teile = location.pathname.split('/').filter(Boolean);
+  var code = /^[a-z0-9]{4}$/.test(teile[1] || '') ? teile[1] : null;
+  var TOKEN_ROH = (location.search.match(/[?&]lehrer=([^&]*)/) || [])[1] || '';
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var zahlFormat = new Intl.NumberFormat('de-DE');
+  function api(pfad, body) {
+    return fetch('/api/soundtrack' + pfad + '?lehrer=' + TOKEN_ROH, body
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || 'Fehler ' + r.status); e.status = r.status; throw e; }
+        return j;
+      }); });
+  }
+
+  /* ---------- Startseite ohne Code ---------- */
+  if (!code) {
+    $('#start').hidden = false;
+    $('#neu').onclick = function () {
+      $('#neu').disabled = true; $('#startmeldung').textContent = '';
+      api('', { frage: $('#frage').value })
+        .then(function (j) { location.href = '/soundtrack/' + j.code + '?lehrer=' + TOKEN_ROH; })
+        .catch(function (e) {
+          $('#neu').disabled = false;
+          $('#startmeldung').textContent = e.status === 403 ? 'Der Lehrer-Link stimmt nicht. Bitte den Link mit Token öffnen.' : e.message;
+        });
+    };
+    var letzter = LS.get('soundtrack-letzter');
+    if (letzter && /^[a-z0-9]{4}$/.test(letzter)) {
+      api('/' + letzter + '/lehrer').then(function (j) {
+        $('#weiterKarte').hidden = false;
+        $('#weiter').textContent = 'Code ' + letzter.toUpperCase() + ', ' + j.stimmen + (j.stimmen === 1 ? ' Stimme' : ' Stimmen') + ': ' + j.raum.frage;
+        $('#weiter').onclick = function () { location.href = '/soundtrack/' + letzter + '?lehrer=' + TOKEN_ROH; };
+      }).catch(function () {});
+    }
+    return;
+  }
+
+  /* ---------- Bühne ---------- */
+  LS.set('soundtrack-letzter', code);
+  var buehne = $('#buehne');
+  buehne.hidden = false;
+  function skalieren() {
+    var s = Math.min(innerWidth / 1600, innerHeight / 900);
+    buehne.style.transform = 'translate(' + (innerWidth - 1600 * s) / 2 + 'px,' + (innerHeight - 900 * s) / 2 + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', skalieren); skalieren();
+  var adresse = location.origin + '/soundtrack/' + code;
+  if (typeof qrcode === 'function') {
+    var qr = qrcode(0, 'M'); qr.addData(adresse); qr.make();
+    $('#dQr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } else $('#dQr').innerHTML = '<p style="color:#000;font-size:14px">QR-Code lädt nicht.</p>';
+  $('#dCode').textContent = code.toUpperCase();
+  /* Lange Adressen dürfen an Punkt und Schrägstrich umbrechen */
+  $('#dHost').innerHTML = esc(location.host.replace(/^www\./, '') + '/soundtrack').replace(/\./g, '.<wbr>').replace(/\//g, '<wbr>/');
+
+  var songs = null, stand = null, sortiert = false, zeilen = {}, ZEILE = 68;
+  function aufbauen() {
+    $('#dCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#dKachel').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#dKachel2').innerHTML = SoundtrackCover.song(7);
+    $('#dKachel3').innerHTML = SoundtrackCover.song(12);
+    $('#dKachel4').innerHTML = SoundtrackCover.song(17);
+    $('#pCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#dSongs').textContent = zahlFormat.format(songs.length);
+  }
+  /* Zeilen erst bauen, wenn sie gebraucht werden */
+  function zeileFuer(i, pos) {
+    if (zeilen[i]) return zeilen[i];
+    var s = songs[i], li = document.createElement('li');
+    li.className = 'd-zeile weg';
+    li.dataset.i = i;
+    li.style.transform = 'translateY(' + pos * ZEILE + 'px)';
+    li.innerHTML = '<span class="d-nr"></span><span class="d-tz"><span class="d-c">' + SoundtrackCover.song(i) + '</span><span style="min-width:0"><b>' + esc(s.t) +
+      '</b><small>' + esc(s.a) + '</small></span></span><span class="d-zahl"><i><em></em></i><b class="null">0</b></span>';
+    $('#dListe').appendChild(li);
+    void li.offsetWidth;
+    zeilen[i] = li;
+    return li;
+  }
+  function zeichnen() {
+    if (!songs || !stand) return;
+    $('#dFrage').textContent = stand.raum.frage;
+    $('#dZu').hidden = stand.raum.offen;
+    document.title = 'Soundtrack der Stunde: ' + stand.raum.frage;
+    var z = stand.songs || {};
+    var gewaehlt = Object.keys(z).map(Number).filter(function (i) { return z[i] > 0 && songs[i]; });
+    var gesamt = stand.stimmen || 0, max = Math.max.apply(null, [1].concat(gewaehlt.map(function (i) { return z[i]; })));
+    $('#dStimmen').textContent = zahlFormat.format(gesamt);
+    $('#dStimmenWort').textContent = gesamt === 1 ? 'Stimme' : 'Stimmen';
+    /* Vor dem Sortieren die ersten zwölf Songs der Playlist, danach alle gewählten nach Stimmen */
+    var reihe = sortiert ? gewaehlt.sort(function (a, b) { return z[b] - z[a] || a - b; }).slice(0, 40) : songs.slice(0, 12).map(function (_, i) { return i; });
+    reihe.forEach(function (i, pos) { zeileFuer(i, pos); });
+    $('#dListe').style.height = (reihe.length * ZEILE) + 'px';
+    Object.keys(zeilen).forEach(function (k) {
+      var el = zeilen[k], i = Number(k), pos = reihe.indexOf(i), n = z[i] || 0;
+      el.classList.toggle('weg', pos < 0);
+      if (pos < 0) return;
+      el.style.transform = 'translateY(' + pos * ZEILE + 'px)';
+      var vorn = sortiert && pos === 0 && n > 0;
+      el.classList.toggle('oben', vorn);
+      el.querySelector('.d-nr').innerHTML = vorn ? '<span class="d-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : String(sortiert ? pos + 1 : i + 1);
+      var b = el.querySelector('.d-zahl b');
+      b.textContent = zahlFormat.format(n); b.classList.toggle('null', !n);
+      el.querySelector('.d-zahl em').style.width = (n / max * 100).toFixed(1) + '%';
+    });
+    /* Unten läuft der Song mit den meisten Stimmen */
+    var top = -1;
+    gewaehlt.forEach(function (i) { if (top < 0 || z[i] > z[top] || (z[i] === z[top] && i < top)) top = i; });
+    if (top >= 0) {
+      $('#pCover').innerHTML = SoundtrackCover.song(top);
+      $('#pTitel').textContent = songs[top].t;
+      $('#pKuenstler').textContent = songs[top].a + ', ' + z[top] + (z[top] === 1 ? ' Stimme' : ' Stimmen');
+    }
+  }
+  function sortieren(an) {
+    sortiert = an;
+    zeichnen();
+    $('#dRollen').scrollTo({ top: an ? $('#dTabelle').offsetTop - 64 : 0, behavior: 'smooth' });
+    $('#dLeiste').classList.toggle('an', an);
+  }
+  function holen() { return api('/' + code + '/lehrer').then(function (j) { stand = j; zeichnen(); return j; }); }
+
+  Promise.all([fetch('/soundtrack/songs.json').then(function (r) { return r.json(); }), holen()])
+    .then(function (e) { songs = e[0]; aufbauen(); zeichnen(); })
+    .catch(function (e) { $('#dFrage').textContent = e && e.status === 404 ? 'Diesen Soundtrack gibt es nicht (mehr).' : 'Keine Verbindung.'; });
+  setInterval(function () { if (!document.hidden) holen().catch(function () {}); }, 2000);
+
+  addEventListener('keydown', function (e) {
+    if (e.key === 'b' || e.key === 'B' || e.key === '.') { $('#schwarz').hidden = !$('#schwarz').hidden; return; }
+    if (!$('#schwarz').hidden) { if (e.key === 'Escape') $('#schwarz').hidden = true; return; }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown' || e.key === 'ArrowDown') { e.preventDefault(); sortieren(true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'Escape') { e.preventDefault(); sortieren(false); }
+    else if (e.key === 'z' || e.key === 'Z') {
+      if (stand) api('/' + code + '/steuer', { offen: !stand.raum.offen }).then(function (j) { stand = j; zeichnen(); }).catch(function () {});
+    }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen().catch(function () {});
+    }
+  });
+  buehne.addEventListener('click', function (e) {
+    var r = buehne.getBoundingClientRect();
+    sortieren(e.clientX - r.left >= r.width * .18);
+  });
+  $('#schwarz').addEventListener('click', function () { $('#schwarz').hidden = true; });
+})();
+</script>
+</body>
+</html>

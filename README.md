@@ -108,13 +108,28 @@ QR-Code.
 Nach der Glitzerkarte (oder direkt mit S) folgt der „Soundtrack der Stunde“ als Reflexion: Der Beamer zeigt eine
 Playlist in der Desktop-Ansicht einer Musik-App, alle Handys bekommen sie automatisch und wählen mit einem Tippen
 „ihren“ Song (Wechsel erlaubt). Der Beamer zählt live mit, der nächste Klick sortiert nach Stimmen. Warum jemand seinen Song
-gewählt hat, erzählt die Klasse mündlich. Die gut 1.000 Songs stehen in `public/steckbrief/songs.json` (oben die 20 für
+gewählt hat, erzählt die Klasse mündlich. Die gut 1.000 Songs stehen in `public/soundtrack/songs.json` (oben die 20 für
 die Stunde, dann deutsche Songs, aktuelle und frühere Hits, Weihnachten, Klassiker; Titel und Interpreten der
 internationalen Hits aus den Billboard-Hot-100-Daten, ohne Titel zu Sex, Drogen und Gewalt), am Handy mit „In Playlist
-suchen“. Die Cover sind eigene Muster aus `public/steckbrief/cover.js`, keine Plattencover. In der Freigabe lässt sich die
-Songwahl schließen.
+suchen“. Die Cover sind eigene Muster aus `public/soundtrack/cover.js`, keine Plattencover. In der Freigabe lässt sich die
+Songwahl schließen. Den Soundtrack gibt es auch als eigene Anwendung für jede Stunde (nächster Abschnitt).
 Server in `steckbrief.ts`, Seiten in `public/steckbrief/`, Schrift Archivo mit Breitenachse (SIL OFL,
 `public/steckbrief/fonts/OFL.txt`).
+
+## Soundtrack der Stunde (Reflexion mit Songs)
+| Wer | Adresse |
+|---|---|
+| Lehrkraft (Beamer) | `/soundtrack?lehrer=<LEHRER_TOKEN>` → Frage an die Klasse eintragen, „Soundtrack starten“ (auch per Knopf in der Verwaltung) |
+| Klasse (QR-Code am Beamer) | `/soundtrack/<code>`, ohne QR: `/soundtrack` → Code eingeben |
+
+Der Soundtrack aus dem Steckbrief als eigene Anwendung, mit freier Frage (Vorgabe „Welcher Song lief heute bei
+Ihnen?“). Der Beamer zeigt die Playlist in der Desktop-Ansicht einer Musik-App, im Kopf QR-Code und Code. Die Handys
+wählen mit einem Tippen aus den gut 1.000 Songs (Suche, Wechsel bis zum Schluss); warum, erzählt die Klasse mündlich.
+Am Beamer: Pfeil rechts, Leertaste oder Klick sortiert nach Stimmen, Pfeil links oder Klick am linken Rand zeigt
+wieder die Playlist mit QR-Code, Z schließt oder öffnet die Songwahl, B schwarz, F Vollbild. Die Startseite der
+Lehrkraft bietet den zuletzt geöffneten Soundtrack zum Weitermachen an. Keine Namen, eine Stimme je Handy (höchstens
+80 je Soundtrack), alles läuft nach 12 Stunden ab. Server in `soundtrack.ts`, Seiten in `public/soundtrack/`; Songs
+(`songs.json`) und Cover (`cover.js`) teilt sich die Anwendung mit dem Steckbrief.
 
 ## Anonyme Gruppenwahl „Herzblatt“
 | Wer | Adresse |

@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preload" href="/steckbrief/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="/steckbrief/cover.js"></script>
+<script src="/soundtrack/cover.js"></script>
 <style>
 /* Steckbrief am Beamer: Startseite der Lehrkraft, QR-Code zum Mitmachen und der Rückblick.
    Der Rückblick folgt dem Look eines Musik-Jahresrückblicks 2026 nach einer Bildschirmaufnahme (Dezember 2026):
@@ -841,7 +841,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   var ZEILE = 68;
   function songsLaden() {
     if (songs) return Promise.resolve(songs);
-    return fetch('/steckbrief/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
+    return fetch('/soundtrack/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
   }
   function soundBauen() {
     $('#dCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);

@@ -13,9 +13,9 @@
  * Steckbrief für die Gruppenarbeit. Es werden keine Namen erhoben. Alles läuft nach 12 Stunden ab.
  *
  * Zum Schluss öffnet der Beamer den „Soundtrack der Stunde“: Jedes Handy wählt einen Song aus
- * public/steckbrief/songs.json, der Beamer zeigt live, wie oft jeder gewählt wurde.
+ * public/soundtrack/songs.json, der Beamer zeigt live, wie oft jeder gewählt wurde.
  */
-import SONGS from "./public/steckbrief/songs.json" with { type: "json" };
+import SONGS from "./public/soundtrack/songs.json" with { type: "json" };
 
 const ABLAUF = 12 * 60 * 60 * 1000;
 const RAUM_CACHE_MS = 700;

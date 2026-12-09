@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#121212">
 <title>Steckbrief</title>
 <link rel="icon" href="/favicon.svg">
-<script src="/steckbrief/cover.js"></script>
+<script src="/soundtrack/cover.js"></script>
 <style>
 /* Steckbrief am Handy im Look einer Musik-Streaming-App: großes Cover mit Farbverlauf, Karten auf Dunkel,
    grüner Knopf. Kein Logo, kein Name, keine Bilder oder Texte eines Vorbilds. Schrift: Hanken Grotesk (SIL OFL). */
@@ -276,7 +276,7 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
   var MEHR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>';
   function songsLaden() {
     if (songs) return Promise.resolve(songs);
-    return fetch('/steckbrief/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
+    return fetch('/soundtrack/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
   }
   function toast(text) {
     var t = $('#sToast');
