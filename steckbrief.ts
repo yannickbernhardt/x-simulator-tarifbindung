@@ -209,8 +209,9 @@ async function stimmen(kv: Deno.Kv, code: string): Promise<Stimme[]> {
 function stand(raum: Raum, liste: Abgabe[], wahl: Stimme[]) {
   const gruppen: Gruppe[][] = [];
   for (let i = 0; i < FRAGEN; i++) gruppen.push(gruppieren(liste.map((a) => a.v[i] ?? ""), raum.aus[i] ?? []));
-  const songs = SONGS.map(() => 0);
-  for (const st of wahl) if (st.s >= 0 && st.s < songs.length) songs[st.s]++;
+  /* Nur gewählte Songs: { Index: Stimmen } (die Liste hat über tausend Songs) */
+  const songs: Record<number, number> = {};
+  for (const st of wahl) if (st.s >= 0 && st.s < SONGS.length) songs[st.s] = (songs[st.s] ?? 0) + 1;
   return {
     raum, fragen: fragen(raum.pronomen), kurz: KURZ, n: liste.length, gruppen,
     soundtrack: raum.soundtrack === true, songs, stimmen: wahl.length,

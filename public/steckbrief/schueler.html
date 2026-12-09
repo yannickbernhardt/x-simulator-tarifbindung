@@ -130,6 +130,14 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
 .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
 @keyframes eq { from { height: 3px; } to { height: 12px; } }
 .s-toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: #fff; color: #000; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-suche { position: sticky; top: 0; z-index: 5; padding: 8px 16px; background: var(--bg); }
+.s-suche label { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: var(--grau); }
+.s-suche svg { width: 18px; height: 18px; flex-shrink: 0; }
+.s-suche input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff; font-size: 16px; font-weight: 600; }
+.s-suche input:focus { box-shadow: none; }
+.s-suche input::placeholder { color: var(--grau); font-weight: 600; }
+.s-hinweis { margin: 8px 16px 0; font-size: 14px; color: var(--grau); }
+.s-mehr { display: block; margin: 12px auto 0; border: 0; border-radius: 999px; padding: 10px 18px; background: transparent; color: #fff; font-weight: 700; font-size: 14px; box-shadow: inset 0 0 0 1px #7c7c7c; }
 .zum-sound { margin-top: 14px; border: 0; border-radius: 999px; padding: 14px 18px; width: 100%; background: var(--gruen); color: #000; font-weight: 800; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .s-mini .balken i, .eq i { animation: none; } .eq i { height: 9px; } }
 </style>
@@ -178,7 +186,9 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
         </div>
       </div>
     </div>
+    <div class="s-suche"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="sSuche" type="search" placeholder="In Playlist suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="In Playlist suchen"></label></div>
     <p class="s-zu" id="sZu" hidden>Die Songwahl ist geschlossen.</p>
+    <p class="s-hinweis" id="sHinweis" hidden></p>
     <ol class="s-liste" id="sListe"></ol>
     <div class="s-mini" id="sMini" hidden>
       <span class="s-c" id="miniCover"></span>
@@ -292,23 +302,61 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
       mini.hidden = false;
     } else mini.hidden = true;
   }
-  function soundBauen() {
-    $('#sCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
-    $('#sAnzahl').textContent = songs.length;
-    var liste = $('#sListe');
-    liste.innerHTML = '';
+  /* Suchen wie in der App: Titel und Interpret, ohne Akzente, alle Wörter müssen vorkommen */
+  var SEITE = 60, grenze = SEITE, suchTimer = null;
+  function normal(t) { return t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ß]+/g, ' ').trim(); }
+  function treffer() {
+    var woerter = normal($('#sSuche').value).split(' ').filter(Boolean), liste = [];
     songs.forEach(function (s, i) {
-      var li = document.createElement('li');
+      if (!s._n) s._n = normal(s.t + ' ' + s.a);
+      if (woerter.every(function (w) { return s._n.indexOf(w) >= 0; })) liste.push(i);
+    });
+    return liste;
+  }
+  function listeZeigen() {
+    var alle = treffer(), liste = $('#sListe'), frag = document.createDocumentFragment();
+    liste.innerHTML = '';
+    alle.slice(0, grenze).forEach(function (i) {
+      var s = songs[i], li = document.createElement('li');
       li.innerHTML = '<button class="s-zeile" type="button" data-i="' + i + '" aria-pressed="false"><span class="s-c">' + SoundtrackCover.song(i) +
         '</span><span><span class="s-t"></span><span class="s-a"></span></span><span class="s-wahl"></span></button>';
       li.querySelector('.s-a').textContent = s.a;
       li.querySelector('button').addEventListener('click', function () { waehlen(i); });
-      liste.appendChild(li);
+      frag.appendChild(li);
     });
-    $('#sZu').hidden = !!info.soundtrack;
+    if (alle.length > grenze) {
+      var mehr = document.createElement('li');
+      mehr.innerHTML = '<button class="s-mehr" type="button">Mehr Songs anzeigen</button>';
+      mehr.querySelector('button').addEventListener('click', function () { grenze += SEITE; listeZeigen(); });
+      frag.appendChild(mehr);
+    }
+    liste.appendChild(frag);
+    var hinweis = $('#sHinweis'), gesucht = !!$('#sSuche').value.trim();
+    hinweis.hidden = !gesucht;
+    hinweis.textContent = !alle.length ? 'Kein Song gefunden. Versuchen Sie es mit einem anderen Wort oder dem Namen der Band.'
+      : (alle.length === 1 ? '1 Song gefunden' : zahlFormat.format(alle.length) + ' Songs gefunden');
     soundMarkieren();
   }
-  function soundZeigen() { songsLaden().then(function () { soundBauen(); zeige('sound'); }).catch(function () {}); }
+  var zahlFormat = new Intl.NumberFormat('de-DE');
+  function soundBauen() {
+    $('#sCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#sAnzahl').textContent = zahlFormat.format(songs.length);
+    $('#sZu').hidden = !!info.soundtrack;
+    grenze = SEITE;
+    listeZeigen();
+  }
+  $('#sSuche').addEventListener('input', function () {
+    clearTimeout(suchTimer);
+    suchTimer = setTimeout(function () { grenze = SEITE; listeZeigen(); }, 120);
+  });
+  $('#sSuche').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
+  var soundFertig = false;
+  function soundZeigen() {
+    songsLaden().then(function () {
+      if (!soundFertig) { soundBauen(); soundFertig = true; } else { $('#sZu').hidden = !!info.soundtrack; soundMarkieren(); }
+      zeige('sound');
+    }).catch(function () {});
+  }
   function waehlen(i) {
     if (!info.soundtrack) { toast('Die Songwahl ist geschlossen.'); return; }
     var vorher = daten.song;

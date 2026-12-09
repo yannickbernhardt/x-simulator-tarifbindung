@@ -296,7 +296,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .d-th span:last-child { text-align: right; }
 .d-liste { position: relative; list-style: none; margin: 10px 32px 0; padding: 0; }
 .d-zeile { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center; border-radius: 4px;
-  transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s, opacity .45s ease; }
+.d-zeile.weg { opacity: 0; pointer-events: none; }
 .d-zeile.oben { background: rgba(255, 255, 255, .08); }
 .d-nr { text-align: center; color: #b3b3b3; font-size: 19px; font-variant-numeric: tabular-nums; }
 .d-tz { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -848,27 +849,42 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     $('#dKachel2').innerHTML = SoundtrackCover.song(7);
     $('#dKachel3').innerHTML = SoundtrackCover.song(12);
     $('#dKachel4').innerHTML = SoundtrackCover.song(17);
-    $('#dSongs').textContent = songs.length;
-    var liste = $('#dListe');
-    liste.style.height = (songs.length * ZEILE) + 'px';
-    liste.innerHTML = songs.map(function (s, i) {
-      return '<li class="d-zeile" data-i="' + i + '" style="transform:translateY(' + i * ZEILE + 'px)"><span class="d-nr">' + (i + 1) + '</span>' +
-        '<span class="d-tz"><span class="d-c">' + SoundtrackCover.song(i) + '</span><span style="min-width:0"><b>' + esc(s.t) + '</b><small>' + esc(s.a) + '</small></span></span>' +
-        '<span class="d-zahl"><i><em></em></i><b class="null">0</b></span></li>';
-    }).join('');
+    $('#dSongs').textContent = zahlFormat.format(songs.length);
+    $('#dListe').innerHTML = '';
+    zeilen = {};
     $('#pCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
     soundGebaut = true;
   }
+  /* Zeilen erst bauen, wenn sie gebraucht werden: bei über tausend Songs nur die gezeigten */
+  var zeilen = {};
+  function zeileFuer(i, pos) {
+    if (zeilen[i]) return zeilen[i];
+    var s = songs[i], li = document.createElement('li');
+    li.className = 'd-zeile weg';
+    li.dataset.i = i;
+    li.style.transform = 'translateY(' + pos * ZEILE + 'px)';
+    li.innerHTML = '<span class="d-nr"></span><span class="d-tz"><span class="d-c">' + SoundtrackCover.song(i) + '</span><span style="min-width:0"><b>' + esc(s.t) +
+      '</b><small>' + esc(s.a) + '</small></span></span><span class="d-zahl"><i><em></em></i><b class="null">0</b></span>';
+    $('#dListe').appendChild(li);
+    void li.offsetWidth;
+    zeilen[i] = li;
+    return li;
+  }
   function soundAktualisieren() {
     if (!soundGebaut || !stand) return;
-    var z = stand.songs || songs.map(function () { return 0; });
-    var gesamt = stand.stimmen || 0, max = Math.max.apply(null, [1].concat(z));
+    var z = stand.songs || {};
+    var gewaehlt = Object.keys(z).map(Number).filter(function (i) { return z[i] > 0 && songs[i]; });
+    var gesamt = stand.stimmen || 0, max = Math.max.apply(null, [1].concat(gewaehlt.map(function (i) { return z[i]; })));
     $('#dStimmen').textContent = zahlFormat.format(gesamt);
     $('#dStimmenWort').textContent = gesamt === 1 ? 'Stimme' : 'Stimmen';
-    var reihe = songs.map(function (_, i) { return i; });
-    if (sortiert) reihe.sort(function (a, b) { return (z[b] || 0) - (z[a] || 0) || a - b; });
-    Array.prototype.forEach.call(document.querySelectorAll('.d-zeile'), function (el) {
-      var i = Number(el.dataset.i), pos = reihe.indexOf(i), n = z[i] || 0;
+    /* Vor dem Sortieren die ersten zwölf Songs der Playlist, danach alle gewählten nach Stimmen */
+    var reihe = sortiert ? gewaehlt.sort(function (a, b) { return z[b] - z[a] || a - b; }).slice(0, 40) : songs.slice(0, 12).map(function (_, i) { return i; });
+    reihe.forEach(function (i, pos) { zeileFuer(i, pos); });
+    $('#dListe').style.height = (reihe.length * ZEILE) + 'px';
+    Object.keys(zeilen).forEach(function (k) {
+      var el = zeilen[k], i = Number(k), pos = reihe.indexOf(i), n = z[i] || 0;
+      el.classList.toggle('weg', pos < 0);
+      if (pos < 0) return;
       el.style.transform = 'translateY(' + pos * ZEILE + 'px)';
       var vorn = sortiert && pos === 0 && n > 0;
       el.classList.toggle('oben', vorn);
@@ -879,7 +895,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     });
     /* Unten läuft der Song mit den meisten Stimmen */
     var top = -1;
-    z.forEach(function (n, i) { if (n > 0 && (top < 0 || n > z[top])) top = i; });
+    gewaehlt.forEach(function (i) { if (top < 0 || z[i] > z[top] || (z[i] === z[top] && i < top)) top = i; });
     if (top >= 0) {
       $('#pCover').innerHTML = SoundtrackCover.song(top);
       $('#pTitel').textContent = songs[top].t;

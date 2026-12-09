@@ -108,8 +108,10 @@ QR-Code.
 Nach der Glitzerkarte (oder direkt mit S) folgt der „Soundtrack der Stunde“ als Reflexion: Der Beamer zeigt eine
 Playlist in der Desktop-Ansicht einer Musik-App, alle Handys bekommen sie automatisch und wählen mit einem Tippen
 „ihren“ Song (Wechsel erlaubt). Der Beamer zählt live mit, der nächste Klick sortiert nach Stimmen. Warum jemand seinen Song
-gewählt hat, erzählt die Klasse mündlich. Die 20 Songs stehen in `public/steckbrief/songs.json`, die Cover sind eigene
-Muster aus `public/steckbrief/cover.js`, keine Plattencover. In der Freigabe lässt sich die
+gewählt hat, erzählt die Klasse mündlich. Die gut 1.000 Songs stehen in `public/steckbrief/songs.json` (oben die 20 für
+die Stunde, dann deutsche Songs, aktuelle und frühere Hits, Weihnachten, Klassiker; Titel und Interpreten der
+internationalen Hits aus den Billboard-Hot-100-Daten, ohne Titel zu Sex, Drogen und Gewalt), am Handy mit „In Playlist
+suchen“. Die Cover sind eigene Muster aus `public/steckbrief/cover.js`, keine Plattencover. In der Freigabe lässt sich die
 Songwahl schließen.
 Server in `steckbrief.ts`, Seiten in `public/steckbrief/`, Schrift Archivo mit Breitenachse (SIL OFL,
 `public/steckbrief/fonts/OFL.txt`).
