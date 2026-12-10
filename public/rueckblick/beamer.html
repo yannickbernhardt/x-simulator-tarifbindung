@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rückblick: Beamer</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/steckbrief/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/soundtrack/cover.js"></script>
+<style>
+/* Rückblick auf eine Reihe am Beamer (Kopie des Steckbriefs): Startseite der Lehrkraft, QR-Code zum Mitmachen und der Rückblick.
+   Der Rückblick folgt dem Look eines Musik-Jahresrückblicks 2026 nach einer Bildschirmaufnahme (Dezember 2026):
+   dunkle Fläche mit leuchtenden Farbbändern, breite fette Schrift, hochzählende Zahl, ein Folienpäckchen zum
+   Aufreißen und Sammelkarten. Kein Logo, kein Name, keine Bilder oder Texte des Vorbilds; alle Inhalte eigen.
+   Schriften: Archivo mit Breitenachse (SIL OFL, fonts/OFL.txt) und für die Startseite Hanken Grotesk (SIL OFL). */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 700; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 800; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo W"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+  src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+:root {
+  --bg: #121212; --karte: #1f1f1f; --karte2: #2a2a2a; --weiss: #fff; --grau: #b3b3b3; --gruen: #1ed760;
+  --schrift: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --nacht: #1b1b1d; --violett: #9a97f7; --violett-klein: #8f8cf0; --limette: #c5ef4b; --cyan: #4fc9d2; --koralle: #ff6a5c; --minze: #d9ecec;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--weiss); font-family: var(--schrift); }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gruen); outline-offset: 2px; }
+
+/* ---------- Startseite der Lehrkraft ---------- */
+#start { position: fixed; inset: 0; overflow: auto; padding: 56px 24px; }
+#start .innen { max-width: 560px; margin: 0 auto; display: grid; gap: 22px; }
+#start h1 { font-size: 44px; line-height: 1.02; margin: 0; font-weight: 800; letter-spacing: -.02em; }
+#start p { margin: 0; color: var(--grau); font-size: 17px; line-height: 1.5; }
+.karte { background: var(--karte); border-radius: 12px; padding: 20px; display: grid; gap: 14px; }
+.karte h2 { margin: 0; font-size: 20px; }
+label.feld { display: grid; gap: 6px; font-size: 15px; color: var(--grau); }
+input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #3e3e3e; background: var(--karte2); color: var(--weiss); width: 100%; }
+.wahl { display: flex; gap: 8px; }
+.wahl button { flex: 1; border: 1px solid #3e3e3e; background: transparent; border-radius: 999px; padding: 10px; font-weight: 700; }
+.wahl button[aria-pressed=true] { background: var(--weiss); color: #000; border-color: var(--weiss); }
+.pille { border: 0; border-radius: 999px; background: var(--gruen); color: #000; font-weight: 800; font-size: 18px; padding: 14px 22px; }
+.pille.leise { background: transparent; color: var(--weiss); border: 1px solid #727272; }
+.pille:disabled { opacity: .45; cursor: default; }
+.meldung { color: #f3727f; font-size: 15px; min-height: 1em; }
+
+/* ---------- Bühne 1600 × 900, skaliert ---------- */
+#buehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: var(--nacht);
+  font-family: "Archivo W", var(--schrift); font-stretch: 100%; }
+.ext { font-family: "Archivo W", var(--schrift); font-stretch: 125%; font-weight: 800; letter-spacing: -.01em; }
+.eng { font-family: "Archivo W", var(--schrift); font-stretch: 62%; font-weight: 800; letter-spacing: -.005em; }
+
+/* Farbbänder, die vom Rand aus pulsieren (eigene Zeichnung) */
+.welle { position: absolute; left: 50%; width: 0; height: 0; pointer-events: none; }
+.welle.oben { top: -140px; }
+.welle.unten { bottom: -140px; }
+.welle i { position: absolute; left: -760px; top: -280px; width: 1520px; height: 560px; border-radius: 50%; border: 46px solid var(--c);
+  filter: blur(18px); opacity: 0; will-change: transform, opacity; animation: welle 5s linear infinite; }
+.welle i:nth-child(1) { --c: #6b62f5; animation-delay: 0s; }
+.welle i:nth-child(2) { --c: #93cf3e; animation-delay: -1s; }
+.welle i:nth-child(3) { --c: #4f74f2; animation-delay: -2s; }
+.welle i:nth-child(4) { --c: #93cf3e; animation-delay: -3s; }
+.welle i:nth-child(5) { --c: #7b5cf0; animation-delay: -4s; }
+@keyframes welle { 0% { transform: scale(.32); opacity: 0; } 14% { opacity: .95; } 72% { opacity: .75; } 100% { transform: scale(1.22); opacity: 0; } }
+
+/* Wärmebild-Flecken: ineinander liegende Formen, weichgezeichnet */
+.waerme { position: absolute; pointer-events: none; filter: blur(20px); will-change: transform; animation: waerme 22s ease-in-out infinite alternate; }
+.waerme b { position: absolute; border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%; }
+.waerme b:nth-child(1) { inset: 0; background: #e8475f; }
+.waerme b:nth-child(2) { inset: 9%; background: #3fbf62; border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%; }
+.waerme b:nth-child(3) { inset: 19%; background: #5fd8ee; }
+.waerme b:nth-child(4) { inset: 29%; background: #5566f0; border-radius: 60% 40% 50% 50% / 40% 60% 40% 60%; }
+.waerme b:nth-child(5) { inset: 39%; background: #c7ecff; }
+.waerme.w1 { left: -260px; bottom: -430px; width: 1100px; height: 720px; }
+.waerme.w2 { right: -330px; top: -470px; width: 980px; height: 640px; animation-duration: 26s; animation-direction: alternate-reverse; }
+@keyframes waerme { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(10deg) scale(1.08) translate(30px, -20px); } }
+
+/* ---------- Mitmachen: QR-Code ---------- */
+#mitmachen { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 470px; gap: 80px; padding: 80px 110px 150px; align-items: center; }
+#mitmachen > div:not(.welle):not(.zaehler) { position: relative; z-index: 1; }
+.kicker { font-size: 28px; color: var(--violett); margin: 0 0 20px; }
+#titel { font-size: 96px; line-height: .98; font-weight: 900; color: #fff; margin: 0 0 40px; max-height: 300px; overflow: hidden; }
+.schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 30px; color: #c9c9cf; font-weight: 500; }
+.schritte b { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--violett); color: #111; font-size: 22px; margin-right: 18px; vertical-align: middle; font-weight: 900; }
+.qrseite { display: grid; gap: 20px; justify-items: center; }
+.qr { background: #fff; border-radius: 24px; padding: 24px; width: 440px; height: 440px; box-shadow: 0 30px 90px rgba(80, 60, 220, .35); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.adresse { font-size: 22px; color: #c9c9cf; text-align: center; line-height: 1.5; }
+.adresse b { color: #fff; letter-spacing: .14em; }
+.zaehler { position: absolute; left: 110px; bottom: 58px; z-index: 1; display: flex; align-items: baseline; gap: 18px; color: var(--limette); }
+.zaehler b { font-size: 76px; font-weight: 900; line-height: 1; }
+.zaehler span { font-size: 28px; }
+.losknopf { position: absolute; right: 110px; bottom: 64px; z-index: 1; border: 0; border-radius: 999px; background: #fff; color: #111; font-size: 22px; padding: 16px 30px; }
+.losknopf:hover { transform: scale(1.03); }
+
+/* ---------- Rückblick ---------- */
+#rueckblick { position: absolute; inset: 0; }
+.folie { position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; background: var(--nacht); }
+.folie.an { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
+.folie:not(.an) .welle i, .folie:not(.an) .waerme { animation-play-state: paused; }
+.mitte { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 120px; }
+
+#f-intro .kick { font-size: 34px; color: var(--violett); margin: 0 0 26px; }
+#f-intro .gross { font-size: 124px; line-height: .96; font-weight: 900; color: var(--violett); margin: 0; width: 1360px; max-height: 260px; overflow: hidden; text-wrap: balance; }
+#f-intro .unter { font-size: 30px; color: #b9b9c2; margin: 30px 0 0; font-weight: 500; }
+.folie.an .rein { animation: rein .8s cubic-bezier(.2, .8, .2, 1) both; }
+.folie.an .rein.d1 { animation-delay: .15s; }
+.folie.an .rein.d2 { animation-delay: .35s; }
+@keyframes rein { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+
+#f-zahl .wort { font-size: 42px; margin: 0; transition: color .2s; }
+#f-zahl .zahl { font-size: 260px; line-height: .92; font-weight: 900; margin: 10px 0 18px; font-variant-numeric: tabular-nums; transition: color .2s; }
+#f-zahl .label { font-size: 50px; margin: 0; transition: color .2s; }
+#f-zahl .klein { font-size: 26px; color: #9a9aa3; margin: 22px 0 0; font-weight: 500; }
+
+/* Päckchen und Karten */
+#f-karten { background:
+  radial-gradient(52% 62% at 66% 52%, rgba(98, 74, 230, .42), rgba(98, 74, 230, 0) 72%),
+  radial-gradient(120% 55% at 50% 118%, rgba(74, 52, 178, .75), rgba(0, 0, 0, 0) 62%),
+  var(--nacht); }
+.links { position: absolute; left: 110px; top: 0; bottom: 0; width: 600px; z-index: 30; display: flex; flex-direction: column; justify-content: center; transition: opacity .22s ease, transform .22s ease; }
+.links.aus { opacity: 0; transform: translateY(10px); }
+.links .kick { font-size: 28px; color: var(--violett-klein); margin: 0 0 18px; }
+.links .gross { font-size: 100px; line-height: .98; font-weight: 900; color: var(--violett); margin: 0; width: 600px; max-height: 420px; overflow: hidden; }
+.links .gross.mittel { font-size: 64px; line-height: 1.04; }
+.links .frage { font-size: 31px; line-height: 1.3; color: #c3c3cc; margin: 26px 0 0; font-weight: 500; }
+.links .hinweis { font-size: 21px; color: #85858f; margin: 40px 0 0; font-weight: 500; }
+.links .schluss { font-size: 40px; line-height: 1.1; color: var(--limette); margin: 46px 0 0; }
+
+.szene { position: absolute; left: 720px; top: 0; width: 880px; height: 900px; perspective: 2400px; }
+
+/* Päckchen (eigene Gestaltung: Folie, Siegelstreifen, Schrift) */
+.pack { position: absolute; left: 170px; top: 150px; width: 540px; height: 720px; z-index: 20; transform: translateY(1000px) rotate(-3deg);
+  transition: transform 1s cubic-bezier(.18, 1.08, .32, 1); }
+.pack.da { transform: translateY(0) rotate(-3deg); }
+.pack.faellt { transform: translateY(1050px) rotate(6deg); transition: transform .9s cubic-bezier(.55, 0, .8, .4); }
+.pack.still, .pack.still * { transition: none !important; }
+.pack-innen { position: absolute; inset: 0; animation: schweben 4.2s ease-in-out infinite; }
+@keyframes schweben { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(.6deg); } }
+.folie-holo { position: absolute; left: 0; width: 540px; background-size: 540px 720px, 540px 720px, 540px 720px, 540px 720px, 540px 720px, 540px 720px;
+  background-image:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, .7) 44%, rgba(255, 255, 255, 0) 58%),
+    repeating-linear-gradient(98deg, rgba(255, 255, 255, .2) 0 3px, rgba(30, 20, 60, .035) 3px 11px),
+    radial-gradient(55% 38% at 28% 30%, rgba(255, 205, 243, .95), rgba(255, 205, 243, 0) 70%),
+    radial-gradient(48% 40% at 74% 68%, rgba(160, 238, 226, .95), rgba(160, 238, 226, 0) 70%),
+    radial-gradient(42% 30% at 70% 18%, rgba(255, 238, 180, .9), rgba(255, 238, 180, 0) 70%),
+    conic-gradient(from 210deg at 46% 52%, #eaf8f5, #a6e0e2, #f4d2ef, #c6b7f2, #e8f5ff, #fbe7b6, #b3ebdd, #eaf8f5);
+  animation: glanz 6s ease-in-out infinite; }
+@keyframes glanz { 0%, 100% { background-position: -380px 0, 0 0, 0 0, 0 0, 0 0, 0 0; } 50% { background-position: 380px 0, 0 0, 0 0, 0 0, 0 0, 0 0; } }
+.pack-koerper { top: 58px; height: 662px; box-shadow: 0 40px 80px rgba(0, 0, 0, .45); }
+.pack-koerper::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46px;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .6) 0 2px, rgba(40, 30, 80, .07) 2px 5px); }
+.pack-streifen { top: 0; height: 60px; z-index: 2; }
+.pack-streifen::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .6) 0 2px, rgba(40, 30, 80, .07) 2px 5px); }
+.pack-titel { position: absolute; left: 40px; top: 72px; width: 400px; height: 440px; margin: 0; color: #0b0b0c; font-size: 132px; line-height: .9; font-weight: 900; overflow: hidden; overflow-wrap: break-word; hyphens: manual; }
+.pack-vert { position: absolute; right: 26px; top: 40px; writing-mode: vertical-rl; color: #0b0b0c; font-size: 48px; font-weight: 900; line-height: 1; display: flex; align-items: center; gap: 14px; }
+.marke { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #0b0b0c; color: #eef; font-size: 34px; writing-mode: horizontal-tb; font-family: "Archivo W", var(--schrift); font-stretch: 62%; font-weight: 900; }
+.pack-fuss { position: absolute; left: 40px; right: 30px; bottom: 66px; display: flex; justify-content: space-between; align-items: baseline; color: #0b0b0c; font-size: 20px; }
+.pack-fuss span:last-child { font-family: "Archivo W", var(--schrift); font-stretch: 75%; font-weight: 800; font-size: 22px; }
+.riss { position: absolute; left: -10px; right: -10px; top: 56px; height: 4px; z-index: 3; background: #fff; box-shadow: 0 0 18px 6px rgba(220, 210, 255, .9); opacity: 0; }
+.pack.offen .riss { animation: riss .5s ease-out forwards; }
+@keyframes riss { 0% { opacity: 0; transform: scaleX(.2); } 30% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+.pack.offen .pack-streifen { animation: abreissen 1.7s cubic-bezier(.2, .7, .3, 1) .12s forwards; }
+@keyframes abreissen { 0% { transform: none; } 25% { transform: translate(24px, -70px) rotate(5deg); opacity: 1; } 100% { transform: translate(120px, -330px) rotate(11deg); opacity: 0; } }
+.licht { position: absolute; left: 110px; top: -85px; width: 660px; height: 300px; z-index: 19; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(50% 70% at 50% 100%, rgba(255, 255, 255, .95), rgba(205, 190, 255, .7) 28%, rgba(140, 110, 255, 0) 72%),
+    repeating-conic-gradient(from 180deg at 50% 100%, rgba(225, 215, 255, .55) 0deg 3deg, rgba(225, 215, 255, 0) 3deg 11deg);
+  -webkit-mask-image: radial-gradient(60% 100% at 50% 100%, #000 30%, transparent 75%); mask-image: radial-gradient(60% 100% at 50% 100%, #000 30%, transparent 75%); }
+.licht.an { animation: licht 1.7s ease-out forwards; }
+@keyframes licht { 0% { opacity: 0; transform: scaleY(.4); transform-origin: 50% 100%; } 30% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1.15); } }
+
+/* Sammelkarten */
+.k-pos { position: absolute; left: 190px; top: 100px; width: 500px; height: 700px; perspective: 2200px; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s ease; will-change: transform; }
+.k-pos.still { transition: none; }
+.k-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3, .7, .2, 1); }
+.k-flip.umgedreht { transform: rotateY(180deg); }
+.k-seite { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.k-hinten { transform: rotateY(180deg); }
+.k-koerper { position: absolute; top: 24px; width: 432px; height: 676px; border-radius: 70px 28px 28px 28px; overflow: hidden; background-color: #121212;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.k-vorn .k-koerper { left: 0; }
+.k-hinten .k-koerper { right: 0; border-radius: 28px 70px 28px 28px; }
+.k-streifen { position: absolute; top: 0; width: 86px; height: 700px; border-radius: 30px; background: var(--streifen); box-shadow: -6px 0 16px rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; align-items: center; padding: 22px 0 22px; color: #0b0b0c; }
+.k-vorn .k-streifen { right: 0; }
+.k-hinten .k-streifen { left: 0; box-shadow: 6px 0 16px rgba(0, 0, 0, .35); }
+.k-streifen .marke { width: 46px; height: 46px; font-size: 30px; }
+.k-streifen .v1 { writing-mode: vertical-rl; font-size: 42px; font-weight: 900; line-height: 1; margin-top: 14px; }
+.k-streifen .v2 { writing-mode: vertical-rl; font-size: 15px; margin-top: auto; letter-spacing: .02em; }
+.k-streifen .nr { font-size: 22px; margin-top: 18px; writing-mode: vertical-rl; font-family: "Archivo W", var(--schrift); font-stretch: 75%; font-weight: 800; }
+.medaille { position: absolute; left: 86px; top: 44px; width: 260px; height: 260px; border-radius: 50%; padding: 7px;
+  background: conic-gradient(from 20deg, #f7f7f7, #8d8d8d, #ffffff, #6f6f6f, #e6e6e6, #9a9a9a, #f7f7f7); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.medaille > div { position: relative; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #26262b, #0c0c0e 70%); display: grid; place-content: center; text-align: center; }
+.medaille svg { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); transform: rotate(-90deg); }
+.medaille svg circle { fill: none; stroke-width: 6; }
+.medaille .spur { stroke: rgba(255, 255, 255, .08); }
+.medaille .bogen { stroke: var(--bogen); stroke-linecap: round; stroke-dasharray: 0 999; }
+.folie.an .k-pos.oben .medaille .bogen, .k-pos.oben .medaille .bogen { transition: stroke-dasharray 1.1s cubic-bezier(.2, .8, .2, 1) .5s; }
+.medaille .zahl { font-size: 118px; line-height: .9; font-weight: 900; color: #fff; }
+.medaille .von { font-size: 22px; color: #c9c9d2; margin-top: 6px; font-weight: 600; }
+.k-name { position: absolute; left: 38px; width: 362px; top: 322px; height: 168px; margin: 0; display: block; font-size: 92px; line-height: .92; font-weight: 800; color: var(--name, var(--minze)); overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
+.k-linie { position: absolute; left: 38px; width: 362px; top: 508px; height: 1px; background: rgba(255, 255, 255, .22); }
+.k-stats { position: absolute; left: 38px; width: 362px; top: 526px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.k-stats span { display: block; font-size: 13px; color: rgba(255, 255, 255, .85); letter-spacing: .03em; text-transform: uppercase; }
+.k-stats b { display: block; margin-top: 6px; font-size: 38px; line-height: 1; color: var(--minze); max-height: 80px; overflow: hidden; overflow-wrap: break-word; }
+.k-stats b small { display: block; font-size: 19px; color: #a9a9b3; margin-top: 6px; font-family: "Archivo W", var(--schrift); font-stretch: 100%; font-weight: 600; }
+.k-top { position: absolute; left: 34px; right: 34px; top: 40px; }
+.k-top h4 { margin: 0 0 14px; font-size: 15px; color: rgba(255, 255, 255, .8); letter-spacing: .03em; text-transform: uppercase; }
+.k-top ol { list-style: none; margin: 0; padding: 0; }
+.k-top li { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.k-top li .p { font-size: 28px; color: #8b8b95; }
+.k-top li .t { font-size: 44px; line-height: 1; color: var(--minze); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-top li .a { font-size: 36px; color: #fff; font-weight: 900; }
+.k-top li.leer .t { color: #7c7c86; font-size: 34px; }
+.k-top p { margin: 18px 0 0; font-size: 19px; color: #a9a9b3; font-weight: 500; }
+
+/* Glitzer und die besondere Karte */
+.glitzer { position: absolute; inset: 0; pointer-events: none; background-image: var(--glitzer); opacity: .9; }
+.holo .k-koerper.holo { background: linear-gradient(162deg, #f3d48b 0%, #c4ead9 22%, #9fc4ef 42%, #7f86e6 62%, #5a49c9 82%, #3b2f9a 100%); }
+.holo .k-koerper.holo::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(105deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 60%);
+  transform: translateX(-60%); animation: schimmer 3.6s ease-in-out infinite; mix-blend-mode: soft-light; }
+@keyframes schimmer { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
+.holo .medaille > div { background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .35), rgba(60, 50, 160, .35) 70%); }
+.holo .medaille .fz { font-size: 190px; line-height: .8; font-weight: 900; color: rgba(255, 255, 255, .92); text-shadow: 0 6px 24px rgba(40, 20, 120, .4); }
+.holo .k-name { color: rgba(255, 255, 255, .94); font-size: 84px; top: 318px; height: 120px; }
+.holo .k-linie { top: 452px; background: rgba(255, 255, 255, .45); }
+.holo .k-raster { position: absolute; left: 38px; width: 362px; top: 468px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+.holo .k-raster span { display: block; font-size: 13px; color: rgba(255, 255, 255, .9); letter-spacing: .03em; text-transform: uppercase; }
+.holo .k-raster b { display: block; margin-top: 4px; font-size: 40px; line-height: .98; color: #fff; height: 80px; overflow: hidden; overflow-wrap: break-word; display: flex; align-items: flex-start; }
+.holo .k-raster b small { font-size: 22px; color: rgba(255, 255, 255, .8); margin-left: 8px; align-self: baseline; font-family: "Archivo W", var(--schrift); font-stretch: 100%; font-weight: 600; }
+.holo .k-hinten .k-koerper { background-color: #111; right: auto; left: 0; border-radius: 70px 28px 28px 28px; }
+.holo .k-hinten .k-streifen { left: auto; right: 0; box-shadow: -6px 0 16px rgba(0, 0, 0, .35); }
+.holo .k-hinten .k-streifen { --streifen: linear-gradient(180deg, #4b4b50, #2f2f33); color: #0b0b0c; }
+.k-flip.dreht { animation: drehen 1.9s cubic-bezier(.45, 0, .2, 1) forwards; }
+@keyframes drehen { 0% { transform: rotateY(180deg) scale(.86); } 55% { transform: rotateY(560deg) scale(1.04); } 100% { transform: rotateY(720deg) scale(1); } }
+.k-flip.vorn-fest { transform: rotateY(0deg); transition: none; }
+.k-flip.zu { transform: rotateY(180deg); }
+
+.funken { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+.funken svg { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; opacity: 0; filter: drop-shadow(0 0 10px rgba(130, 180, 255, .95)) drop-shadow(0 0 22px rgba(120, 100, 255, .7)); }
+.funken svg path { fill: #f4f8ff; }
+.funken.an svg { animation: funkeln 3.2s ease-in-out infinite; }
+@keyframes funkeln { 0%, 100% { opacity: 0; transform: scale(.25) rotate(0); } 18% { opacity: 1; transform: scale(1) rotate(20deg); } 62% { opacity: .95; transform: scale(.82) rotate(40deg); } 82% { opacity: 0; transform: scale(.3) rotate(55deg); } }
+
+/* Fortschritt und Schwarz */
+.fortschritt { position: absolute; left: 110px; right: 110px; bottom: 30px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .16); z-index: 40; }
+.fortschritt i { display: block; height: 100%; width: 0; border-radius: 2px; background: rgba(255, 255, 255, .9); transition: width .45s ease; }
+#schwarz { position: fixed; inset: 0; background: #000; z-index: 100; }
+
+/* ---------- Soundtrack der Stunde: Desktop-Ansicht einer Musik-App (eigene Symbole und Cover, kein Logo) ---------- */
+#f-sound { background: #000; font-family: "Hanken Grotesk", var(--schrift); color: #fff; }
+#rueckblick.ohne-balken .fortschritt { display: none; }
+.d-top { position: absolute; left: 8px; right: 8px; top: 8px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.d-rund { width: 48px; height: 48px; border-radius: 50%; background: #1f1f1f; display: grid; place-items: center; color: #fff; }
+.d-rund svg, .d-suche svg { width: 24px; height: 24px; }
+.d-suche { width: 474px; height: 48px; border-radius: 999px; background: #1f1f1f; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #b3b3b3; font-size: 16px; }
+.d-ava { position: absolute; right: 8px; top: 4px; width: 48px; height: 48px; border-radius: 50%; background: #1f1f1f; display: grid; place-items: center; }
+.d-ava span { width: 32px; height: 32px; border-radius: 50%; background: var(--gruen); color: #000; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+.d-seite { position: absolute; left: 8px; top: 72px; bottom: 88px; width: 72px; border-radius: 8px; background: #121212; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; }
+.d-seite > svg { width: 28px; height: 28px; color: #b3b3b3; margin-bottom: 10px; }
+.d-kachel { width: 64px; height: 64px; border-radius: 6px; display: grid; place-items: center; }
+.d-kachel.aktiv { background: #2a2a2a; }
+.d-kachel > span { width: 48px; height: 48px; border-radius: 4px; overflow: hidden; display: block; }
+.d-kachel svg { display: block; width: 100%; height: 100%; }
+.d-kachel .holo-mini { width: 100%; height: 100%; background: conic-gradient(from 210deg at 46% 52%, #eaf8f5, #a6e0e2, #f4d2ef, #c6b7f2, #e8f5ff, #fbe7b6, #b3ebdd, #eaf8f5); }
+.d-haupt { position: absolute; left: 88px; right: 8px; top: 72px; bottom: 88px; border-radius: 8px; background: #121212; overflow: hidden; }
+.d-rollen { position: absolute; inset: 0; overflow: hidden; }
+.d-kopf { display: flex; align-items: flex-end; gap: 28px; padding: 28px 32px 24px; background: linear-gradient(180deg, #6a4ae0 0%, #3c2a91 100%); }
+.d-cover { width: 232px; height: 232px; flex-shrink: 0; box-shadow: 0 6px 60px rgba(0, 0, 0, .55); }
+.mosaik { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+.mosaik span { display: block; overflow: hidden; }
+.mosaik svg, .d-c svg { display: block; width: 100%; height: 100%; }
+.d-art { margin: 0; font-size: 15px; font-weight: 700; }
+.d-titel { margin: 6px 0 18px; font-size: 92px; line-height: 1; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
+.d-text { margin: 0 0 10px; font-size: 17px; color: rgba(255, 255, 255, .72); }
+.d-meta { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.d-meta .ava { width: 26px; height: 26px; border-radius: 50%; background: var(--gruen); color: #000; display: grid; place-items: center; font-size: 14px; font-weight: 800; margin-right: 2px; }
+.d-meta .g { color: rgba(255, 255, 255, .72); }
+.d-meta .punkt { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; margin: 0 6px; vertical-align: middle; }
+.d-aktionen { display: flex; align-items: center; gap: 30px; padding: 24px 32px; height: 104px; color: #b3b3b3; background: linear-gradient(180deg, rgba(60, 42, 145, .55) 0, #121212 100%); }
+.d-aktionen svg { width: 32px; height: 32px; display: block; }
+.d-play { width: 58px; height: 58px; border-radius: 50%; background: var(--gruen); display: grid; place-items: center; color: #000; }
+.d-play svg { width: 24px; height: 24px; }
+.d-aktionen .rechts { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.d-aktionen .rechts svg { width: 20px; height: 20px; }
+.d-th { position: sticky; top: 64px; z-index: 2; margin: 0 32px; height: 40px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center;
+  color: #b3b3b3; font-size: 15px; border-bottom: 1px solid rgba(255, 255, 255, .1); background: #121212; }
+.d-th span:first-child { text-align: center; }
+.d-th span:last-child { text-align: right; }
+.d-liste { position: relative; list-style: none; margin: 10px 32px 0; padding: 0; }
+.d-zeile { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 300px; gap: 16px; padding: 0 16px; align-items: center; border-radius: 4px;
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s, opacity .45s ease; }
+.d-zeile.weg { opacity: 0; pointer-events: none; }
+.d-zeile.oben { background: rgba(255, 255, 255, .08); }
+.d-nr { text-align: center; color: #b3b3b3; font-size: 19px; font-variant-numeric: tabular-nums; }
+.d-tz { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.d-c { width: 48px; height: 48px; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.d-tz b { display: block; font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-tz small { display: block; font-size: 16px; color: #b3b3b3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-zeile.oben .d-tz b { color: var(--gruen); }
+.d-zahl { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.d-zahl i { display: block; width: 180px; height: 5px; border-radius: 3px; background: #4d4d4d; overflow: hidden; }
+.d-zahl em { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .6s ease; }
+.d-zeile.oben .d-zahl em { background: var(--gruen); }
+.d-zahl b { min-width: 34px; text-align: right; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.d-zahl b.null { color: #6a6a6a; font-weight: 600; }
+.d-eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 18px; }
+.d-eq i { width: 4px; background: var(--gruen); animation: deq .85s ease-in-out infinite alternate; }
+.d-eq i:nth-child(2) { animation-delay: -.3s; } .d-eq i:nth-child(3) { animation-delay: -.55s; } .d-eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes deq { from { height: 4px; } to { height: 18px; } }
+.d-leiste { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: #3c2a91;
+  opacity: 0; transform: translateY(-8px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+.d-leiste.an { opacity: 1; transform: none; }
+.d-leiste .d-play { width: 48px; height: 48px; }
+.d-leiste b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.d-player { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: grid; grid-template-columns: 30% 40% 30%; align-items: center; padding: 0 16px; background: #000; }
+.d-jetzt { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.d-jetzt .d-c { width: 58px; height: 58px; }
+.d-jetzt b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-jetzt small { display: block; font-size: 13px; color: #b3b3b3; }
+.d-jetzt .ok { width: 20px; height: 20px; color: var(--gruen); flex-shrink: 0; }
+.d-steuer { display: grid; justify-items: center; gap: 8px; }
+.d-knoepfe { display: flex; align-items: center; gap: 26px; color: #b3b3b3; }
+.d-knoepfe svg { width: 20px; height: 20px; display: block; }
+.d-knoepfe .an { color: var(--gruen); }
+.d-knoepfe .gross { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+.d-knoepfe .gross svg { width: 18px; height: 18px; }
+.d-fort { width: 100%; max-width: 560px; height: 4px; border-radius: 2px; background: #4d4d4d; overflow: hidden; }
+.d-fort i { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+#f-sound.an .d-fort i { animation: dlauf 210s linear infinite; }
+@keyframes dlauf { to { width: 100%; } }
+.d-rechts { display: flex; justify-content: flex-end; align-items: center; gap: 18px; color: #b3b3b3; }
+.d-rechts svg { width: 20px; height: 20px; display: block; }
+.d-rechts .vol { width: 96px; height: 4px; border-radius: 2px; background: #4d4d4d; overflow: hidden; }
+.d-rechts .vol i { display: block; width: 70%; height: 100%; background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .welle i, .waerme, .pack-innen, .folie-holo, .holo .k-koerper.holo::after { animation: none !important; }
+  .welle i { opacity: .7; transform: scale(.8); }
+  .folie, .folie.an, .k-pos, .k-flip, .pack, .links { transition-duration: .01s !important; }
+  .folie.an .rein { animation: none; }
+  .funken.an svg { animation: none; opacity: .9; }
+  .k-flip.dreht { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<section id="start" hidden>
+  <div class="innen">
+    <h1>Rückblick auf die Reihe</h1>
+    <p>Die Klasse beantwortet am Handy vier vorgegebene Fragen zur Reihe, nur durch Antippen. Danach zeigt der Beamer die Antworten der Klasse als Jahresrückblick.</p>
+    <div class="karte">
+      <h2>Neuer Rückblick</h2>
+      <label class="feld">Welche Reihe?
+        <select id="vorlage" style="font:inherit;font-size:20px;padding:12px;border-radius:8px"><option value="spritpreise">Spritpreise (Politik, KFZ)</option></select>
+      </label>
+      <button class="pille" id="neu" type="button">Rückblick starten</button>
+      <p class="meldung" id="startmeldung" role="alert"></p>
+    </div>
+    <div class="karte" id="weiterKarte" hidden>
+      <h2>Weitermachen</h2>
+      <button class="pille leise" id="weiter" type="button"></button>
+    </div>
+    <div class="karte">
+      <h2>Freigabe am Handy</h2>
+      <p>Öffnen Sie diesen Lehrer-Link am Handy und tragen Sie den Code vom Beamer ein. Dort blenden Sie aus, was nicht an den Beamer soll. Den Lehrer-Link nie am Beamer zeigen.</p>
+      <label class="feld">Code vom Beamer
+        <input type="text" id="fcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <button class="pille leise" id="zurFreigabe" type="button" disabled>Zur Freigabe</button>
+    </div>
+    <p>Am Beamer: Pfeil rechts oder Klick für weiter, Pfeil links zurück, U dreht eine Karte um, B macht schwarz, F ist Vollbild, Esc führt zurück zum QR-Code. Nach der Glitzerkarte folgt der „Soundtrack der Reihe“ (direkt mit S): Die Handys bekommen die Playlist, der nächste Klick sortiert nach Stimmen.</p>
+    <p>Keine Namen der Klasse, nur angetippte Antworten. Alles läuft nach 12 Stunden ab und lässt sich in der Freigabe sofort löschen.</p>
+  </div>
+</section>
+
+<div id="buehne" hidden>
+  <section id="mitmachen">
+    <div class="welle unten" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div>
+      <p class="kicker ext">Rückblick</p>
+      <h2 id="titel" class="ext">Ihre Reihe</h2>
+      <ol class="schritte">
+        <li><b>1</b>Code scannen</li>
+        <li><b>2</b>Vier Fragen antippen, allein und still</li>
+        <li><b>3</b>Abschicken</li>
+      </ol>
+    </div>
+    <div class="qrseite">
+      <div class="qr" id="qr"></div>
+      <div class="adresse ext"><span id="host"></span><br>Code <b id="codeText"></b></div>
+    </div>
+    <div class="zaehler ext"><b id="anzahl">0</b><span>Rückblicke</span></div>
+    <button class="losknopf ext" id="los" type="button">Rückblick starten</button>
+  </section>
+
+  <section id="rueckblick" hidden>
+    <section class="folie" id="f-intro">
+      <div class="welle oben" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="welle unten" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="mitte">
+        <p class="kick ext rein" id="introKick"></p>
+        <h2 class="gross ext rein d1" id="introTitel"></h2>
+        <p class="unter rein d2">Zeit für den Rückblick.</p>
+      </div>
+    </section>
+    <section class="folie" id="f-zahl">
+      <div class="waerme w1" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="waerme w2" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="mitte">
+        <p class="wort ext" id="zWort">&nbsp;</p>
+        <p class="zahl ext" id="zZahl">0</p>
+        <p class="label ext" id="zLabel"></p>
+        <p class="klein" id="zKlein"></p>
+      </div>
+    </section>
+    <section class="folie" id="f-karten">
+      <div class="links" id="links"></div>
+      <div class="szene" id="szene">
+        <div class="licht" id="licht"></div>
+        <div class="pack" id="pack">
+          <div class="pack-innen">
+            <div class="folie-holo pack-koerper" id="packKoerper">
+              <h3 class="pack-titel eng" id="packTitel"></h3>
+              <div class="pack-vert eng"><span class="marke">?</span>Rückblick 2026</div>
+              <div class="pack-fuss ext"><span>Rückblick-Karten</span><span>Nr. 1–5</span></div>
+            </div>
+            <div class="folie-holo pack-streifen" id="packStreifen"></div>
+            <div class="riss"></div>
+          </div>
+        </div>
+        <div id="karten"></div>
+        <div class="funken" id="funken" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="folie" id="f-sound" aria-label="Soundtrack der Reihe">
+      <div class="d-top" aria-hidden="true">
+        <span class="d-rund"><svg viewBox="0 0 24 24"><path d="M4 11.2L12 4.5l8 6.7V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+        <span class="d-suche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Suchen</span>
+        <span class="d-ava"><span>♪</span></span>
+      </div>
+      <aside class="d-seite" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 5l5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="d-kachel aktiv"><span id="dKachel"></span></span>
+        <span class="d-kachel"><span class="holo-mini"></span></span>
+        <span class="d-kachel"><span id="dKachel2"></span></span>
+        <span class="d-kachel"><span id="dKachel3"></span></span>
+        <span class="d-kachel"><span id="dKachel4"></span></span>
+      </aside>
+      <div class="d-haupt">
+        <div class="d-leiste" id="dLeiste" aria-hidden="true"><span class="d-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><b>Soundtrack der Reihe</b></div>
+        <div class="d-rollen" id="dRollen">
+          <div class="d-kopf">
+            <div class="d-cover" id="dCover"></div>
+            <div>
+              <p class="d-art">Öffentliche Playlist</p>
+              <h2 class="d-titel">Soundtrack der Reihe</h2>
+              <p class="d-text">Welcher Song passt zur Reihe? Wählen Sie am Handy.</p>
+              <p class="d-meta"><span class="ava" aria-hidden="true">♪</span><b>Ihre Klasse</b><span class="g"><span class="punkt"></span><span id="dSongs">20</span> Songs<span class="punkt"></span><b id="dStimmen">0</b> <span id="dStimmenWort">Stimmen</span></span></p>
+            </div>
+          </div>
+          <div class="d-aktionen" aria-hidden="true">
+            <span class="d-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 4.5S14.5 17 17 17h4M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M13.6 8.4C14.5 7.5 15.6 7 17 7h4M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v8.5M8.5 12.5L12 16l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+            <span class="rechts">Liste<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          </div>
+          <div class="d-tabelle" id="dTabelle">
+            <div class="d-th"><span>#</span><span>Titel</span><span>Stimmen</span></div>
+            <ol class="d-liste" id="dListe"></ol>
+          </div>
+        </div>
+      </div>
+      <footer class="d-player" aria-hidden="true">
+        <div class="d-jetzt"><span class="d-c" id="pCover"></span><span><b id="pTitel">Soundtrack der Reihe</b><small id="pKuenstler">Wählen Sie am Handy</small></span>
+          <svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="d-steuer">
+          <div class="d-knoepfe">
+            <span class="an"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 4.5S14.5 17 17 17h4M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M13.6 8.4C14.5 7.5 15.6 7 17 7h4M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span class="gross"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></span>
+            <svg viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H19l-3-3M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="d-fort"><i></i></div>
+        </div>
+        <div class="d-rechts">
+          <svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M18 5v10.5a2.5 2.5 0 1 1-2-2.45" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 19.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="vol"><i></i></span>
+        </div>
+      </footer>
+    </section>
+    <div class="fortschritt" aria-hidden="true"><i id="balken"></i></div>
+  </section>
+  <div id="schwarz" hidden></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function $(s) { return document.querySelector(s); }
+  var teile = location.pathname.split('/').filter(Boolean);
+  var code = /^[a-z0-9]{4}$/.test(teile[1] || '') ? teile[1] : null;
+  var TOKEN_ROH = (location.search.match(/[?&]lehrer=([^&]*)/) || [])[1] || '';
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  /* „über Herrn Meier“, „sieht Herrn Meier“: Herr im Akkusativ */
+  function akk(name) { return String(name).replace(/^Herr(?=\s)/, 'Herrn'); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var zahlFormat = new Intl.NumberFormat('de-DE');
+
+  function api(pfad, body) {
+    var trenner = pfad.indexOf('?') >= 0 ? '&' : '?';
+    return fetch('/api/rueckblick' + pfad + trenner + 'lehrer=' + TOKEN_ROH, body
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || 'Fehler ' + r.status); e.status = r.status; throw e; }
+        return j;
+      }); });
+  }
+  function qrSvg(text) {
+    if (typeof qrcode !== 'function') return '<p style="color:#000;font-size:22px">QR-Code lädt nicht. Adresse: ' + esc(text) + '</p>';
+    var qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  /* ---------- Startseite ohne Code ---------- */
+  if (!code) {
+    $('#start').hidden = false;
+    $('#neu').onclick = function () {
+      $('#neu').disabled = true; $('#startmeldung').textContent = '';
+      api('', { vorlage: $('#vorlage').value })
+        .then(function (j) { location.href = '/rueckblick/' + j.code + '?lehrer=' + TOKEN_ROH; })
+        .catch(function (e) {
+          $('#neu').disabled = false;
+          $('#startmeldung').textContent = e.status === 403 ? 'Der Lehrer-Link stimmt nicht. Bitte den Link mit Token öffnen.' : e.message;
+        });
+    };
+    var letzter = LS.get('rueckblick-letzter');
+    if (letzter && /^[a-z0-9]{4}$/.test(letzter)) {
+      api('/' + letzter + '/lehrer').then(function (j) {
+        $('#weiterKarte').hidden = false;
+        $('#weiter').textContent = 'Rückblick ' + j.raum.name + ', Code ' + letzter.toUpperCase() + ', ' + j.n + (j.n === 1 ? ' Antwort' : ' Antworten');
+        $('#weiter').onclick = function () { location.href = '/rueckblick/' + letzter + '?lehrer=' + TOKEN_ROH; };
+      }).catch(function () {});
+    }
+    var fcode = $('#fcode');
+    fcode.oninput = function () {
+      fcode.value = fcode.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4).toUpperCase();
+      $('#zurFreigabe').disabled = fcode.value.length !== 4;
+    };
+    $('#zurFreigabe').onclick = function () { location.href = '/rueckblick/' + fcode.value.toLowerCase() + '?lehrer=' + TOKEN_ROH + '&ansicht=freigabe'; };
+    return;
+  }
+
+  /* ---------- Bühne ---------- */
+  LS.set('rueckblick-letzter', code);
+  var buehne = $('#buehne');
+  buehne.hidden = false;
+  document.documentElement.style.background = document.body.style.background = '#1b1b1d';
+  function skalieren() {
+    var s = Math.min(innerWidth / 1600, innerHeight / 900);
+    buehne.style.transform = 'translate(' + (innerWidth - 1600 * s) / 2 + 'px,' + (innerHeight - 900 * s) / 2 + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', skalieren); skalieren();
+  $('#qr').innerHTML = qrSvg(location.origin + '/rueckblick/' + code);
+  $('#codeText').textContent = code.toUpperCase();
+  $('#host').textContent = location.host.replace(/^www\./, '') + '/rueckblick';
+
+  /* Schrift so lange verkleinern, bis der Text in seinen Kasten passt */
+  function einpassen(el, start, min, unten) {
+    if (!el) return;
+    var s = start;
+    el.style.paddingTop = '0px';
+    el.style.fontSize = s + 'px';
+    /* Bei enger Zeilenhöhe ragen die Buchstaben über die Zeile hinaus; das zählt nicht als Überlauf */
+    function zuGross() {
+      var lh = parseFloat(getComputedStyle(el).lineHeight);
+      var spiel = isNaN(lh) ? 2 : Math.max(2, s * 1.2 - lh);
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + spiel;
+    }
+    /* Lange Wörter erst verkleinern, nur im Notfall umbrechen */
+    el.style.overflowWrap = 'normal';
+    while (s > min && zuGross()) { s -= 2; el.style.fontSize = s + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = 'anywhere';
+    if (unten) {
+      /* Text unten im Kasten ausrichten, ohne dass Überlauf nach oben unbemerkt bleibt */
+      var h = el.clientHeight; el.style.height = 'auto';
+      var inhalt = el.offsetHeight; el.style.height = '';
+      el.style.paddingTop = Math.max(0, h - inhalt) + 'px';
+    }
+  }
+  var schriftDa = document.fonts && document.fonts.load ? document.fonts.load('800 100px "Archivo W"').catch(function () {}) : Promise.resolve();
+
+  var stand = null;
+  function holen() {
+    return api('/' + code + '/lehrer').then(function (j) {
+      stand = j;
+      $('#titel').textContent = 'Ihre Reihe: ' + j.raum.name;
+      $('#anzahl').textContent = zahlFormat.format(j.n);
+      document.title = 'Rückblick: ' + j.raum.name;
+      return j;
+    });
+  }
+  function holenKurz() { return Promise.race([holen().catch(function () {}), new Promise(function (r) { setTimeout(r, 650); })]); }
+  holen().then(function () { schriftDa.then(function () { einpassen($('#titel'), 96, 56); }); }).catch(function (e) { $('#titel').textContent = e.message; });
+  setInterval(function () { if (!$('#mitmachen').hidden) holen().catch(function () {}); }, 2000);
+
+  /* ---------- Glitzer, Funken, Päckchenkanten ---------- */
+  function zufallsquelle(saat) { var r = saat; return function () { r = (r * 9301 + 49297) % 233280; return r / 233280; }; }
+  var GLITZER = (function () {
+    var z = zufallsquelle(11), dots = '';
+    var farben = ['#ffffff', '#ffe9a8', '#a8e5fb', '#d9c8ff'];
+    for (var i = 0; i < 220; i++) {
+      dots += '<circle cx="' + (z() * 432).toFixed(1) + '" cy="' + (z() * 676).toFixed(1) + '" r="' + (0.5 + z() * 1.3).toFixed(2) + '" fill="' + farben[Math.floor(z() * 4)] + '" opacity="' + (0.18 + z() * 0.55).toFixed(2) + '"/>';
+    }
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="432" height="676">' + dots + '</svg>') + '")';
+  })();
+  document.documentElement.style.setProperty('--glitzer', GLITZER);
+  function zacken(breite, hoehe, oben) {
+    var pkt = [], schritt = 12, x;
+    if (oben) {
+      for (x = 0; x <= breite; x += schritt) pkt.push(x + 'px ' + ((x / schritt) % 2 ? 6 : 0) + 'px');
+      pkt.push(breite + 'px ' + hoehe + 'px', '0px ' + hoehe + 'px');
+    } else {
+      pkt.push('0px 0px', breite + 'px 0px');
+      for (x = breite; x >= 0; x -= schritt) pkt.push(x + 'px ' + (hoehe - ((x / schritt) % 2 ? 6 : 0)) + 'px');
+    }
+    return 'polygon(' + pkt.join(',') + ')';
+  }
+  $('#packStreifen').style.clipPath = zacken(540, 60, true);
+  $('#packKoerper').style.clipPath = zacken(540, 662, false);
+  var STERN = '<svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M0,-1 C.07,-.2 .2,-.07 1,0 C.2,.07 .07,.2 0,1 C-.07,.2 -.2,.07 -1,0 C-.2,-.07 -.07,-.2 0,-1Z"/></svg>';
+  $('#funken').innerHTML = [[170, 150, -.2], [705, 250, -.9], [150, 530, -1.5], [700, 700, -.5], [430, 80, -2.1], [270, 830, -1.2], [735, 470, -2.4], [115, 330, -1.8], [560, 860, -1], [640, 120, -2.8], [215, 700, -2.6], [745, 600, -.7]]
+    .map(function (p, i) { return STERN.replace('<svg ', '<svg style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:' + p[2] + 's;width:' + (i % 3 ? 54 : 84) + 'px;height:' + (i % 3 ? 54 : 84) + 'px" '); }).join('');
+
+  /* ---------- Rückblick: Ablauf ---------- */
+  var SCHRITTE = ['intro', 'zahl', 'pack', 'k0', 'k1', 'k2', 'k3', 'final', 'sound', 'sortiert'];
+  var STREIFEN = [
+    'linear-gradient(180deg, #ecd88c 0%, #b3d3e2 52%, #93c45a 100%)',
+    'linear-gradient(180deg, #bfe27a 0%, #74b6e2 58%, #7d6cf0 100%)',
+    'linear-gradient(180deg, #92d3f0 0%, #b9a7f6 56%, #e9d48a 100%)',
+    'linear-gradient(180deg, #c9b7ff 0%, #7fd6c8 52%, #d9e96c 100%)',
+    'linear-gradient(180deg, #f3d48b 0%, #a9e7e2 38%, #8f9af0 70%, #6a55d8 100%)'
+  ];
+  var NAMENFARBE = ['#d9ecec', '#c5ef4b', '#d9ecec', '#9fe6ee'];
+  var BOGEN = ['#d9ecec', '#c5ef4b', '#9a97f7', '#4fc9d2'];
+  var nr = 0, oben = -1, laeuft = false;
+
+  function sichtbar(gruppen) { return gruppen.filter(function (g) { return !g.aus; }); }
+  function streifenHtml(j, text) {
+    return '<div class="k-streifen ext" style="--streifen:' + STREIFEN[j] + '"><span class="marke">?</span><span class="v1 eng">Rückblick 2026</span><span class="v2">' + esc(text) + '</span><span class="nr">' + (j + 1) + '/5</span></div>';
+  }
+  function karteHtml(j) {
+    if (j === 4) {
+      return '<div class="k-pos holo" data-j="4"><div class="k-flip zu">' +
+        '<div class="k-seite k-vorn"><div class="k-koerper holo"><div class="glitzer"></div>' +
+        '<div class="medaille"><div><span class="fz eng">?</span></div></div>' +
+        '<h3 class="k-name eng"></h3><div class="k-linie"></div><div class="k-raster"></div></div>' + streifenHtml(4, 'Die Klasse') + '</div>' +
+        '<div class="k-seite k-hinten"><div class="k-streifen ext" style="--streifen:linear-gradient(180deg,#4b4b50,#2f2f33)"><span class="marke">?</span><span class="v1 eng">Rückblick 2026</span><span class="v2">Die Klasse</span><span class="nr">5/5</span></div><div class="k-koerper"><div class="glitzer"></div></div></div>' +
+        '</div></div>';
+    }
+    return '<div class="k-pos" data-j="' + j + '" style="--name:' + NAMENFARBE[j] + ';--bogen:' + BOGEN[j] + '"><div class="k-flip">' +
+      '<div class="k-seite k-vorn"><div class="k-koerper"><div class="glitzer"></div>' +
+      '<div class="medaille"><div><svg viewBox="0 0 100 100"><circle class="spur" cx="50" cy="50" r="44"/><circle class="bogen" cx="50" cy="50" r="44"/></svg><span class="zahl eng"></span><span class="von"></span></div></div>' +
+      '<h3 class="k-name eng"></h3><div class="k-linie"></div><div class="k-stats"></div></div>' + streifenHtml(j, '') + '</div>' +
+      '<div class="k-seite k-hinten">' + streifenHtml(j, '') + '<div class="k-koerper"><div class="glitzer"></div><div class="k-top"></div></div></div>' +
+      '</div></div>';
+  }
+  function karteFuellen(j) {
+    var el = document.querySelector('.k-pos[data-j="' + j + '"]');
+    if (!el || !stand) return;
+    var n = stand.n;
+    if (j === 4) {
+      el.querySelector('.k-name').textContent = stand.raum.name;
+      el.querySelector('.k-raster').innerHTML = stand.kurz.map(function (kurz, i) {
+        var top = sichtbar(stand.gruppen[i])[0];
+        return '<div><span class="ext">' + esc(kurz) + '</span><b class="eng">' + (top ? esc(top.text) : '–') + '</b></div>';
+      }).join('');
+      schriftDa.then(function () {
+        einpassen(el.querySelector('.k-name'), 84, 40, true);
+        Array.prototype.forEach.call(el.querySelectorAll('.k-raster b'), function (b) { einpassen(b, 40, 22); });
+      });
+      return;
+    }
+    var gruppen = sichtbar(stand.gruppen[j]);
+    var top = gruppen[0];
+    var summe = stand.gruppen[j].reduce(function (s, g) { return s + g.anzahl; }, 0);
+    el.querySelectorAll('.v2').forEach(function (v) { v.textContent = stand.kurz[j]; });
+    el.querySelector('.zahl').textContent = top ? zahlFormat.format(top.anzahl) : '0';
+    el.querySelector('.von').textContent = 'von ' + zahlFormat.format(n);
+    var anteil = top && n ? Math.min(1, top.anzahl / n) : 0;
+    el.querySelector('.bogen').dataset.ziel = (anteil * 276.5).toFixed(1);
+    el.querySelector('.k-name').textContent = top ? top.text : 'Keine Antwort';
+    el.querySelector('.k-stats').innerHTML = [1, 2].map(function (p) {
+      var g = gruppen[p];
+      return '<div><span class="ext">Platz ' + (p + 1) + '</span><b class="eng">' + (g ? esc(g.text) + '<small>' + g.anzahl + '-mal</small>' : '–') + '</b></div>';
+    }).join('');
+    var liste = gruppen.slice(0, 5);
+    el.querySelector('.k-top').innerHTML = '<h4 class="ext">Top 5</h4><ol>' + (liste.length ? liste.map(function (g, p) {
+      return '<li><span class="p eng">' + (p + 1) + '</span><span class="t eng">' + esc(g.text) + '</span><span class="a eng">' + g.anzahl + '</span></li>';
+    }).join('') : '<li class="leer"><span class="p eng"></span><span class="t eng">Keine Antworten</span><span></span></li>') + '</ol>' +
+      '<p>' + (summe === 1 ? '1 Antwort' : zahlFormat.format(summe) + ' Antworten') + ' zu dieser Frage</p>';
+    schriftDa.then(function () {
+      einpassen(el.querySelector('.k-name'), 92, 40, true);
+      Array.prototype.forEach.call(el.querySelectorAll('.k-stats b'), function (b) { einpassen(b, 38, 22); });
+    });
+  }
+  function bogenZeigen(j, an) {
+    var el = document.querySelector('.k-pos[data-j="' + j + '"] .bogen');
+    if (!el) return;
+    el.style.strokeDasharray = an ? el.dataset.ziel + ' 999' : '0 999';
+  }
+
+  function kartenBauen() {
+    $('#karten').innerHTML = [0, 1, 2, 3, 4].map(karteHtml).join('');
+    for (var j = 0; j < 5; j++) karteFuellen(j);
+    var titel = $('#packTitel');
+    titel.innerHTML = 'Rückblick<br>' + esc(stand.raum.name);
+    schriftDa.then(function () { einpassen(titel, 132, 60); });
+  }
+  /* Lage jeder Karte: im Päckchen, oben, im Stapel dahinter oder weggeflogen */
+  function kartenSetzen(neuOben, animiert, verzoegerung) {
+    oben = neuOben;
+    Array.prototype.forEach.call(document.querySelectorAll('.k-pos'), function (el) {
+      var j = Number(el.dataset.j), t, z, o = 1;
+      if (neuOben < 0) { var p0 = Math.min(j, 3); t = 'translate(' + p0 * 6 + 'px,' + (330 + p0 * 4) + 'px)'; z = 10 - j; o = 0; }
+      else if (j < neuOben) { t = 'translate(1150px,-80px) rotate(24deg)'; z = 12; o = 0; }
+      else { var p = Math.min(j - neuOben, 3); t = 'translate(' + p * 17 + 'px,' + p * 10 + 'px) rotate(' + p * 1.1 + 'deg) scale(' + (1 - p * .018) + ')'; z = 10 - p; }
+      el.classList.toggle('still', !animiert);
+      el.style.transitionDelay = animiert && verzoegerung && j >= neuOben ? verzoegerung + 'ms' : '0ms';
+      el.style.transform = t; el.style.zIndex = z; el.style.opacity = o;
+      el.classList.toggle('oben', j === neuOben);
+      if (!animiert) { void el.offsetWidth; el.classList.remove('still'); }
+    });
+    for (var j = 0; j < 4; j++) bogenZeigen(j, j === neuOben);
+  }
+  function holoZu() {
+    var f = document.querySelector('.k-pos[data-j="4"] .k-flip');
+    if (f) { f.classList.remove('dreht', 'vorn-fest'); f.classList.add('zu'); }
+    $('#funken').classList.remove('an');
+  }
+  function holoAufdecken(animiert) {
+    var f = document.querySelector('.k-pos[data-j="4"] .k-flip');
+    if (!f) return;
+    f.classList.remove('zu', 'vorn-fest', 'dreht');
+    if (!animiert) { f.classList.add('vorn-fest'); $('#funken').classList.add('an'); return; }
+    void f.offsetWidth;
+    f.classList.add('dreht');
+    f.addEventListener('animationend', function fertig() {
+      f.removeEventListener('animationend', fertig);
+      f.classList.remove('dreht'); f.classList.add('vorn-fest');
+      $('#funken').classList.add('an');
+    });
+  }
+  function umdrehenZuruecksetzen() {
+    Array.prototype.forEach.call(document.querySelectorAll('.k-pos:not(.holo) .k-flip'), function (f) { f.classList.remove('umgedreht'); });
+  }
+
+  function linksHtml(s) {
+    var name = esc(stand.raum.name);
+    if (s === 'pack') return '<p class="kick ext">Vier Fragen, eine Reihe</p><h2 class="gross mittel ext">Die Antworten der Klasse stecken hier drin.</h2><p class="hinweis">Zum Öffnen klicken</p>';
+    if (s === 'final') return '<p class="kick ext">Alle vier zusammen</p><h2 class="gross mittel ext">Ihre Reihe: ' + name + '</h2><p class="frage">So hat die Klasse die Reihe erlebt.</p><p class="schluss ext">Und warum? Begründen Sie.</p>';
+    var i = Number(s.slice(1));
+    return '<p class="kick ext">Karte ' + (i + 1) + ' von 4</p><h2 class="gross ext">' + esc(stand.kurz[i]) + '</h2><p class="frage">' + esc(stand.fragen[i]) + '</p><p class="hinweis">Klick auf die Karte: umdrehen</p>';
+  }
+  var linksTimer = null;
+  function linksZeigen(s, sofort) {
+    var l = $('#links');
+    clearTimeout(linksTimer);
+    function setzen() {
+      l.innerHTML = linksHtml(s);
+      schriftDa.then(function () { var g = l.querySelector('.gross'); einpassen(g, g.classList.contains('mittel') ? 64 : 100, 40); });
+      l.classList.remove('aus');
+    }
+    if (sofort) return setzen();
+    l.classList.add('aus');
+    linksTimer = setTimeout(setzen, 230);
+  }
+
+  /* Hochzählen mit wechselnden Farben */
+  var STUFEN = [['Okay', '#ffffff', .12], ['Oha', '#4fc9d2', .35], ['Hui', '#9a97f7', .65], ['Wow', '#c5ef4b', 1]];
+  var zaehlLauf = 0;
+  function hochzaehlen() {
+    var lauf = ++zaehlLauf;
+    var gesamt = stand.gruppen.reduce(function (s, gs) { return s + gs.reduce(function (t, g) { return t + g.anzahl; }, 0); }, 0);
+    $('#zLabel').textContent = 'Antworten zur Reihe ' + stand.raum.name;
+    $('#zKlein').textContent = 'von ' + zahlFormat.format(stand.n) + (stand.n === 1 ? ' Person' : ' Personen');
+    var stufen = gesamt ? STUFEN.map(function (s) { return [s[0], s[1], Math.round(gesamt * s[2])]; }).filter(function (s, i, a) { return i === a.length - 1 || (s[2] > 0 && s[2] < a[i + 1][2]); }) : [['\u00a0', '#ffffff', 0]];
+    var von = 0, k = 0;
+    function faerben(farbe) { ['#zWort', '#zZahl', '#zLabel'].forEach(function (id) { $(id).style.color = farbe; }); }
+    function stufe() {
+      if (lauf !== zaehlLauf || k >= stufen.length) return;
+      var s = stufen[k], ziel = s[2], start = performance.now(), dauer = 520;
+      $('#zWort').textContent = s[0]; faerben(s[1]);
+      function schritt(jetzt) {
+        if (lauf !== zaehlLauf) return;
+        var t = Math.min(1, (jetzt - start) / dauer), e = 1 - Math.pow(1 - t, 3);
+        $('#zZahl').textContent = zahlFormat.format(Math.round(von + (ziel - von) * e));
+        if (t < 1) requestAnimationFrame(schritt);
+        else { von = ziel; k++; setTimeout(stufe, 380); }
+      }
+      requestAnimationFrame(schritt);
+    }
+    $('#zZahl').textContent = '0'; $('#zWort').innerHTML = '&nbsp;'; faerben('#ffffff');
+    setTimeout(stufe, 450);
+  }
+
+  function folieZeigen(id) {
+    Array.prototype.forEach.call(document.querySelectorAll('.folie'), function (f) { f.classList.toggle('an', f.id === id); });
+  }
+  function fortschritt() { $('#balken').style.width = ((nr + 1) / SCHRITTE.length * 100).toFixed(1) + '%'; }
+
+
+  /* ---------- Soundtrack der Stunde ---------- */
+  var songs = null, soundGebaut = false, soundTakt = null, sortiert = false;
+  var ZEILE = 68;
+  function songsLaden() {
+    if (songs) return Promise.resolve(songs);
+    return fetch('/soundtrack/songs.json').then(function (r) { return r.json(); }).then(function (l) { songs = l; return l; });
+  }
+  function soundBauen() {
+    $('#dCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#dKachel').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    $('#dKachel2').innerHTML = SoundtrackCover.song(7);
+    $('#dKachel3').innerHTML = SoundtrackCover.song(12);
+    $('#dKachel4').innerHTML = SoundtrackCover.song(17);
+    $('#dSongs').textContent = zahlFormat.format(songs.length);
+    $('#dListe').innerHTML = '';
+    zeilen = {};
+    $('#pCover').innerHTML = SoundtrackCover.mosaik([0, 1, 2, 3]);
+    soundGebaut = true;
+  }
+  /* Zeilen erst bauen, wenn sie gebraucht werden: bei über tausend Songs nur die gezeigten */
+  var zeilen = {};
+  function zeileFuer(i, pos) {
+    if (zeilen[i]) return zeilen[i];
+    var s = songs[i], li = document.createElement('li');
+    li.className = 'd-zeile weg';
+    li.dataset.i = i;
+    li.style.transform = 'translateY(' + pos * ZEILE + 'px)';
+    li.innerHTML = '<span class="d-nr"></span><span class="d-tz"><span class="d-c">' + SoundtrackCover.song(i) + '</span><span style="min-width:0"><b>' + esc(s.t) +
+      '</b><small>' + esc(s.a) + '</small></span></span><span class="d-zahl"><i><em></em></i><b class="null">0</b></span>';
+    $('#dListe').appendChild(li);
+    void li.offsetWidth;
+    zeilen[i] = li;
+    return li;
+  }
+  function soundAktualisieren() {
+    if (!soundGebaut || !stand) return;
+    var z = stand.songs || {};
+    var gewaehlt = Object.keys(z).map(Number).filter(function (i) { return z[i] > 0 && songs[i]; });
+    var gesamt = stand.stimmen || 0, max = Math.max.apply(null, [1].concat(gewaehlt.map(function (i) { return z[i]; })));
+    $('#dStimmen').textContent = zahlFormat.format(gesamt);
+    $('#dStimmenWort').textContent = gesamt === 1 ? 'Stimme' : 'Stimmen';
+    /* Vor dem Sortieren die ersten zwölf Songs der Playlist, danach alle gewählten nach Stimmen */
+    var reihe = sortiert ? gewaehlt.sort(function (a, b) { return z[b] - z[a] || a - b; }).slice(0, 40) : songs.slice(0, 12).map(function (_, i) { return i; });
+    reihe.forEach(function (i, pos) { zeileFuer(i, pos); });
+    $('#dListe').style.height = (reihe.length * ZEILE) + 'px';
+    Object.keys(zeilen).forEach(function (k) {
+      var el = zeilen[k], i = Number(k), pos = reihe.indexOf(i), n = z[i] || 0;
+      el.classList.toggle('weg', pos < 0);
+      if (pos < 0) return;
+      el.style.transform = 'translateY(' + pos * ZEILE + 'px)';
+      var vorn = sortiert && pos === 0 && n > 0;
+      el.classList.toggle('oben', vorn);
+      el.querySelector('.d-nr').innerHTML = vorn ? '<span class="d-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : String(sortiert ? pos + 1 : i + 1);
+      var b = el.querySelector('.d-zahl b');
+      b.textContent = zahlFormat.format(n); b.classList.toggle('null', !n);
+      el.querySelector('.d-zahl em').style.width = (n / max * 100).toFixed(1) + '%';
+    });
+    /* Unten läuft der Song mit den meisten Stimmen */
+    var top = -1;
+    gewaehlt.forEach(function (i) { if (top < 0 || z[i] > z[top] || (z[i] === z[top] && i < top)) top = i; });
+    if (top >= 0) {
+      $('#pCover').innerHTML = SoundtrackCover.song(top);
+      $('#pTitel').textContent = songs[top].t;
+      $('#pKuenstler').textContent = songs[top].a + ', ' + z[top] + (z[top] === 1 ? ' Stimme' : ' Stimmen');
+    }
+  }
+  function soundZeigen(sortieren) {
+    songsLaden().then(function () {
+      if (!soundGebaut) soundBauen();
+      folieZeigen('f-sound');
+      $('#rueckblick').classList.add('ohne-balken');
+      sortiert = !!sortieren;
+      if (stand && !stand.soundtrack) api('/' + code + '/steuer', { soundtrack: true }).then(function (j) { stand = j; soundAktualisieren(); }).catch(function () {});
+      soundAktualisieren();
+      var tabelle = $('#dTabelle');
+      $('#dRollen').scrollTo({ top: sortiert ? tabelle.offsetTop - 64 : 0, behavior: 'smooth' });
+      $('#dLeiste').classList.toggle('an', sortiert);
+      if (!soundTakt) soundTakt = setInterval(function () { holen().then(soundAktualisieren).catch(function () {}); }, 2000);
+    }).catch(function () {});
+  }
+  function soundStopp() {
+    clearInterval(soundTakt); soundTakt = null;
+    $('#rueckblick').classList.remove('ohne-balken');
+  }
+  function soundDirekt() {
+    var ziel = SCHRITTE.indexOf('sound');
+    if (!$('#mitmachen').hidden) return rueckblickStarten(ziel);
+    laeuft = false;
+    gehe(ziel);
+  }
+
+  /* Zu Schritt ziel gehen; vorwärts mit Animation, rückwärts ruhig */
+  function gehe(ziel) {
+    if (ziel < 0 || ziel >= SCHRITTE.length || laeuft) return;
+    var alt = SCHRITTE[nr], neu = SCHRITTE[ziel], vor = ziel === nr + 1;
+    nr = ziel; fortschritt();
+    if (neu === 'sound' || neu === 'sortiert') { soundZeigen(neu === 'sortiert'); return; }
+    soundStopp();
+    if (neu === 'intro') { folieZeigen('f-intro'); return; }
+    if (neu === 'zahl') { folieZeigen('f-zahl'); hochzaehlen(); return; }
+    folieZeigen('f-karten');
+    var pack = $('#pack');
+    if (neu === 'pack') {
+      umdrehenZuruecksetzen(); holoZu();
+      kartenSetzen(-1, false);
+      pack.classList.add('still'); pack.classList.remove('offen', 'faellt', 'da'); void pack.offsetWidth; pack.classList.remove('still');
+      $('#licht').classList.remove('an');
+      linksZeigen('pack', alt !== 'k0');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { pack.classList.add('da'); }); });
+      if (!vor) { pack.classList.add('still'); pack.classList.add('da'); void pack.offsetWidth; pack.classList.remove('still'); }
+      return;
+    }
+    if (neu === 'k0' && vor) {
+      /* Aufreißen: Riss, Streifen fliegt weg, Licht, Karten steigen auf, Päckchen fällt */
+      laeuft = true;
+      holenKurz().then(function () {
+        for (var j = 0; j < 5; j++) karteFuellen(j);
+        linksZeigen('k0');
+        pack.classList.add('offen');
+        setTimeout(function () { $('#licht').classList.remove('an'); void $('#licht').offsetWidth; $('#licht').classList.add('an'); }, 160);
+        setTimeout(function () { kartenSetzen(0, true, 0); }, 420);
+        setTimeout(function () { pack.classList.add('faellt'); }, 700);
+        setTimeout(function () { laeuft = false; }, 1300);
+      });
+      return;
+    }
+    /* Ohne Päckchen weiter oder zurück */
+    pack.classList.add('still'); pack.classList.add('offen', 'faellt'); void pack.offsetWidth; pack.classList.remove('still');
+    $('#licht').classList.remove('an');
+    var neuOben = neu === 'final' ? 4 : Number(neu.slice(1));
+    if (neu === 'final') {
+      linksZeigen('final');
+      if (vor) {
+        laeuft = true;
+        holenKurz().then(function () {
+          karteFuellen(4);
+          kartenSetzen(4, true);
+          setTimeout(function () { holoAufdecken(true); }, 850);
+          setTimeout(function () { laeuft = false; }, 1300);
+        });
+      } else { kartenSetzen(4, false); holoAufdecken(false); }
+      return;
+    }
+    holoZu();
+    linksZeigen(neu);
+    if (vor) {
+      laeuft = true;
+      holenKurz().then(function () {
+        for (var j = neuOben; j < 5; j++) karteFuellen(j);
+        kartenSetzen(neuOben, true);
+        setTimeout(function () { laeuft = false; }, 450);
+      });
+    } else { umdrehenZuruecksetzen(); kartenSetzen(neuOben, false); }
+  }
+
+  function rueckblickStarten(ziel) {
+    holen().catch(function () {}).then(function () {
+      if (!stand) return;
+      $('#mitmachen').hidden = true; $('#rueckblick').hidden = false;
+      $('#introKick').textContent = stand.n === 1 ? '1 Rückblick ist da.' : zahlFormat.format(stand.n) + ' Rückblicke sind da.';
+      $('#introTitel').textContent = 'Ihre Reihe: ' + stand.raum.name;
+      kartenBauen();
+      schriftDa.then(function () { einpassen($('#introTitel'), 124, 60); });
+      nr = 0; fortschritt();
+      folieZeigen('f-intro');
+      kartenSetzen(-1, false);
+      if (ziel) gehe(ziel);
+    });
+  }
+  function zumQr() {
+    zaehlLauf++;
+    soundStopp();
+    $('#rueckblick').hidden = true; $('#mitmachen').hidden = false;
+    folieZeigen('');
+  }
+  function weiter() { if (!$('#mitmachen').hidden) return rueckblickStarten(); gehe(nr + 1); }
+  function zurueck() { if ($('#rueckblick').hidden) return; if (nr === 0) return zumQr(); gehe(nr - 1); }
+  function umdrehen() {
+    var s = SCHRITTE[nr];
+    if (!/^k\d$/.test(s) || laeuft) return;
+    var f = document.querySelector('.k-pos[data-j="' + s.slice(1) + '"] .k-flip');
+    if (f) f.classList.toggle('umgedreht');
+  }
+
+  $('#los').addEventListener('click', function (e) { e.stopPropagation(); rueckblickStarten(); });
+  songsLaden().catch(function () {});
+  addEventListener('keydown', function (e) {
+    if (e.key === 'b' || e.key === 'B' || e.key === '.') { $('#schwarz').hidden = !$('#schwarz').hidden; return; }
+    if (!$('#schwarz').hidden) { if (e.key === 'Escape') $('#schwarz').hidden = true; return; }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown' || e.key === 'ArrowDown') { e.preventDefault(); weiter(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') { e.preventDefault(); zurueck(); }
+    else if (e.key === 'u' || e.key === 'U') umdrehen();
+    else if (e.key === 's' || e.key === 'S') soundDirekt();
+    else if (e.key === 'Escape') zumQr();
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen().catch(function () {});
+    }
+  });
+  buehne.addEventListener('click', function (e) {
+    if ($('#rueckblick').hidden) return;
+    var s = SCHRITTE[nr];
+    var karte = e.target.closest && e.target.closest('.k-pos');
+    if (karte && /^k\d$/.test(s) && karte.dataset.j === s.slice(1)) return umdrehen();
+    var r = buehne.getBoundingClientRect();
+    if (e.clientX - r.left < r.width * .18) return zurueck();
+    weiter();
+  });
+  $('#schwarz').addEventListener('click', function () { $('#schwarz').hidden = true; });
+})();
+</script>
+</body>
+</html>

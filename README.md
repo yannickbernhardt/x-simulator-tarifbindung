@@ -131,6 +131,22 @@ Lehrkraft bietet den zuletzt geöffneten Soundtrack zum Weitermachen an. Keine N
 80 je Soundtrack), alles läuft nach 12 Stunden ab. Server in `soundtrack.ts`, Seiten in `public/soundtrack/`; Songs
 (`songs.json`) und Cover (`cover.js`) teilt sich die Anwendung mit dem Steckbrief.
 
+## Rückblick auf eine Reihe (vorgegebene Fragen, Jahresrückblick am Beamer)
+| Wer | Adresse |
+|---|---|
+| Lehrkraft (Beamer) | `/rueckblick?lehrer=<LEHRER_TOKEN>` → Reihe wählen, „Rückblick starten“ (auch per Knopf in der Verwaltung) |
+| Lehrkraft (Handy, Freigabe) | `/rueckblick/<code>?lehrer=<LEHRER_TOKEN>&ansicht=freigabe` |
+| Klasse (QR-Code am Beamer) | `/rueckblick/<code>`, ohne QR: `/rueckblick` → Code eingeben |
+
+Wie der Steckbrief, aber für schwächere Lerngruppen: Die Klasse tippt am Handy zu vier vorgegebenen Fragen je eine
+Antwort an, es gibt kein Freitextfeld. Der Server zählt nur Antworten aus der Vorlage. Am Beamer folgt derselbe
+Rückblick im Look eines Musik-Jahresrückblicks (Zahl, Folienpäckchen, vier Sammelkarten, Glitzerkarte „Ihre Reihe“),
+danach mit S der „Soundtrack der Reihe“. Bedienung wie beim Steckbrief. Die Fragen stehen als Vorlage in
+`rueckblick.ts` (`VORLAGEN`, bisher `spritpreise` für die Politik-Reihe der KFZ-Klassen: Highlight, Top-Akteur,
+Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 12 Stunden ab. Server in
+`rueckblick.ts`, Seiten in `public/rueckblick/`; Schrift, Songs und Cover kommen aus `public/steckbrief/` und
+`public/soundtrack/`.
+
 ## Anonyme Gruppenwahl „Herzblatt“
 | Wer | Adresse |
 |---|---|
