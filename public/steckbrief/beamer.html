@@ -91,7 +91,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .qrseite { display: grid; gap: 20px; justify-items: center; }
 .qr { background: #fff; border-radius: 24px; padding: 24px; width: 440px; height: 440px; box-shadow: 0 30px 90px rgba(80, 60, 220, .35); }
 .qr svg { width: 100%; height: 100%; display: block; }
-.adresse { font-size: 22px; color: #c9c9cf; text-align: center; line-height: 1.5; }
+.adresse { font-size: 22px; color: #c9c9cf; text-align: center; line-height: 1.5; max-width: 488px; overflow-wrap: anywhere; }
 .adresse b { color: #fff; letter-spacing: .14em; }
 .zaehler { position: absolute; left: 110px; bottom: 58px; z-index: 1; display: flex; align-items: baseline; gap: 18px; color: var(--limette); }
 .zaehler b { font-size: 76px; font-weight: 900; line-height: 1; }
@@ -589,7 +589,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   addEventListener('resize', skalieren); skalieren();
   $('#qr').innerHTML = qrSvg(location.origin + '/steckbrief/' + code);
   $('#codeText').textContent = code.toUpperCase();
-  $('#host').textContent = location.host.replace(/^www\./, '') + '/steckbrief';
+  /* Lange Adressen dürfen an Punkt und Schrägstrich umbrechen */
+  $('#host').innerHTML = esc(location.host.replace(/^www\./, '') + '/steckbrief').replace(/\./g, '.<wbr>').replace(/\//g, '<wbr>/');
 
   /* Schrift so lange verkleinern, bis der Text in seinen Kasten passt */
   function einpassen(el, start, min, unten) {
