@@ -574,6 +574,90 @@ type Vorlage = Omit<Raum, "pin" | "bild" | "erstellt" | "geaendert" | "vorlageSt
   stand?: number;
 };
 
+/* Debatte im Feed (Politik KFZ, „Deckel drauf?“, Dezember 2026): Die Pro-Contra-Debatte läuft schriftlich als
+   Streitfall-Thread, weil die mündliche Debatte die Klasse überfordert hat. Unter dem Post des Pendler-Kuriers steht
+   je Gruppe ein Post mit Rolle, Ziel und Position (aus den Akteurskarten). Darunter posten die Gruppen ihr stärkstes
+   Argument mit Plakette (Runde 1) und antworten dem Partnertisch (Runde 2). Jana (erfundene Reporterin) zeigt die
+   Opposition mit echten Zitaten. Kalle ist die Eskalation: eine bloße Meinung ohne Beleg. Like heißt Plakette. */
+const DECKEL_DEBATTE: Omit<Vorlage, "code" | "klasse"> = {
+  stand: 1,
+  titel: "Debatte im Feed: Deckel drauf?",
+  status: "offen",
+  pin: {
+    name: "Pendler-Kurier",
+    handle: "pendlerkurier",
+    e: "📰",
+    c: "#C2410C",
+    verifiziert: true,
+    text:
+      "📰 Das Kabinett hat den Spritpreisdeckel beschlossen. Ab 5. Januar soll an jeder Tankstelle ein Höchstpreis gelten. Vorher müssen Bundestag und Bundesrat zustimmen.\n\nDeckel drauf: ja oder nein? Hier streiten sechs Gruppen. 👇 #DeckelDrauf",
+    alt: "",
+  },
+  antworten: [
+    { id: "a1", name: "Gruppe SPD", handle: "gruppe_spd", e: "🏛️", c: "#F4212E", nach: 2,
+      text: "Wir sind die SPD. 👍 DAFÜR\nUnser Ziel: Pendler entlasten. Die Ölkonzerne sollen an hohen Preisen nicht zu viel verdienen.\nUnsere Argumente 👇" },
+    { id: "a2", name: "Gruppe CDU", handle: "gruppe_cdu", e: "🏛️", c: "#536471", nach: 3,
+      text: "Wir sind die CDU. 👎 eigentlich DAGEGEN\nUnser Ziel: Immer genug Benzin und Diesel an den Tankstellen. Der Staat greift nur im Notfall ein.\nUnsere Argumente 👇" },
+    { id: "a3", name: "Gruppe SoVD", handle: "gruppe_sovd", e: "🤝", c: "#005A9C", nach: 4,
+      text: "Wir sind der SoVD, ein Sozialverband für Menschen mit wenig Geld. 👍 DAFÜR\nUnser Ziel: Menschen mit wenig Geld vor hohen Preisen schützen.\nUnsere Argumente 👇" },
+    { id: "a4", name: "Gruppe en2x", handle: "gruppe_en2x", e: "🛢️", c: "#7856FF", nach: 5,
+      text: "Wir sind en2x, der Verband der Firmen, die in Deutschland Sprit herstellen und verkaufen. 👎 DAGEGEN\nUnser Ziel: Freie Preise, sichere Lieferungen und Geld für Investitionen.\nUnsere Argumente 👇" },
+    { id: "a5", name: "Gruppe Leon", handle: "gruppe_leon", e: "🔧", c: "#1D9BF0", nach: 6,
+      text: "Ich bin Leon, 19, Azubi zum Kfz-Mechatroniker. Ich pendle jeden Tag 35 km.\nMein Ziel: Vorher wissen, was Tanken kostet. Und an der Tankstelle soll es immer Sprit geben.\nDafür oder dagegen? Meine Gruppe sagt es 👇" },
+    { id: "a6", name: "Gruppe Petra", handle: "gruppe_petra", e: "⛽", c: "#FF7A00", nach: 7,
+      text: "Ich bin Petra, 52. Ich habe eine freie Tankstelle mit vier Angestellten. 👎 DAGEGEN\nMein Ziel: Den Sprit nie billiger verkaufen müssen, als ich ihn selbst einkaufe.\nMeine Gruppe sagt es 👇" },
+    { id: "a7", name: "Jana | Reporterin", handle: "jana_berlin", e: "🎙️", c: "#00A3A3", nach: 9,
+      text: "🎙️ Und was sagt die Opposition im Bundestag?\nAfD: gegen einen „planwirtschaftlichen und bürokratischen ‚Spritpreisdeckel‘“. Sie will die Steuern auf Sprit senken. (18.11.)\nGrüne: „so hilfreich wie Flutlicht bei Nebel“ (Michael Kellner). Lieber eine Übergewinnsteuer für Ölkonzerne. (02.12.)\nLinke: „kein Deckel, sondern ein Sieb“ (Ines Schwerdtner). Er hängt zu hoch. Lieber eine strenge Preisaufsicht. (02.12.)" },
+  ],
+  kommentare: true,
+  kommentarPlatzhalter: "Runde 1: Wir sind dafür/dagegen, weil … Beleg: …\nRunde 2: Sie sagen …, aber …",
+  kartenTitel: ["SPD", "CDU", "SoVD", "en2x", "Leon", "Petra", "Opposition"],
+  eskalation: {
+    name: "Kalle",
+    handle: "kalle_tankt",
+    e: "😡",
+    c: "#B5651D",
+    text: "Deckel, Rabatt, alles Quatsch!!! 🤬 Die da oben haben doch keine Ahnung vom Tanken. Die zocken uns sowieso alle ab. Punkt. #Abzocke",
+  },
+  kriterien: [
+    "Behauptung: dafür oder dagegen",
+    "Begründung: weil …",
+    "Beleg: Zahl, Fakt oder Quelle",
+    "Geht auf die Gegenseite ein",
+    "Sachlich, kein Angriff",
+  ],
+  zahlen: [5, 12, 12.2, 35, 10, 15, 18, 2, 17, 3, 2.11, 101, 80, 30, 4, 19, 52, 2026, 2027, 2800, 1],
+  eh: `## Ablauf (45 Minuten)
+- Einstieg (4 Min.): Zeitung, Titel, erste Abstimmung (aufstehen). „Heute debattieren Sie schriftlich, wie auf X. Niemand muss vorn reden.“
+- Thread öffnen (3 Min.): QR-Code auf der Folie oder hier an der Wand. Spitzname, nicht der echte Name.
+- Runde 1 (8 Min.): Unter dem Post der eigenen Gruppe das stärkste Argument mit Plakette posten (TÜV-Heft). „Wir sind dafür/dagegen, weil … Beleg: …“ Ein Post je Zweierteam.
+- Runde 2 (7 Min.): Dem Partnertisch antworten: SPD und CDU, SoVD und en2x, Leon und Petra. „Sie sagen …, aber …“ Janas Post zur Opposition hilft beim Kontern.
+- Kalle (2 Min.): Knopf „Eskalation“. „Plakette oder Mängelbericht? Was fehlt?“ Daumen hoch oder runter.
+- Liken und Auswertung (7 Min.): Jede Person liked zwei Posts, auch von der Gegenseite. Like heißt Plakette, nicht „Ich bin dafür“. Sortierung „Likes“, Enter: bester Post groß, mit den Kriterien prüfen. Stärkstes Argument je Seite an die Tafel, dann zweite Abstimmung.
+- Rückblick (11 Min.) und Ausblick (3 Min.) wie geplant.
+
+## Erwartete Argumente und Konter
+- CDU: „Tankstellen werden leer wie in Ungarn.“ SPD: „Sie sagen Ungarn, aber dort war der Deckel fest. Bei uns wird er jeden Werktag neu berechnet, wie in Luxemburg.“
+- SPD: „Der Deckel stoppt Abzocke.“ CDU: „Sie sagen Abzocke, aber laut RWI bringt er vielleicht nur 10 bis 15 Euro im Jahr.“
+- en2x: „Liefern lohnt sich nicht mehr.“ SoVD: „Sie sagen, Liefern lohnt sich nicht, aber der Höchstpreis folgt jeden Werktag den Großhandelspreisen.“
+- SoVD: „Wer wenig Geld hat, braucht Schutz.“ en2x: „Sie sagen Schutz, aber Geld direkt an die Menschen wäre vernünftiger.“
+- Petra: „Freie Tankstellen zahlen drauf.“ Leon: „Sie sagen draufzahlen, aber die Marge ist eingerechnet (E10: 12,2 Cent pro Liter).“
+- Leon: „Ich will wissen, was Tanken höchstens kostet.“ Petra: „Sie sagen höchstens, aber an der Autobahn sind es 35 Cent mehr.“
+
+## Kalle
+- Keine Plakette: nur eine Behauptung, kein Grund mit Fakten, kein Beleg. „Die da oben“ greift Personen an, „alle“ verallgemeinert.
+- Mögliche Antwort: „Kalle, das ist eine Meinung. Ein Argument hat einen Grund und einen Beleg, zum Beispiel: Laut RWI spart man nur 10 bis 15 Euro im Jahr.“
+
+## Klarstellung der Moderation (Vorschlag)
+„Stärkstes Argument dafür: … Stärkstes Argument dagegen: … Kalles Post hat keine Plakette: Meinung ohne Grund und Beleg.“
+
+## Typische Fehler
+- Like für die eigene Seite statt für das beste Argument
+- Beleg fehlt oder ist nur ein Zitat: Ein Zitat zeigt, wer etwas sagt, nicht, ob es stimmt
+- Konter greift die Person an statt das Argument
+- Post unter der falschen Gruppe: Der Bezug lässt sich nicht ändern, dann neu posten (höchstens 5 Posts je Handy)`,
+};
+
 const VORBEREITET: Vorlage[] = [
   {
     /* Didaktische Reserve im UB „Plakette oder Mängelbericht?“ (KFZU2, 27.11.2026): klassisches Exit-Ticket als Post.
@@ -893,6 +977,8 @@ const VORBEREITET: Vorlage[] = [
 - Antwort 7 „widerlegt“, obwohl sie weitgehend stimmt
 - Altersangaben als feste Grenzen gelesen`,
   },
+  { ...DECKEL_DEBATTE, code: "kfzu1-deckel", klasse: "KFZU1" },
+  { ...DECKEL_DEBATTE, code: "kfzu2-deckel", klasse: "KFZU2" },
 ];
 
 async function legeVorbereiteteRaeumeAn(kv: Deno.Kv) {

@@ -147,6 +147,20 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 `rueckblick.ts`, Seiten in `public/rueckblick/`; Schrift, Songs und Cover kommen aus `public/steckbrief/` und
 `public/soundtrack/`.
 
+## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
+| Wer | Adresse |
+|---|---|
+| Klasse (QR-Code) | `/r/kfzu1-deckel` (KFZU1), `/r/kfzu2-deckel` (KFZU2) |
+| Lehrkraft (Wand) | `/r/kfzu1-deckel?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung) |
+
+Die Pro-Contra-Debatte zum Spritpreisdeckel schriftlich als Thread, für Klassen, denen die mündliche Debatte zu schwer
+ist. Unter dem Post des erfundenen „Pendler-Kuriers“ steht je Gruppe ein Post mit Rolle, Ziel und Position aus den
+Akteurskarten (SPD, CDU, SoVD, en2x, Leon, Petra), dazu die erfundene Reporterin Jana mit echten Zitaten der Opposition.
+Runde 1: Jede Gruppe postet unter ihrem Gruppen-Post ihr stärkstes Argument mit Plakette. Runde 2: Antwort an den
+Partnertisch („Sie sagen …, aber …“). Die Eskalation „Kalle“ ist eine bloße Meinung ohne Grund und Beleg: „Plakette oder
+Mängelbericht?“ Like heißt Plakette, die Wand sortiert nach Likes, Enter zeigt den besten Post groß mit den Prüfpunkten.
+Inhalte in `main.ts` (`DECKEL_DEBATTE`), Ablauf im Erwartungshorizont an der Wand.
+
 ## Anonyme Gruppenwahl „Herzblatt“
 | Wer | Adresse |
 |---|---|
