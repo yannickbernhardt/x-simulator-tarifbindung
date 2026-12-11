@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfcf9">
+<meta name="robots" content="noindex">
+<title>Im Sandkasten: Selbstversuch</title>
+<meta name="description" content="Selbstversuch zu Sympathie und Antipathie: eine Szene im Sandkasten beobachten und protokollieren.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23003c60'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2348a8d8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root { --navy:#003c60; --mid:#005490; --light:#48a8d8; --pale:#eaf2f8; --papier:#fdfcf9; --tinte:#1f2a33;
+  --grau:#54616b; --linie:#d3dfe8; --tuerkis:#52c9bd; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: #e9eef2; color: var(--tinte); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  line-height: 1.45; transition: background .45s ease; }
+.app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--papier); transition: background .45s ease, color .45s ease;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
+@media (min-width: 720px) { body { padding: 28px 0; } .app { min-height: calc(100dvh - 56px); border-radius: 28px;
+  box-shadow: 0 24px 70px rgba(0, 40, 70, .18); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.dach { font-size: .86rem; color: var(--grau); font-weight: 600; }
+.code { flex: none; font-size: .8rem; font-weight: 800; color: var(--navy); background: var(--pale); border-radius: 999px; padding: 5px 11px; }
+h1 { font-size: 1.85rem; line-height: 1.15; margin: 4px 0 16px; letter-spacing: -.01em; }
+h1 span { padding: 0 6px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(rgba(82, 201, 189, .42), rgba(82, 201, 189, .42)) no-repeat 38% 18% / 52% 46%,
+              linear-gradient(rgba(72, 168, 216, .36), rgba(72, 168, 216, .36)) no-repeat 0 78% / 100% 62%; }
+h2 { font-size: 1.22rem; line-height: 1.25; margin: 0 0 10px; color: var(--navy); }
+h2:focus { outline: none; }
+p { margin: 0 0 12px; }
+.screen { animation: rein .3s ease; }
+@keyframes rein { from { opacity: .15; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.karte { background: #fff; border: 1px solid var(--linie); border-radius: 16px; padding: 16px 16px 6px; margin: 0 0 14px; }
+.karte.ruhig { background: var(--pale); border-color: transparent; }
+.karte.knospe { border: 2px solid var(--mid); }
+.karte h3 { font-size: 1rem; margin: 0 0 8px; color: var(--navy); }
+.karte ol, .karte ul { margin: 0 0 12px; padding-left: 20px; } .karte li { margin-bottom: 6px; }
+.zitat { font-size: 1.12rem; line-height: 1.42; font-weight: 600; background: #fff; border-left: 5px solid var(--light);
+  border-radius: 0 14px 14px 0; padding: 14px 16px; margin: 0 0 16px; }
+.chat { background: #e4ddd2; border-radius: 18px; padding: 14px 12px; margin: 0 0 16px; }
+.chat .gruppe { text-align: center; font-size: .78rem; color: #6b6257; margin-bottom: 10px; }
+.blasechat { background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 12px 6px; max-width: 92%; font-size: 1.02rem;
+  line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.blasechat b { display: block; font-size: .82rem; color: #b4528a; margin-bottom: 2px; }
+.blasechat small { display: block; text-align: right; font-size: .7rem; color: #8b8378; margin-top: 2px; }
+.knopf { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 8px 0 12px;
+  padding: 12px 18px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; font: inherit; font-size: 1.06rem;
+  font-weight: 700; cursor: pointer; touch-action: manipulation; text-decoration: none; }
+.knopf:disabled { background: #a9b8c4; cursor: default; }
+.knopf.zwei { background: #fff; color: var(--navy); box-shadow: 0 0 0 1.5px var(--navy) inset; }
+.knopf:active:not(:disabled), .wahl:active { transform: scale(.985); }
+.wahl { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; min-height: 52px;
+  border: 1.5px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit;
+  font-size: 1.02rem; cursor: pointer; touch-action: manipulation; }
+.wahl.an { border-color: var(--navy); background: var(--pale); font-weight: 600; }
+:focus-visible { outline: 3px solid #2f7de1; outline-offset: 2px; }
+.frage { margin: 0 0 18px; }
+.frage > b { display: block; margin-bottom: 8px; }
+.skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.skala button, .wnw { min-height: 46px; border: 1.5px solid var(--linie); border-radius: 12px; background: #fff; font: inherit;
+  font-weight: 700; color: var(--tinte); cursor: pointer; touch-action: manipulation; }
+.skala button.an, .wnw.an { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pole { display: flex; justify-content: space-between; font-size: .8rem; color: var(--grau); margin: 4px 2px 6px; }
+.gross { text-align: center; font-size: 2.8rem; font-weight: 800; color: var(--navy); margin: 16vh 0 10px; min-height: 3.6rem; }
+.gross.blink { animation: wort .25s ease; }
+@keyframes wort { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.klein { text-align: center; color: var(--grau); font-size: .9rem; }
+.woerter { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; gap: 8px; }
+.woerter li { font-size: 1.5rem; font-weight: 800; color: var(--navy); background: #fff; border: 1px solid var(--linie);
+  border-radius: 14px; padding: 12px 16px; }
+.bildflaeche { background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: 10px; margin: 5vh 0 14px; }
+.kipp { display: block; width: 100%; height: auto; }
+.zeitbalken { height: 6px; border-radius: 3px; background: rgba(72, 168, 216, .25); overflow: hidden; }
+.zeitbalken i { display: block; height: 100%; width: 100%; background: var(--light); }
+.ergebnis { font-size: 1.15rem; }
+.ergebnis b { color: var(--navy); }
+.balken { display: grid; grid-template-columns: 7.4em 1fr 2.2em; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .95rem; }
+.balken .spur { height: 12px; background: var(--pale); border-radius: 6px; overflow: hidden; }
+.balken .spur i { display: block; height: 100%; background: var(--mid); border-radius: 6px; }
+.beide { display: grid; gap: 10px; margin-bottom: 14px; }
+.beide > div { background: #fff; border: 1px solid var(--linie); border-radius: 14px; padding: 12px 14px; }
+.beide b { display: block; color: var(--navy); font-size: .85rem; margin-bottom: 4px; }
+.quelle { font-size: .8rem; color: var(--grau); margin-top: 18px; }
+.weiter-versuch { border: 2px dashed var(--light); border-radius: 16px; padding: 16px; margin: 6px 0 14px; background: #fff; }
+.weiter-versuch h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; margin: 0 0 12px; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .platz { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; padding: 16px; }
+.video .platz button { background: #fff; color: #0f1b24; border: 0; border-radius: 999px; padding: 12px 20px; font: inherit;
+  font-weight: 800; cursor: pointer; }
+.video .platz small { display: block; margin-top: 10px; color: #b9c7d2; font-size: .78rem; line-height: 1.35; }
+.portrait { display: block; width: 62%; max-width: 240px; margin: 0 auto 10px; }
+.namensschild { width: 82%; margin: 0 auto 18px; background: #fffdf4; border: 1px solid #e3d9bf; border-radius: 6px;
+  padding: 10px 14px; transform: rotate(-1.5deg); box-shadow: 0 2px 6px rgba(0,0,0,.08); text-align: center;
+  font-family: "Caveat", cursive; font-size: 2rem; line-height: 1.05; color: #2c3e72; }
+.film { display: block; width: 100%; height: auto; border-radius: 16px; }
+.film .jana, .film .tom, .film .schaufel, .film .jana-koerper, .film .tom-koerper, .film .traene { transform-box: fill-box; }
+.film .jana-koerper, .film .tom-koerper { transform-origin: 50% 100%; }
+.film .blase, .film .traene { opacity: 0; }
+.laeuft .jana, .laeuft .tom { animation: zerren .7s ease-in-out .6s 4 both; }
+.laeuft .jana-koerper { animation: janaLehnt .7s ease-in-out .6s 4 both, janaSchritt .5s ease-out 3.4s forwards; }
+.laeuft .tom-koerper { animation: tomLehnt .7s ease-in-out .6s 4 both, tomFaellt .55s cubic-bezier(.5,0,.8,.4) 3.4s forwards; }
+.laeuft .schaufel { animation: zerren .7s ease-in-out .6s 4 both, schaufelWeg .5s ease-out 3.45s forwards; }
+.laeuft .b-jana { animation: blase 2.4s ease .8s both; }
+.laeuft .b-tom { animation: blase 1.4s ease 1.9s both; }
+.laeuft .t1 { animation: traene 1s ease-in 4.1s 3 both; }
+.laeuft .t2 { animation: traene 1s ease-in 4.4s 3 both; }
+@keyframes zerren { 0%,100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+@keyframes janaLehnt { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 70% { transform: rotate(-1deg); } }
+@keyframes tomLehnt { 0%,100% { transform: rotate(0); } 30% { transform: rotate(1deg); } 70% { transform: rotate(5deg); } }
+@keyframes janaSchritt { from { transform: rotate(0); } to { transform: translateX(-5px) rotate(-3deg); } }
+@keyframes tomFaellt { from { transform: rotate(0); } to { transform: translate(4px, 16px) rotate(40deg); } }
+@keyframes schaufelWeg { from { transform: translateX(0); } to { transform: translate(-16px, 2px) rotate(-6deg); } }
+@keyframes blase { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes traene { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+.spielfeld { position: relative; height: min(56vh, 440px); background: #fff; border: 1.5px solid var(--linie);
+  border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ziel { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 50%, #fff 0 18%, var(--mid) 19% 46%, #fff 47% 58%, var(--light) 59%); touch-action: none; }
+.anzeige { display: flex; justify-content: space-between; font-weight: 800; color: var(--navy); margin: 0 2px 8px; font-size: 1.1rem; }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4.5rem; font-weight: 800;
+  color: var(--navy); background: rgba(253, 252, 249, .94); }
+.datenschutz { font-size: .78rem; color: var(--grau); margin-top: 22px; }
+/* Kino-Modus während des Versuchs */
+html.kino body { background: #0b141b; }
+html.kino .app { background: #0f1b24; color: #e8eef3; }
+html.kino .dach, html.kino .klein, html.kino .datenschutz { color: #93a9b9; }
+html.kino .code { background: #1d3344; color: #cfe6f5; }
+html.kino h2, html.kino .anzeige { color: #d8ecf9; }
+html.kino .gross { color: #fff; }
+html.kino .karte { background: #162836; border-color: #22394b; color: #e8eef3; }
+html.kino .karte h3 { color: #cfe6f5; }
+html.kino .bildflaeche { border-color: transparent; }
+html.kino .frage > b, html.kino p { color: #e8eef3; }
+@media (prefers-reduced-motion: reduce) { .screen, .gross.blink { animation: none; } .knopf:active, .wahl:active { transform: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+<div class="kopf"><div class="dach">Selbstversuch zu Plakat 4: Sympathie und Antipathie</div><div class="code">Code <span class="code-nr">1</span></div></div>
+<h1><span>Im Sandkasten</span></h1>
+<section class="screen" id="s-start">
+<p>Sie beobachten eine kurze Szene in einer Kita und schreiben einen Satz für Ihr Protokoll.</p>
+<div class="karte ruhig"><h3>So geht’s</h3><ul><li>Jede Person macht den Versuch allein an ihrem Handy.</li>
+<li>Schauen Sie nicht auf andere Handys und reden Sie erst, wenn Ihr Handy es sagt.</li>
+<li>Dauer: etwa zwei Minuten.</li></ul></div>
+<button class="knopf" data-weiter="s-vorher">Los geht’s</button>
+</section>
+<section class="screen" id="s-vorher" hidden>
+<h2>Sie sind im Praktikum in einer Kita.</h2>
+<p>Vorher sollten Sie etwas über Jana (5 Jahre) wissen:</p>
+<div class="zitat" data-code="1">Jana ist Ihr Lieblingskind. Gestern hat sie Ihnen ein Bild geschenkt: Sie beide unter einem Regenbogen.</div>
+<div class="zitat" data-code="2">Jana hat Sie gestern getreten und laut gerufen: „Du bist doof!“</div>
+<button class="knopf" data-weiter="s-szene">Zur Szene</button>
+</section>
+<section class="screen" id="s-szene" hidden data-kino>
+<h2>Beobachten Sie genau.</h2>
+<div id="filmbox"><svg class="film" viewBox="0 0 360 240" role="img" aria-labelledby="film-text">
+<rect x="0" y="0" width="360" height="240" fill="#e7f1f7"/>
+<path d="M0 150 H360 V240 H0 Z" fill="#cfe3c4"/>
+<rect x="14" y="160" width="332" height="74" rx="10" fill="#f0dca8" stroke="#b5875a" stroke-width="7"/>
+<g class="jana"><g class="jana-koerper">
+ <rect x="106" y="178" width="9" height="30" rx="3" fill="#3d4b5c"/><rect x="121" y="178" width="9" height="30" rx="3" fill="#3d4b5c"/>
+ <path d="M104 132 H132 L141 184 H95 Z" fill="#b4528a"/>
+ <path d="M104 138 L97 166" stroke="#f3cfb0" stroke-width="7" stroke-linecap="round"/>
+ <path d="M131 138 L156 147" stroke="#f3cfb0" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="92" cy="101" r="9" fill="#6b4226"/><circle cx="144" cy="101" r="9" fill="#6b4226"/>
+ <circle cx="118" cy="108" r="22" fill="#f3cfb0"/>
+ <path d="M96 104 C98 84, 138 84, 140 104 C132 96, 106 96, 96 104 Z" fill="#6b4226"/>
+ <circle cx="111" cy="109" r="2.4" fill="#1f2a33"/><circle cx="125" cy="109" r="2.4" fill="#1f2a33"/>
+ <path d="M112 121 Q118 118 124 121" stroke="#1f2a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g></g>
+<g class="schaufel">
+ <path d="M150 147 H194" stroke="#a8322a" stroke-width="5" stroke-linecap="round"/>
+ <path d="M150 140 V154" stroke="#a8322a" stroke-width="5" stroke-linecap="round"/>
+ <path d="M192 139 H208 C216 139, 220 143, 220 147 C220 151, 216 155, 208 155 H192 Z" fill="#d94b3d"/>
+</g>
+<g class="tom"><g class="tom-koerper">
+ <rect x="230" y="178" width="9" height="30" rx="3" fill="#2f4f7a"/><rect x="245" y="178" width="9" height="30" rx="3" fill="#2f4f7a"/>
+ <path d="M228 132 H256 L259 182 H225 Z" fill="#5aa36b"/>
+ <path d="M256 138 L262 166" stroke="#e9bc95" stroke-width="7" stroke-linecap="round"/>
+ <path d="M229 138 L214 147" stroke="#e9bc95" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="242" cy="108" r="22" fill="#e9bc95"/>
+ <path d="M220 104 C222 82, 262 82, 264 104 C256 94, 230 92, 220 104 Z" fill="#d9a441"/>
+ <circle cx="235" cy="109" r="2.4" fill="#1f2a33"/><circle cx="249" cy="109" r="2.4" fill="#1f2a33"/>
+ <path d="M236 121 Q242 118 248 121" stroke="#1f2a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path class="traene t1" d="M233 112 C230 118, 230 122, 233 123 C236 122, 236 118, 233 112 Z" fill="#3b95d6"/>
+ <path class="traene t2" d="M251 112 C248 118, 248 122, 251 123 C254 122, 254 118, 251 112 Z" fill="#3b95d6"/>
+</g></g>
+<g class="blase b-jana"><rect x="22" y="18" width="150" height="34" rx="12" fill="#fff" stroke="#1f2a33" stroke-width="1.5"/>
+ <path d="M104 52 L112 64 L116 52" fill="#fff" stroke="#1f2a33" stroke-width="1.5" stroke-linejoin="round"/><path d="M105 51 H115" stroke="#fff" stroke-width="3"/>
+ <text x="97" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a33" font-family="system-ui, -apple-system, sans-serif">Ich hatte sie zuerst!</text></g>
+<g class="blase b-tom"><rect x="206" y="18" width="104" height="34" rx="12" fill="#fff" stroke="#1f2a33" stroke-width="1.5"/>
+ <path d="M232 52 L238 64 L244 52" fill="#fff" stroke="#1f2a33" stroke-width="1.5" stroke-linejoin="round"/><path d="M233 51 H243" stroke="#fff" stroke-width="3"/>
+ <text x="258" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a33" font-family="system-ui, -apple-system, sans-serif">Gar nicht!</text></g>
+<text x="22" y="226" font-size="11" fill="#6b5a3e" font-family="system-ui, -apple-system, sans-serif">10:15 Uhr, Sandkasten</text>
+</svg>
+<p class="sr" id="film-text">Jana und Tom halten dieselbe rote Schaufel fest und ziehen beide daran. Jana ruft: „Ich hatte sie
+zuerst!“ Tom ruft: „Gar nicht!“ Dann fällt Tom nach hinten in den Sand und weint. Jana hält die Schaufel in der Hand.</p></div>
+<p class="klein" id="film-status">Die Szene läuft …</p>
+<div id="nach-film" hidden>
+<button class="knopf zwei" id="nochmal">Szene noch einmal ansehen</button>
+<button class="knopf" data-weiter="s-protokoll">Zum Protokoll</button>
+</div>
+</section>
+<section class="screen" id="s-protokoll" hidden>
+<h2>Welchen Satz schreiben Sie in Ihr Beobachtungsprotokoll?</h2>
+<button class="wahl" data-gruppe="satz" data-wert="a">Jana nimmt Tom die Schaufel weg. Tom fällt hin und weint.</button><button class="wahl" data-gruppe="satz" data-wert="b">Tom will Jana die Schaufel wegnehmen und fällt dabei hin.</button><button class="wahl" data-gruppe="satz" data-wert="c">Jana und Tom streiten sich um die Schaufel. Tom fällt hin.</button><button class="wahl" data-gruppe="satz" data-wert="d">Jana und Tom ziehen an derselben Schaufel. Tom fällt nach hinten und weint. Jana hält die Schaufel.</button>
+<div class="frage" style="margin-top:16px"><b>Wer hat angefangen?</b>
+<button class="wahl" data-gruppe="schuld" data-wert="Jana">Jana</button>
+<button class="wahl" data-gruppe="schuld" data-wert="Tom">Tom</button>
+<button class="wahl" data-gruppe="schuld" data-wert="?">Kann ich nicht wissen</button></div>
+<button class="knopf" id="fertig" disabled>Fertig</button>
+</section>
+<section class="screen" id="s-ergebnis" hidden>
+<h2>Ihr Protokoll</h2>
+<p class="ergebnis" id="protokoll"></p>
+<div class="karte"><h3>Jetzt in der Gruppe</h3><ol><li>Lesen Sie vor, was Sie vorher über Jana erfahren haben.</li><li>Vergleichen Sie Ihre Sätze: Wer gibt Jana die Schuld, wer Tom?</li><li>Welcher Satz ist eine reine Beobachtung?</li></ol></div>
+<button class="knopf zwei" onclick="beideZeigen(this)">Beide Fassungen zeigen</button>
+<div class="beide" hidden><div><b>Code 1 wusste</b>Jana ist Ihr Lieblingskind und hat Ihnen ein Bild geschenkt.</div><div><b>Code 2 wusste</b>Jana hat Sie gestern getreten und „Du bist doof!“ gerufen.</div><div><b>Die Szene</b>war für alle genau gleich.</div></div>
+<div class="karte ruhig"><h3>Das steckt dahinter</h3><p>Alle haben dieselbe Szene gesehen. Was Sie vorher für Jana empfunden haben, färbt die Wörter: Wer Jana mag, gibt eher Tom die Schuld, und umgekehrt. Das ist <b>Sympathie und Antipathie</b>. Nur der letzte Satz beschreibt, was eine Kamera aufnehmen würde. Wer angefangen hat, zeigt die Szene nicht.</p><p>Studierende zweier Universitäten sahen denselben Film eines Footballspiels ihrer Teams. Wer zu Princeton hielt, zählte beim Gegner gut doppelt so viele Regelverstöße wie beim eigenen Team (Hastorf &amp; Cantril 1954).</p></div>
+<div class="karte knospe"><h3>Und bei Frau Knospe?</h3><p>Wer Frau Knospe sympathisch fand: Was haben Sie ihr deshalb zugetraut? Steht das in Ihrem Steckbrief?</p></div>
+<p class="quelle">Animation: eigene Zeichnung. Studie: Hastorf, A. H. &amp; Cantril, H. (1954): They saw a game. A case study. Journal of Abnormal and Social Psychology 49, S. 129–134.</p>
+</section>
+<p class="datenschutz">Ihre Antworten bleiben auf diesem Handy. Es wird nichts gespeichert oder gesendet.</p>
+</main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const params = new URLSearchParams(location.search);
+let CODE = params.get("c");
+if (CODE !== "1" && CODE !== "2") CODE = Math.random() < 0.5 ? "1" : "2";
+$$(".code-nr").forEach(el => { el.textContent = CODE; });
+$$("[data-code]").forEach(el => { el.hidden = el.dataset.code !== CODE; });
+function zeige(id) {
+  const ziel = document.getElementById(id);
+  $$(".screen").forEach(s => { s.hidden = s !== ziel; });
+  document.documentElement.classList.toggle("kino", ziel.hasAttribute("data-kino"));
+  window.scrollTo({ top: 0 });
+  const h = ziel.querySelector("h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  if (typeof beimZeigen === "function") beimZeigen(id);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-weiter]");
+  if (b && !b.disabled) zeige(b.dataset.weiter);
+});
+/* Einzelwahl: Knöpfe mit data-gruppe; ruft optional onWahl(gruppe, wert) */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-gruppe]");
+  if (!b) return;
+  if (b.dataset.mehrfach !== undefined) b.classList.toggle("an");
+  else $$(`[data-gruppe="${b.dataset.gruppe}"]`).forEach(x => x.classList.toggle("an", x === b));
+  if (typeof onWahl === "function") onWahl(b.dataset.gruppe, b.dataset.wert, b);
+});
+function beideZeigen(btn) { const box = btn.nextElementSibling; box.hidden = false; btn.hidden = true; }
+function balken(name, wert, max) {
+  const w = wert === "?" ? 0 : Number(wert) / max * 100;
+  return `<div class="balken"><span>${name}</span><span class="spur"><i style="width:${w}%"></i></span><span>${wert}</span></div>`;
+}
+
+
+const SAETZE = {"a": "Jana nimmt Tom die Schaufel weg. Tom fällt hin und weint.", "b": "Tom will Jana die Schaufel wegnehmen und fällt dabei hin.", "c": "Jana und Tom streiten sich um die Schaufel. Tom fällt hin.", "d": "Jana und Tom ziehen an derselben Schaufel. Tom fällt nach hinten und weint. Jana hält die Schaufel."};
+const wahl = {};
+let filmUhr = null;
+function filmStarten() {
+  const box = $("#filmbox");
+  box.classList.remove("laeuft"); void box.offsetWidth; box.classList.add("laeuft");
+  $("#nach-film").hidden = true; $("#film-status").hidden = false;
+  clearTimeout(filmUhr);
+  filmUhr = setTimeout(() => { $("#nach-film").hidden = false; $("#film-status").hidden = true; }, 7200);
+}
+function beimZeigen(id) { if (id === "s-szene") setTimeout(filmStarten, 400); }
+$("#nochmal").addEventListener("click", filmStarten);
+function onWahl(gruppe, wert) {
+  wahl[gruppe] = wert;
+  $("#fertig").disabled = !(wahl.satz && wahl.schuld);
+}
+$("#fertig").addEventListener("click", () => {
+  const schuld = wahl.schuld === "?" ? "Wer angefangen hat, lassen Sie offen." : `Angefangen hat für Sie: <b>${wahl.schuld}</b>.`;
+  $("#protokoll").innerHTML = `„${SAETZE[wahl.satz]}“<br>${schuld}`;
+  zeige("s-ergebnis");
+});
+</script>
+</body>
+</html>

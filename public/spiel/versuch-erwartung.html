@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfcf9">
+<meta name="robots" content="noindex">
+<title>Zwei Sekunden: Selbstversuch</title>
+<meta name="description" content="Selbstversuch zum Erwartungsfehler: vier Wörter, ein Bild für zwei Sekunden und ein Video.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23003c60'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2348a8d8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root { --navy:#003c60; --mid:#005490; --light:#48a8d8; --pale:#eaf2f8; --papier:#fdfcf9; --tinte:#1f2a33;
+  --grau:#54616b; --linie:#d3dfe8; --tuerkis:#52c9bd; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: #e9eef2; color: var(--tinte); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  line-height: 1.45; transition: background .45s ease; }
+.app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--papier); transition: background .45s ease, color .45s ease;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
+@media (min-width: 720px) { body { padding: 28px 0; } .app { min-height: calc(100dvh - 56px); border-radius: 28px;
+  box-shadow: 0 24px 70px rgba(0, 40, 70, .18); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.dach { font-size: .86rem; color: var(--grau); font-weight: 600; }
+.code { flex: none; font-size: .8rem; font-weight: 800; color: var(--navy); background: var(--pale); border-radius: 999px; padding: 5px 11px; }
+h1 { font-size: 1.85rem; line-height: 1.15; margin: 4px 0 16px; letter-spacing: -.01em; }
+h1 span { padding: 0 6px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(rgba(82, 201, 189, .42), rgba(82, 201, 189, .42)) no-repeat 38% 18% / 52% 46%,
+              linear-gradient(rgba(72, 168, 216, .36), rgba(72, 168, 216, .36)) no-repeat 0 78% / 100% 62%; }
+h2 { font-size: 1.22rem; line-height: 1.25; margin: 0 0 10px; color: var(--navy); }
+h2:focus { outline: none; }
+p { margin: 0 0 12px; }
+.screen { animation: rein .3s ease; }
+@keyframes rein { from { opacity: .15; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.karte { background: #fff; border: 1px solid var(--linie); border-radius: 16px; padding: 16px 16px 6px; margin: 0 0 14px; }
+.karte.ruhig { background: var(--pale); border-color: transparent; }
+.karte.knospe { border: 2px solid var(--mid); }
+.karte h3 { font-size: 1rem; margin: 0 0 8px; color: var(--navy); }
+.karte ol, .karte ul { margin: 0 0 12px; padding-left: 20px; } .karte li { margin-bottom: 6px; }
+.zitat { font-size: 1.12rem; line-height: 1.42; font-weight: 600; background: #fff; border-left: 5px solid var(--light);
+  border-radius: 0 14px 14px 0; padding: 14px 16px; margin: 0 0 16px; }
+.chat { background: #e4ddd2; border-radius: 18px; padding: 14px 12px; margin: 0 0 16px; }
+.chat .gruppe { text-align: center; font-size: .78rem; color: #6b6257; margin-bottom: 10px; }
+.blasechat { background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 12px 6px; max-width: 92%; font-size: 1.02rem;
+  line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.blasechat b { display: block; font-size: .82rem; color: #b4528a; margin-bottom: 2px; }
+.blasechat small { display: block; text-align: right; font-size: .7rem; color: #8b8378; margin-top: 2px; }
+.knopf { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 8px 0 12px;
+  padding: 12px 18px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; font: inherit; font-size: 1.06rem;
+  font-weight: 700; cursor: pointer; touch-action: manipulation; text-decoration: none; }
+.knopf:disabled { background: #a9b8c4; cursor: default; }
+.knopf.zwei { background: #fff; color: var(--navy); box-shadow: 0 0 0 1.5px var(--navy) inset; }
+.knopf:active:not(:disabled), .wahl:active { transform: scale(.985); }
+.wahl { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; min-height: 52px;
+  border: 1.5px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit;
+  font-size: 1.02rem; cursor: pointer; touch-action: manipulation; }
+.wahl.an { border-color: var(--navy); background: var(--pale); font-weight: 600; }
+:focus-visible { outline: 3px solid #2f7de1; outline-offset: 2px; }
+.frage { margin: 0 0 18px; }
+.frage > b { display: block; margin-bottom: 8px; }
+.skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.skala button, .wnw { min-height: 46px; border: 1.5px solid var(--linie); border-radius: 12px; background: #fff; font: inherit;
+  font-weight: 700; color: var(--tinte); cursor: pointer; touch-action: manipulation; }
+.skala button.an, .wnw.an { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pole { display: flex; justify-content: space-between; font-size: .8rem; color: var(--grau); margin: 4px 2px 6px; }
+.gross { text-align: center; font-size: 2.8rem; font-weight: 800; color: var(--navy); margin: 16vh 0 10px; min-height: 3.6rem; }
+.gross.blink { animation: wort .25s ease; }
+@keyframes wort { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.klein { text-align: center; color: var(--grau); font-size: .9rem; }
+.woerter { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; gap: 8px; }
+.woerter li { font-size: 1.5rem; font-weight: 800; color: var(--navy); background: #fff; border: 1px solid var(--linie);
+  border-radius: 14px; padding: 12px 16px; }
+.bildflaeche { background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: 10px; margin: 5vh 0 14px; }
+.kipp { display: block; width: 100%; height: auto; }
+.zeitbalken { height: 6px; border-radius: 3px; background: rgba(72, 168, 216, .25); overflow: hidden; }
+.zeitbalken i { display: block; height: 100%; width: 100%; background: var(--light); }
+.ergebnis { font-size: 1.15rem; }
+.ergebnis b { color: var(--navy); }
+.balken { display: grid; grid-template-columns: 7.4em 1fr 2.2em; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .95rem; }
+.balken .spur { height: 12px; background: var(--pale); border-radius: 6px; overflow: hidden; }
+.balken .spur i { display: block; height: 100%; background: var(--mid); border-radius: 6px; }
+.beide { display: grid; gap: 10px; margin-bottom: 14px; }
+.beide > div { background: #fff; border: 1px solid var(--linie); border-radius: 14px; padding: 12px 14px; }
+.beide b { display: block; color: var(--navy); font-size: .85rem; margin-bottom: 4px; }
+.quelle { font-size: .8rem; color: var(--grau); margin-top: 18px; }
+.weiter-versuch { border: 2px dashed var(--light); border-radius: 16px; padding: 16px; margin: 6px 0 14px; background: #fff; }
+.weiter-versuch h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; margin: 0 0 12px; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .platz { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; padding: 16px; }
+.video .platz button { background: #fff; color: #0f1b24; border: 0; border-radius: 999px; padding: 12px 20px; font: inherit;
+  font-weight: 800; cursor: pointer; }
+.video .platz small { display: block; margin-top: 10px; color: #b9c7d2; font-size: .78rem; line-height: 1.35; }
+.portrait { display: block; width: 62%; max-width: 240px; margin: 0 auto 10px; }
+.namensschild { width: 82%; margin: 0 auto 18px; background: #fffdf4; border: 1px solid #e3d9bf; border-radius: 6px;
+  padding: 10px 14px; transform: rotate(-1.5deg); box-shadow: 0 2px 6px rgba(0,0,0,.08); text-align: center;
+  font-family: "Caveat", cursive; font-size: 2rem; line-height: 1.05; color: #2c3e72; }
+.film { display: block; width: 100%; height: auto; border-radius: 16px; }
+.film .jana, .film .tom, .film .schaufel, .film .jana-koerper, .film .tom-koerper, .film .traene { transform-box: fill-box; }
+.film .jana-koerper, .film .tom-koerper { transform-origin: 50% 100%; }
+.film .blase, .film .traene { opacity: 0; }
+.laeuft .jana, .laeuft .tom { animation: zerren .7s ease-in-out .6s 4 both; }
+.laeuft .jana-koerper { animation: janaLehnt .7s ease-in-out .6s 4 both, janaSchritt .5s ease-out 3.4s forwards; }
+.laeuft .tom-koerper { animation: tomLehnt .7s ease-in-out .6s 4 both, tomFaellt .55s cubic-bezier(.5,0,.8,.4) 3.4s forwards; }
+.laeuft .schaufel { animation: zerren .7s ease-in-out .6s 4 both, schaufelWeg .5s ease-out 3.45s forwards; }
+.laeuft .b-jana { animation: blase 2.4s ease .8s both; }
+.laeuft .b-tom { animation: blase 1.4s ease 1.9s both; }
+.laeuft .t1 { animation: traene 1s ease-in 4.1s 3 both; }
+.laeuft .t2 { animation: traene 1s ease-in 4.4s 3 both; }
+@keyframes zerren { 0%,100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+@keyframes janaLehnt { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 70% { transform: rotate(-1deg); } }
+@keyframes tomLehnt { 0%,100% { transform: rotate(0); } 30% { transform: rotate(1deg); } 70% { transform: rotate(5deg); } }
+@keyframes janaSchritt { from { transform: rotate(0); } to { transform: translateX(-5px) rotate(-3deg); } }
+@keyframes tomFaellt { from { transform: rotate(0); } to { transform: translate(4px, 16px) rotate(40deg); } }
+@keyframes schaufelWeg { from { transform: translateX(0); } to { transform: translate(-16px, 2px) rotate(-6deg); } }
+@keyframes blase { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes traene { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+.spielfeld { position: relative; height: min(56vh, 440px); background: #fff; border: 1.5px solid var(--linie);
+  border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ziel { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 50%, #fff 0 18%, var(--mid) 19% 46%, #fff 47% 58%, var(--light) 59%); touch-action: none; }
+.anzeige { display: flex; justify-content: space-between; font-weight: 800; color: var(--navy); margin: 0 2px 8px; font-size: 1.1rem; }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4.5rem; font-weight: 800;
+  color: var(--navy); background: rgba(253, 252, 249, .94); }
+.datenschutz { font-size: .78rem; color: var(--grau); margin-top: 22px; }
+/* Kino-Modus während des Versuchs */
+html.kino body { background: #0b141b; }
+html.kino .app { background: #0f1b24; color: #e8eef3; }
+html.kino .dach, html.kino .klein, html.kino .datenschutz { color: #93a9b9; }
+html.kino .code { background: #1d3344; color: #cfe6f5; }
+html.kino h2, html.kino .anzeige { color: #d8ecf9; }
+html.kino .gross { color: #fff; }
+html.kino .karte { background: #162836; border-color: #22394b; color: #e8eef3; }
+html.kino .karte h3 { color: #cfe6f5; }
+html.kino .bildflaeche { border-color: transparent; }
+html.kino .frage > b, html.kino p { color: #e8eef3; }
+@media (prefers-reduced-motion: reduce) { .screen, .gross.blink { animation: none; } .knopf:active, .wahl:active { transform: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+<div class="kopf"><div class="dach">Selbstversuch zu Plakat 1: Der Erwartungsfehler</div><div class="code">Code <span class="code-nr">1</span></div></div>
+<h1><span>Zwei Sekunden</span></h1>
+<section class="screen" id="s-start">
+<p>Gleich sehen Sie ein Bild, aber nur ganz kurz. Vorher bekommen Sie vier Wörter.</p>
+<div class="karte ruhig"><h3>So geht’s</h3><ul><li>Jede Person macht den Versuch allein an ihrem Handy.</li>
+<li>Schauen Sie nicht auf andere Handys und reden Sie erst, wenn Ihr Handy es sagt.</li>
+<li>Dauer: etwa zwei Minuten.</li></ul></div>
+<button class="knopf" data-weiter="s-woerter">Los geht’s</button>
+</section>
+<section class="screen" id="s-woerter" hidden>
+<h2>Merken Sie sich diese vier Wörter.</h2>
+<ul class="woerter" data-code="1"><li>Teich</li><li>Feder</li><li>Schnabel</li><li>schwimmen</li></ul>
+<ul class="woerter" data-code="2"><li>Möhre</li><li>Ostern</li><li>Stall</li><li>hoppeln</li></ul>
+<p>Sie werden gleich danach gefragt.</p>
+<button class="knopf" data-weiter="s-hinweis">Gemerkt</button>
+</section>
+<section class="screen" id="s-hinweis" hidden data-kino>
+<h2>Jetzt das Bild.</h2>
+<p>Es erscheint für <b>zwei Sekunden</b>. Achten Sie darauf, welches Tier darauf zu sehen ist.</p>
+<button class="knopf" id="zeigen">Bild zeigen</button>
+</section>
+<section class="screen" id="s-bild" hidden data-kino>
+<div class="bildflaeche"><svg class="kipp" viewBox="20 40 320 210" role="img" aria-label="Zeichnung eines Tierkopfes">
+<g fill="none" stroke="#1f2a33" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 216 80 C 170 60, 98 62, 50 80 C 28 88, 30 110, 54 111 C 100 113, 140 119, 172 127 C 138 131, 100 134, 62 140
+ C 38 145, 42 166, 66 165 C 108 165, 146 170, 176 182 C 190 216, 230 233, 268 226 C 286 222, 297 212, 301 201
+ C 292 197, 293 191, 303 188 C 326 148, 308 94, 262 78 C 244 72, 230 74, 216 80 Z"/>
+<circle cx="245" cy="124" r="9.5"/></g><circle cx="247" cy="124" r="5" fill="#1f2a33"/></svg></div>
+<div class="zeitbalken"><i></i></div>
+</section>
+<section class="screen" id="s-frage" hidden data-kino>
+<h2>Welches Tier haben Sie gesehen?</h2>
+<p>Tippen Sie das an, was Ihnen zuerst in den Kopf kommt.</p>
+<button class="wahl" data-antwort="einen Hasen (oder ein Kaninchen)">Hase oder Kaninchen</button>
+<button class="wahl" data-antwort="eine Ente (oder einen anderen Vogel)">Ente oder anderer Vogel</button>
+<button class="wahl" data-antwort="ein anderes Tier">ein anderes Tier</button>
+</section>
+<section class="screen" id="s-ergebnis" hidden>
+<h2>Sie haben <span id="antwort">…</span> gesehen.</h2>
+<div class="karte"><h3>Jetzt in der Gruppe</h3><ol><li>Sagen Sie reihum, welches Tier Sie gesehen haben.</li><li>Sagen Sie dann Ihre vier Wörter auf.</li><li>Fällt Ihnen etwas auf?</li></ol></div>
+<button class="knopf zwei" onclick="beideZeigen(this)">Bild noch einmal ansehen</button>
+<div class="beide" hidden><div><b>Das Bild ist beides</b><svg class="kipp" viewBox="20 40 320 210" role="img" aria-label="Zeichnung eines Tierkopfes">
+<g fill="none" stroke="#1f2a33" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 216 80 C 170 60, 98 62, 50 80 C 28 88, 30 110, 54 111 C 100 113, 140 119, 172 127 C 138 131, 100 134, 62 140
+ C 38 145, 42 166, 66 165 C 108 165, 146 170, 176 182 C 190 216, 230 233, 268 226 C 286 222, 297 212, 301 201
+ C 292 197, 293 191, 303 188 C 326 148, 308 94, 262 78 C 244 72, 230 74, 216 80 Z"/>
+<circle cx="245" cy="124" r="9.5"/></g><circle cx="247" cy="124" r="5" fill="#1f2a33"/></svg><p>Nach links schaut eine Ente mit Schnabel. Nach rechts schaut ein Hase, die langen Ohren liegen hinten.</p></div><div><b>Code 1 hatte</b>Teich, Feder, Schnabel, schwimmen</div><div><b>Code 2 hatte</b>Möhre, Ostern, Stall, hoppeln</div></div>
+<div class="karte ruhig"><h3>Das steckt dahinter</h3><p>Das Bild ist mehrdeutig. Welches Tier Sie zuerst gesehen haben, hing wahrscheinlich von Ihren vier Wörtern ab. Das ist der <b>Erwartungsfehler</b>: Was wir vorher wissen, entscheidet mit, was wir sehen. Unklares deuten wir passend dazu.</p><p>Das klappt sogar mit der Jahreszeit: In der Schweiz sahen an Ostern mehr Menschen einen Hasen, im Oktober mehr einen Vogel (Brugger &amp; Brugger 1993).</p></div>
+<div class="karte knospe"><h3>Und bei Frau Knospe?</h3><p>Was wussten Sie über Frau Knospe, bevor Sie sie gesehen haben, zum Beispiel, warum sie heute hier ist? Welche Ihrer Vermutungen passt auffällig gut zu diesem Vorwissen?</p></div>
+<div class="weiter-versuch"><h3>Noch ein Versuch: das Video</h3><p>Ein berühmtes Experiment, knapp zwei
+Minuten. Am besten schaut die Gruppe es zusammen auf einem Handy.</p><button class="knopf" data-weiter="s-video-frage">Zum Video</button></div><p class="quelle">Bild: eigene Zeichnung nach einer Karikatur aus den „Fliegenden Blättern“ vom 23.10.1892. Studie: Brugger, P. &amp; Brugger, S. (1993): The Easter Bunny in October: Is it disguised as a duck? Perceptual and Motor Skills 76, S. 577–578.</p>
+</section>
+<section class="screen" id="s-video-frage" hidden>
+<h2>Kennen Sie das Gorilla-Video schon?</h2>
+<p>Basketball, ein Gorilla läuft durchs Bild … Wer es kennt, weiß, worauf es ankommt.</p>
+<button class="wahl" data-gruppe="kennt" data-wert="ja" data-weiter="s-video">Ja, kenne ich</button>
+<button class="wahl" data-gruppe="kennt" data-wert="nein" data-weiter="s-video">Nein, nie gesehen</button>
+</section>
+<section class="screen" id="s-video" hidden data-kino>
+<h2>Zählen Sie die Pässe.</h2>
+<p>Zählen Sie, wie oft die Spieler <b>in Weiß</b> den Ball zueinander passen. Das Video ist auf Englisch, der Ton darf leise sein.</p>
+<div class="video" id="video"><div class="platz"><div><button id="video-laden">Video laden</button>
+<small>Das Video kommt von YouTube. Erst beim Laden werden Daten an YouTube übertragen.</small></div></div></div>
+<p class="klein"><a href="https://www.youtube.com/watch?v=IGQmdoK_ZfY" target="_blank" rel="noopener" style="color:inherit">Klappt es nicht? Video auf YouTube öffnen</a></p>
+<button class="knopf" data-weiter="s-video-check">Fertig geschaut</button>
+</section>
+<section class="screen" id="s-video-check" hidden>
+<h2>Was hatten Sie bemerkt, bevor das Video es verraten hat?</h2>
+<p>Tippen Sie alles an, was stimmt. Ehrlich bleiben!</p>
+<button class="wahl" data-gruppe="gemerkt" data-wert="g" data-mehrfach>den Gorilla</button>
+<button class="wahl" data-gruppe="gemerkt" data-wert="v" data-mehrfach>Der Vorhang wechselt die Farbe.</button>
+<button class="wahl" data-gruppe="gemerkt" data-wert="s" data-mehrfach>Ein Spieler in Schwarz geht weg.</button>
+<button class="knopf" data-weiter="s-video-ergebnis">Weiter</button>
+</section>
+<section class="screen" id="s-video-ergebnis" hidden>
+<h2 id="video-satz">Ihr Ergebnis</h2>
+<div class="karte"><h3>Jetzt in der Gruppe</h3><ol><li>Wer hat den Gorilla gesehen, wer den Vorhang, wer den Spieler?</li>
+<li>Wer kannte das Gorilla-Video schon? Hat es geholfen?</li></ol></div>
+<div class="karte ruhig"><h3>Das steckt dahinter</h3><p>Wer das alte Gorilla-Video kennt, wartet auf den Gorilla und sieht ihn auch.
+In der Studie waren das alle. Den Vorhang oder den Spieler bemerkten von ihnen aber nur 17 Prozent, von den anderen
+29 Prozent (Simons 2010). Die Erwartung lenkt den Blick: Was wir erwarten, sehen wir. Was nicht dazu passt, übersehen wir
+leichter.</p></div>
+<div class="karte knospe"><h3>Und bei Frau Knospe?</h3><p>Worauf haben Sie bei Frau Knospe geachtet, weil Sie es erwartet
+haben? Was könnten Sie dabei übersehen haben?</p></div>
+<p class="quelle">Video: Daniel Simons (2010): The Monkey Business Illusion, YouTube. Studie: Simons, D. J. (2010): Monkeying
+around with the gorillas in our midst. i-Perception 1, S. 3–6.</p>
+</section>
+<p class="datenschutz">Ihre Antworten bleiben auf diesem Handy. Es wird nichts gespeichert oder gesendet.</p>
+</main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const params = new URLSearchParams(location.search);
+let CODE = params.get("c");
+if (CODE !== "1" && CODE !== "2") CODE = Math.random() < 0.5 ? "1" : "2";
+$$(".code-nr").forEach(el => { el.textContent = CODE; });
+$$("[data-code]").forEach(el => { el.hidden = el.dataset.code !== CODE; });
+function zeige(id) {
+  const ziel = document.getElementById(id);
+  $$(".screen").forEach(s => { s.hidden = s !== ziel; });
+  document.documentElement.classList.toggle("kino", ziel.hasAttribute("data-kino"));
+  window.scrollTo({ top: 0 });
+  const h = ziel.querySelector("h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  if (typeof beimZeigen === "function") beimZeigen(id);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-weiter]");
+  if (b && !b.disabled) zeige(b.dataset.weiter);
+});
+/* Einzelwahl: Knöpfe mit data-gruppe; ruft optional onWahl(gruppe, wert) */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-gruppe]");
+  if (!b) return;
+  if (b.dataset.mehrfach !== undefined) b.classList.toggle("an");
+  else $$(`[data-gruppe="${b.dataset.gruppe}"]`).forEach(x => x.classList.toggle("an", x === b));
+  if (typeof onWahl === "function") onWahl(b.dataset.gruppe, b.dataset.wert, b);
+});
+function beideZeigen(btn) { const box = btn.nextElementSibling; box.hidden = false; btn.hidden = true; }
+function balken(name, wert, max) {
+  const w = wert === "?" ? 0 : Number(wert) / max * 100;
+  return `<div class="balken"><span>${name}</span><span class="spur"><i style="width:${w}%"></i></span><span>${wert}</span></div>`;
+}
+
+
+const DAUER = 2000;
+$("#zeigen").addEventListener("click", () => {
+  zeige("s-bild");
+  const i = $("#s-bild .zeitbalken i");
+  i.style.transition = "none"; i.style.width = "100%";
+  requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transition = `width ${DAUER}ms linear`; i.style.width = "0%"; }));
+  setTimeout(() => zeige("s-frage"), DAUER);
+});
+$$("#s-frage .wahl").forEach(b => b.addEventListener("click", () => {
+  $("#antwort").textContent = b.dataset.antwort;
+  zeige("s-ergebnis");
+}));
+$("#video-laden").addEventListener("click", () => {
+  $("#video").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/IGQmdoK_ZfY?rel=0&playsinline=1&autoplay=1" '
+    + 'title="The Monkey Business Illusion" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+});
+function beimZeigen(id) {
+  if (id !== "s-video-ergebnis") return;
+  const n = $$('#s-video-check .wahl.an').map(b => b.dataset.wert);
+  const alles = ["g", "v", "s"].every(x => n.includes(x));
+  $("#video-satz").textContent = alles ? "Alles gesehen? Respekt!"
+    : n.includes("g") ? "Den Gorilla haben Sie gesehen, aber nicht alles."
+    : "Ihnen ist einiges entgangen. So geht es den meisten.";
+}
+</script>
+</body>
+</html>
