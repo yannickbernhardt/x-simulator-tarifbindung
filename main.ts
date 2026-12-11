@@ -14,6 +14,7 @@ import { preisRoute } from "./preis.ts";
 import { steckbriefRoute } from "./steckbrief.ts";
 import { soundtrackRoute } from "./soundtrack.ts";
 import { rueckblickRoute } from "./rueckblick.ts";
+import { duoRoute } from "./duo.ts";
 
 const LEHRER_TOKEN = Deno.env.get("LEHRER_TOKEN") ?? "";
 
@@ -1131,6 +1132,10 @@ Deno.serve({ port: PORT }, async (req: Request) => {
   /* ================= Rückblick auf eine Reihe: vorgegebene Fragen am Handy, Jahresrückblick am Beamer (/rueckblick) ================= */
   const rueckblick = await rueckblickRoute(req, url, pfad, lehrer, kv, { statisch, json, fehler, leseBody, kvFehlt: kvFehltAntwort });
   if (rueckblick) return rueckblick;
+
+  /* ================= Duo für die Selbstversuche: zwei Handys, zwei Fassungen, gemeinsamer Start (/api/duo) ================= */
+  const duo = await duoRoute(req, url, pfad, kv, { json, fehler, leseBody, kvFehlt: kvFehltAntwort });
+  if (duo) return duo;
 
   /* ================= Verwaltung der Räume (nur Lehrkraft) ================= */
   if (pfad === "/api/rooms" || pfad.startsWith("/api/rooms/")) {

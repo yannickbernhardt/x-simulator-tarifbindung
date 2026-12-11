@@ -3,101 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fdfcf9">
+<meta name="theme-color" content="#121212">
 <meta name="robots" content="noindex">
 <title>Unter Beobachtung: Selbstversuch</title>
 <meta name="description" content="Selbstversuch zum Hawthorne-Effekt: ein Tipp-Test, einmal allein und einmal beobachtet.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23003c60'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2348a8d8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121212'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%231ed760'/%3E%3Cpath d='M13 10.5v11l8.6-5.5z' fill='%23121212'/%3E%3C/svg%3E">
 <style>
-:root { --navy:#003c60; --mid:#005490; --light:#48a8d8; --pale:#eaf2f8; --papier:#fdfcf9; --tinte:#1f2a33;
-  --grau:#54616b; --linie:#d3dfe8; --tuerkis:#52c9bd; color-scheme: light; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 700; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 800; font-display: swap; src: url("/hoeren/_player/fonts/hanken-grotesk-latin-800-normal.woff2") format("woff2"); }
+:root { --bg: #121212; --flaeche: #1f1f1f; --flaeche2: #2a2a2a; --grau: #b3b3b3; --grau2: #7c7c7c; --gruen: #1ed760;
+  --rot: #f3727f; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; }
-body { background: #e9eef2; color: var(--tinte); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-  "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
-  line-height: 1.45; transition: background .45s ease; }
-.app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--papier); transition: background .45s ease, color .45s ease;
-  padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
-@media (min-width: 720px) { body { padding: 28px 0; } .app { min-height: calc(100dvh - 56px); border-radius: 28px;
-  box-shadow: 0 24px 70px rgba(0, 40, 70, .18); } }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: #fff; font-family: "Hanken Grotesk", "Helvetica Neue",
+  Helvetica, Arial, system-ui, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; }
+html.kino body { background: linear-gradient(180deg, var(--tief) 0, #121212 72%) no-repeat, var(--bg); background-attachment: fixed; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.dach { font-size: .86rem; color: var(--grau); font-weight: 600; }
-.code { flex: none; font-size: .8rem; font-weight: 800; color: var(--navy); background: var(--pale); border-radius: 999px; padding: 5px 11px; }
-h1 { font-size: 1.85rem; line-height: 1.15; margin: 4px 0 16px; letter-spacing: -.01em; }
-h1 span { padding: 0 6px; margin-left: -6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: linear-gradient(rgba(82, 201, 189, .42), rgba(82, 201, 189, .42)) no-repeat 38% 18% / 52% 46%,
-              linear-gradient(rgba(72, 168, 216, .36), rgba(72, 168, 216, .36)) no-repeat 0 78% / 100% 62%; }
-h2 { font-size: 1.22rem; line-height: 1.25; margin: 0 0 10px; color: var(--navy); }
+.app { max-width: 480px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+.screen { padding: 8px 16px 0; animation: rein .28s ease; }
+@keyframes rein { from { opacity: .2; } to { opacity: 1; } }
+
+/* Kopfleiste auf allen Seiten außer dem Start */
+.leiste { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 32px 1fr auto; gap: 10px;
+  align-items: center; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(18, 18, 18, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.kino .leiste { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.leiste .mini-cover { width: 32px; height: 32px; border-radius: 4px; overflow: hidden; }
+.leiste .mini-cover svg { display: block; width: 100%; height: 100%; }
+.leiste small { display: block; font-size: 11.5px; color: var(--grau); line-height: 1.2; }
+.leiste b { display: block; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { font-size: 12px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .1); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+
+/* Start: Kopf wie eine Playlist */
+.kopf { margin: -8px -16px 0; padding: calc(24px + env(safe-area-inset-top)) 16px 6px;
+  background: linear-gradient(180deg, var(--farbe) 0, var(--tief) 52%, var(--bg) 100%); }
+.cover { width: min(62vw, 240px); aspect-ratio: 1; margin: 6px auto 0; box-shadow: 0 8px 40px rgba(0, 0, 0, .55); }
+.cover svg { display: block; width: 100%; height: 100%; }
+h1 { margin: 22px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.beschreibung { margin: 6px 0 0; font-size: 14px; color: var(--grau); line-height: 1.45; }
+.meta { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.meta .ava { width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.meta .g { color: var(--grau); font-weight: 400; }
+.aktionen { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
+.aktionen .rechts { margin-left: auto; }
+.pille { border: 0; border-radius: 999px; padding: 7px 14px; background: transparent; color: #fff; font-size: 13.5px;
+  font-weight: 700; box-shadow: inset 0 0 0 1px var(--grau2); }
+.play { width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--gruen); color: #000; display: grid;
+  place-items: center; flex-shrink: 0; }
+.play svg { width: 24px; height: 24px; display: block; }
+.play:active, .knopf:active:not(:disabled), .zeile:active { transform: scale(.98); }
+.play.gross { width: 72px; height: 72px; margin: 26px auto 10px; }
+.play.gross svg { width: 30px; height: 30px; }
+.play-text { text-align: center; font-weight: 700; margin: 0 0 8px; }
+
+/* Listen wie Songtitel */
+.liste { list-style: none; margin: 6px -16px 10px; padding: 0; }
+.zeile { width: 100%; display: grid; grid-template-columns: 24px 1fr 26px; gap: 14px; align-items: center; text-align: left;
+  border: 0; background: none; color: #fff; padding: 9px 16px; min-height: 60px; }
+.zeile:hover { background: rgba(255, 255, 255, .05); }
+.zeile .nr { color: var(--grau); font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+.zeile .t { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.zeile .a { display: block; font-size: 13.5px; color: var(--grau); line-height: 1.3; margin-top: 2px; }
+.zeile .z { width: 24px; height: 24px; color: var(--grau); }
+.zeile .z svg { display: block; width: 100%; height: 100%; }
+.zeile .z-voll { display: none !important; }
+.zeile.an .t, .zeile.an .z, .zeile.an .nr { color: var(--gruen); }
+.zeile.an .z-leer { display: none !important; } .zeile.an .z-voll { display: block !important; }
+.liste.statisch .zeile { cursor: default; min-height: 54px; }
+.liste.gross .t { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+
+/* Überschriften, Text, Karten */
+h2 { margin: 14px 0 10px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
 h2:focus { outline: none; }
 p { margin: 0 0 12px; }
-.screen { animation: rein .3s ease; }
-@keyframes rein { from { opacity: .15; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.karte { background: #fff; border: 1px solid var(--linie); border-radius: 16px; padding: 16px 16px 6px; margin: 0 0 14px; }
-.karte.ruhig { background: var(--pale); border-color: transparent; }
-.karte.knospe { border: 2px solid var(--mid); }
-.karte h3 { font-size: 1rem; margin: 0 0 8px; color: var(--navy); }
+.grau { color: var(--grau); }
+.karte { background: var(--flaeche); border-radius: 8px; padding: 16px 16px 4px; margin: 0 0 12px; }
+.karte h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.karte p, .karte li { font-size: 15px; color: #e6e6e6; }
 .karte ol, .karte ul { margin: 0 0 12px; padding-left: 20px; } .karte li { margin-bottom: 6px; }
-.zitat { font-size: 1.12rem; line-height: 1.42; font-weight: 600; background: #fff; border-left: 5px solid var(--light);
-  border-radius: 0 14px 14px 0; padding: 14px 16px; margin: 0 0 16px; }
-.chat { background: #e4ddd2; border-radius: 18px; padding: 14px 12px; margin: 0 0 16px; }
-.chat .gruppe { text-align: center; font-size: .78rem; color: #6b6257; margin-bottom: 10px; }
-.blasechat { background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 12px 6px; max-width: 92%; font-size: 1.02rem;
-  line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
-.blasechat b { display: block; font-size: .82rem; color: #b4528a; margin-bottom: 2px; }
-.blasechat small { display: block; text-align: right; font-size: .7rem; color: #8b8378; margin-top: 2px; }
-.knopf { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 8px 0 12px;
-  padding: 12px 18px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; font: inherit; font-size: 1.06rem;
-  font-weight: 700; cursor: pointer; touch-action: manipulation; text-decoration: none; }
-.knopf:disabled { background: #a9b8c4; cursor: default; }
-.knopf.zwei { background: #fff; color: var(--navy); box-shadow: 0 0 0 1.5px var(--navy) inset; }
-.knopf:active:not(:disabled), .wahl:active { transform: scale(.985); }
-.wahl { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; min-height: 52px;
-  border: 1.5px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit;
-  font-size: 1.02rem; cursor: pointer; touch-action: manipulation; }
-.wahl.an { border-color: var(--navy); background: var(--pale); font-weight: 600; }
-:focus-visible { outline: 3px solid #2f7de1; outline-offset: 2px; }
-.frage { margin: 0 0 18px; }
-.frage > b { display: block; margin-bottom: 8px; }
-.skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.skala button, .wnw { min-height: 46px; border: 1.5px solid var(--linie); border-radius: 12px; background: #fff; font: inherit;
-  font-weight: 700; color: var(--tinte); cursor: pointer; touch-action: manipulation; }
-.skala button.an, .wnw.an { background: var(--navy); border-color: var(--navy); color: #fff; }
-.pole { display: flex; justify-content: space-between; font-size: .8rem; color: var(--grau); margin: 4px 2px 6px; }
-.gross { text-align: center; font-size: 2.8rem; font-weight: 800; color: var(--navy); margin: 16vh 0 10px; min-height: 3.6rem; }
-.gross.blink { animation: wort .25s ease; }
-@keyframes wort { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-.klein { text-align: center; color: var(--grau); font-size: .9rem; }
-.woerter { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; gap: 8px; }
-.woerter li { font-size: 1.5rem; font-weight: 800; color: var(--navy); background: #fff; border: 1px solid var(--linie);
-  border-radius: 14px; padding: 12px 16px; }
-.bildflaeche { background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: 10px; margin: 5vh 0 14px; }
+.karte.knospe { background: linear-gradient(135deg, var(--tief) 0, var(--flaeche) 75%); }
+.highlight { background: var(--farbe); border-radius: 8px; padding: 20px 18px 10px; margin: 6px 0 12px; }
+.highlight h2 { margin: 0 0 10px; font-size: 26px; }
+.highlight p { font-size: 16px; }
+.highlight .balken .spur { background: rgba(0, 0, 0, .25); }
+.highlight .balken .spur i { background: #fff; }
+.knopf { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 16px 0 10px;
+  padding: 12px 24px; border: 0; border-radius: 999px; background: var(--gruen); color: #000; font-size: 16px; font-weight: 800;
+  text-decoration: none; }
+.knopf:disabled { background: #535353; color: #a7a7a7; cursor: default; }
+.knopf.zwei { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px var(--grau2); }
+.knopf .eq i { background: currentColor; }
+.quelle { font-size: 12.5px; color: var(--grau); margin-top: 18px; }
+.datenschutz { font-size: 12.5px; color: var(--grau); margin: 22px 0 0; }
+
+/* Bewertung als Pillen */
+.frage { margin: 0 0 20px; }
+.frage > b { display: block; margin-bottom: 10px; font-size: 16px; }
+.chips { display: flex; gap: 8px; }
+.chip { flex: 1; height: 42px; border: 0; border-radius: 999px; background: var(--flaeche2); color: #fff; font-weight: 700; font-size: 15px; }
+.chip.an { background: var(--gruen); color: #000; }
+.pole { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--grau); margin: 6px 4px 0; }
+
+/* Balken */
+.balken { display: grid; grid-template-columns: 6.8em 1fr 1.8em; align-items: center; gap: 10px; margin: 0 0 9px; font-size: 14px; }
+.balken > span:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.balken .spur { height: 6px; background: rgba(255, 255, 255, .18); border-radius: 3px; overflow: hidden; }
+.balken .spur i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.balken.du .spur i { background: var(--gruen); }
+
+/* Wiedergabe-Leiste */
+.wiedergabe { margin: 18px 0 8px; }
+.wiedergabe .spur { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.wiedergabe .spur i { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+.wiedergabe .zeiten { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--grau);
+  font-variant-numeric: tabular-nums; }
+
+/* Jetzt läuft: Bild, Film, Liedtext */
+.kunst { aspect-ratio: 1; background: #fff; border-radius: 8px; box-shadow: 0 8px 40px rgba(0, 0, 0, .5); display: grid;
+  place-items: center; overflow: hidden; margin: 4vh 0 22px; padding: 6%; }
 .kipp { display: block; width: 100%; height: auto; }
-.zeitbalken { height: 6px; border-radius: 3px; background: rgba(72, 168, 216, .25); overflow: hidden; }
-.zeitbalken i { display: block; height: 100%; width: 100%; background: var(--light); }
-.ergebnis { font-size: 1.15rem; }
-.ergebnis b { color: var(--navy); }
-.balken { display: grid; grid-template-columns: 7.4em 1fr 2.2em; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .95rem; }
-.balken .spur { height: 12px; background: var(--pale); border-radius: 6px; overflow: hidden; }
-.balken .spur i { display: block; height: 100%; background: var(--mid); border-radius: 6px; }
-.beide { display: grid; gap: 10px; margin-bottom: 14px; }
-.beide > div { background: #fff; border: 1px solid var(--linie); border-radius: 14px; padding: 12px 14px; }
-.beide b { display: block; color: var(--navy); font-size: .85rem; margin-bottom: 4px; }
-.quelle { font-size: .8rem; color: var(--grau); margin-top: 18px; }
-.weiter-versuch { border: 2px dashed var(--light); border-radius: 16px; padding: 16px; margin: 6px 0 14px; background: #fff; }
-.weiter-versuch h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
-.video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; margin: 0 0 12px; }
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video .platz { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; padding: 16px; }
-.video .platz button { background: #fff; color: #0f1b24; border: 0; border-radius: 999px; padding: 12px 20px; font: inherit;
-  font-weight: 800; cursor: pointer; }
-.video .platz small { display: block; margin-top: 10px; color: #b9c7d2; font-size: .78rem; line-height: 1.35; }
-.portrait { display: block; width: 62%; max-width: 240px; margin: 0 auto 10px; }
-.namensschild { width: 82%; margin: 0 auto 18px; background: #fffdf4; border: 1px solid #e3d9bf; border-radius: 6px;
-  padding: 10px 14px; transform: rotate(-1.5deg); box-shadow: 0 2px 6px rgba(0,0,0,.08); text-align: center;
-  font-family: "Caveat", cursive; font-size: 2rem; line-height: 1.05; color: #2c3e72; }
-.film { display: block; width: 100%; height: auto; border-radius: 16px; }
+.titelzeile b { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; }
+.titelzeile small { display: block; font-size: 15px; color: var(--grau); }
+.lyrics { min-height: 58vh; background: var(--farbe); border-radius: 8px; padding: 22px 20px; margin: 6px 0 4px; }
+.lyrics p { margin: 0 0 8px; font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: rgba(0, 0, 0, .55); }
+.lyrics p.jetzt { color: #fff; }
+.film { display: block; width: 100%; height: auto; border-radius: 8px; }
 .film .jana, .film .tom, .film .schaufel, .film .jana-koerper, .film .tom-koerper, .film .traene { transform-box: fill-box; }
 .film .jana-koerper, .film .tom-koerper { transform-origin: 50% 100%; }
 .film .blase, .film .traene { opacity: 0; }
@@ -117,39 +153,124 @@ p { margin: 0 0 12px; }
 @keyframes schaufelWeg { from { transform: translateX(0); } to { transform: translate(-16px, 2px) rotate(-6deg); } }
 @keyframes blase { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes traene { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
-.spielfeld { position: relative; height: min(56vh, 440px); background: #fff; border: 1.5px solid var(--linie);
-  border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
-.ziel { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
-  background: radial-gradient(circle at 50% 50%, #fff 0 18%, var(--mid) 19% 46%, #fff 47% 58%, var(--light) 59%); touch-action: none; }
-.anzeige { display: flex; justify-content: space-between; font-weight: 800; color: var(--navy); margin: 0 2px 8px; font-size: 1.1rem; }
-.countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4.5rem; font-weight: 800;
-  color: var(--navy); background: rgba(253, 252, 249, .94); }
-.datenschutz { font-size: .78rem; color: var(--grau); margin-top: 22px; }
-/* Kino-Modus während des Versuchs */
-html.kino body { background: #0b141b; }
-html.kino .app { background: #0f1b24; color: #e8eef3; }
-html.kino .dach, html.kino .klein, html.kino .datenschutz { color: #93a9b9; }
-html.kino .code { background: #1d3344; color: #cfe6f5; }
-html.kino h2, html.kino .anzeige { color: #d8ecf9; }
-html.kino .gross { color: #fff; }
-html.kino .karte { background: #162836; border-color: #22394b; color: #e8eef3; }
-html.kino .karte h3 { color: #cfe6f5; }
-html.kino .bildflaeche { border-color: transparent; }
-html.kino .frage > b, html.kino p { color: #e8eef3; }
-@media (prefers-reduced-motion: reduce) { .screen, .gross.blink { animation: none; } .knopf:active, .wahl:active { transform: none; } }
-</style>
+.rund { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; }
+.rund svg { width: 26px; height: 26px; }
+
+/* Chat, Porträt, Namensschild */
+.chat { background: var(--flaeche); border-radius: 8px; padding: 14px 14px 10px; margin: 0 0 14px; }
+.chat .gruppe { font-size: 12.5px; color: var(--grau); margin-bottom: 12px; }
+.nachricht { display: grid; grid-template-columns: 36px 1fr; gap: 10px; }
+.nachricht .ava { width: 36px; height: 36px; border-radius: 50%; background: #e8115b; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.nachricht b { font-size: 14px; } .nachricht small { color: var(--grau); font-size: 12px; margin-left: 6px; }
+.nachricht p { margin: 2px 0 6px; font-size: 16px; line-height: 1.45; color: #fff; }
+.portrait { display: block; width: 58%; max-width: 230px; margin: 6px auto 12px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .5)); }
+.namensschild { width: 82%; margin: 0 auto 22px; background: #fffdf4; border-radius: 4px; padding: 10px 14px; transform: rotate(-1.5deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4); text-align: center; font-family: "Caveat", cursive; font-size: 2rem; line-height: 1.05; color: #2c3e72; }
+.info { background: var(--flaeche); border-radius: 8px; padding: 16px; margin: 0 0 12px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.reveal { display: grid; gap: 8px; margin: 0 0 14px; }
+.reveal > div { background: var(--flaeche); border-radius: 8px; padding: 12px 14px; font-size: 15px; }
+.reveal b { display: block; font-size: 13px; color: var(--grau); margin-bottom: 2px; }
+.reveal .kunst { margin: 6px 0 8px; box-shadow: none; aspect-ratio: auto; }
+
+/* Video */
+.video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; margin: 0 0 12px; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .platz { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; }
+.video .platz small { display: block; margin-top: 10px; color: var(--grau); font-size: 12.5px; line-height: 1.35; }
+
+/* Duo */
+.kreise { display: inline-flex; flex-shrink: 0; }
+.kreise i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800;
+  font-size: 12.5px; border: 3px solid var(--flaeche); }
+.kreise .k-du { background: var(--gruen); color: #000; }
+.kreise .k-du { position: relative; z-index: 1; }
+.kreise .k-pa { background: var(--farbe); color: #fff; margin-left: -9px; }
+.kreise .k-pa svg { width: 22px; height: 22px; }
+.kreise.gross i { width: 84px; height: 84px; font-size: 22px; border: 4px solid var(--bg); }
+.kreise.gross .k-pa { margin-left: -18px; } .kreise.gross .k-pa svg { width: 40px; height: 40px; }
+.einladen { background: linear-gradient(180deg, var(--farbe) 0, var(--tief) 100%); border-radius: 12px; padding: 20px 18px 18px;
+  text-align: center; margin: 8px 0 14px; }
+.einladen .qr { width: min(58vw, 220px); margin: 6px auto 14px; background: #fff; border-radius: 12px; padding: 10px; }
+.einladen .qr svg { display: block; width: 100%; height: auto; }
+.duo-code { font-size: 44px; font-weight: 800; letter-spacing: .18em; line-height: 1; margin: 0 0 8px; padding-left: .18em;
+  font-variant-numeric: tabular-nums; }
+.einladen p { font-size: 15px; margin: 0; }
+.warten { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--grau); font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.eq i { width: 3px; background: var(--gruen); animation: eq .9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { from { height: 3px; } to { height: 14px; } }
+.eingabe { display: flex; align-items: center; height: 56px; padding: 0 16px; border-radius: 8px; background: rgba(255, 255, 255, .1); margin: 6px 0 4px; }
+.eingabe input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: #fff; font: inherit; font-size: 28px;
+  font-weight: 800; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.eingabe input:focus { outline: none; }
+.eingabe input::placeholder { color: var(--grau2); }
+.fehler { color: var(--rot); font-size: 14.5px; font-weight: 700; margin: 8px 0 0; }
+.fehler a { color: #fff; }
+.verbunden { text-align: center; padding: 14px 0 4px; }
+.verbunden h2 { margin-top: 16px; }
+.zaehlen { min-height: 72vh; display: grid; place-content: center; text-align: center; }
+.zaehlen .zahl { font-size: 120px; font-weight: 800; line-height: 1; margin: 22px 0 12px; font-variant-numeric: tabular-nums; }
+.vergleich { background: var(--flaeche); border-radius: 8px; padding: 16px; margin: 0 0 12px; }
+.duo-kopf { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.duo-kopf b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.duo-kopf small { display: block; color: var(--grau); font-size: 13px; }
+.vg-reihe { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.vg-wer { font-weight: 800; font-size: 14px; } .vg-wer.du { color: var(--gruen); }
+.vg-wer small, .vg-was small { display: block; font-weight: 400; color: var(--grau); font-size: 12.5px; line-height: 1.35; }
+.vg-was b { display: block; font-size: 16px; line-height: 1.3; }
+.vg-item { padding: 10px 0 2px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.vg-item > b { display: block; font-size: 14px; margin-bottom: 6px; }
+.vg-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--grau); margin-bottom: 8px; }
+.vg-legende .du { color: var(--gruen); font-weight: 700; } .vg-legende .pa { color: #fff; font-weight: 700; }
+.fazit { margin: 12px 0 4px; font-weight: 700; font-size: 16px; }
+
+/* Mini-Player fürs Duo und Hinweise */
+.mini { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; max-width: 464px;
+  margin: 0 auto; display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px 10px 8px;
+  border-radius: 8px; background: var(--tief); box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+html.kino .mini { display: none; }
+.mini .mini-cover { width: 40px; height: 40px; border-radius: 4px; overflow: hidden; }
+.mini .mini-cover svg { display: block; width: 100%; height: 100%; }
+.mini b { display: block; font-size: 14px; line-height: 1.25; }
+.mini small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini .eq { visibility: hidden; } .mini.wartet .eq { visibility: visible; }
+.mini .balken-mini { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; background: rgba(255, 255, 255, .25); border-radius: 1px; overflow: hidden; }
+.mini .balken-mini i { display: block; height: 100%; width: 100%; background: #fff; }
+.mini.wartet .balken-mini i { width: 30%; animation: lauf 1.6s ease-in-out infinite; }
+@keyframes lauf { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+  background: #fff; color: #000; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  max-width: calc(100% - 32px); text-align: center; }
+
+/* Tipp-Test */
+.anzeige { display: flex; justify-content: space-between; font-weight: 800; margin: 4px 2px 10px; font-size: 18px; }
+.spielfeld { position: relative; height: min(54vh, 430px); background: var(--flaeche); border-radius: 8px; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+.ziel { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 0; background: var(--gruen); color: #000;
+  display: grid; place-items: center; touch-action: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+.ziel svg { width: 28px; height: 28px; }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 88px; font-weight: 800; background: rgba(18, 18, 18, .9); }
+@media (prefers-reduced-motion: reduce) { .screen, .eq i, .mini.wartet .balken-mini i { animation: none; } .eq i { height: 10px; }
+  .play:active, .knopf:active, .zeile:active { transform: none; } }
+:root { --farbe: #27856a; --tief: #123d31; }</style>
 </head>
 <body>
+<header class="leiste" id="leiste" hidden><div class="mini-cover"><svg viewBox="0 0 300 300" role="img" aria-label="Cover: Unter Beobachtung"><rect width="300" height="300" fill="#27856a"/><text x="22" y="40" font-size="15" font-weight="700" fill="#fff" opacity=".85">Wahrnehmungsfehler 5</text><path d="M96 112 C128 62, 248 62, 280 112 C248 162, 128 162, 96 112 Z" fill="#fff"/><circle cx="188" cy="112" r="32" fill="#27856a"/><circle cx="188" cy="112" r="14" fill="#121212"/><circle cx="198" cy="102" r="6" fill="#fff"/><text x="22" y="248" font-size="40" font-weight="800" fill="#fff" letter-spacing="-1">Unter</text><text x="22" y="290" font-size="40" font-weight="800" fill="#fff" letter-spacing="-1">Beobachtung</text></svg></div><div><small>Selbstversuch zu Plakat 5</small>
+<b>Unter Beobachtung</b></div><span class="badge">Code <span class="code-nr">–</span></span></header>
 <main class="app">
-<div class="kopf"><div class="dach">Selbstversuch zu Plakat 5: Der Hawthorne-Effekt</div><div class="code">Code <span class="code-nr">1</span></div></div>
-<h1><span>Unter Beobachtung</span></h1>
 <section class="screen" id="s-start">
-<p>Eine Person spielt, die anderen helfen mit. Es gibt zwei Runden mit je zehn Sekunden: Tippen Sie so schnell wie möglich
-auf den Kreis.</p>
-<div class="karte ruhig"><h3>Die Reihenfolge bei Code <span class="code-nr">1</span></h3>
-<p data-code="1">Runde 1 allein, Runde 2 beobachtet.</p><p data-code="2">Runde 1 beobachtet, Runde 2 allein.</p>
-<p>Dauer: etwa zwei Minuten.</p></div>
-<button class="knopf" id="zur-runde">Los geht’s</button>
+<div class="kopf"><div class="cover"><svg viewBox="0 0 300 300" role="img" aria-label="Cover: Unter Beobachtung"><rect width="300" height="300" fill="#27856a"/><text x="22" y="40" font-size="15" font-weight="700" fill="#fff" opacity=".85">Wahrnehmungsfehler 5</text><path d="M96 112 C128 62, 248 62, 280 112 C248 162, 128 162, 96 112 Z" fill="#fff"/><circle cx="188" cy="112" r="32" fill="#27856a"/><circle cx="188" cy="112" r="14" fill="#121212"/><circle cx="198" cy="102" r="6" fill="#fff"/><text x="22" y="248" font-size="40" font-weight="800" fill="#fff" letter-spacing="-1">Unter</text><text x="22" y="290" font-size="40" font-weight="800" fill="#fff" letter-spacing="-1">Beobachtung</text></svg></div>
+<h1>Unter Beobachtung</h1>
+<p class="beschreibung">Eine Person spielt, die anderen helfen mit. Zwei Runden mit je zehn Sekunden: Tippen Sie so schnell
+wie möglich auf den grünen Knopf.</p>
+<div class="meta"><span class="ava">5</span><span>Der Hawthorne-Effekt</span><span class="g">· etwa 2 Min.</span></div>
+</div>
+<div class="aktionen"><span class="grau">Reihenfolge bei Code <span class="code-nr">1</span></span>
+<span class="rechts"><button class="play" id="zur-runde" aria-label="Los geht’s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg></button></span></div>
+<ul class="liste statisch" data-code="1"><li><button class="zeile " ><span class="nr">1</span><span><span class="t">Runde 1: allein</span><span class="a">Niemand schaut zu.</span></span><span class="z"></span></button></li><li><button class="zeile " ><span class="nr">2</span><span><span class="t">Runde 2: beobachtet</span><span class="a">Alle schauen genau hin.</span></span><span class="z"></span></button></li></ul>
+<ul class="liste statisch" data-code="2"><li><button class="zeile " ><span class="nr">1</span><span><span class="t">Runde 1: beobachtet</span><span class="a">Alle schauen genau hin.</span></span><span class="z"></span></button></li><li><button class="zeile " ><span class="nr">2</span><span><span class="t">Runde 2: allein</span><span class="a">Niemand schaut zu.</span></span><span class="z"></span></button></li></ul>
+<p class="datenschutz">Ihre Ergebnisse bleiben auf diesem Handy. Es wird nichts gespeichert oder gesendet.</p>
 </section>
 <section class="screen" id="s-runde" hidden>
 <h2 id="runden-titel">Runde 1</h2>
@@ -157,42 +278,45 @@ auf den Kreis.</p>
 <button class="knopf" id="runde-start">Bereit: Runde starten</button>
 </section>
 <section class="screen" id="s-spiel" hidden data-kino>
-<div class="anzeige"><span>Treffer: <span id="treffer">0</span></span><span id="rest">10 s</span></div>
-<div class="spielfeld" id="feld"><button class="ziel" id="ziel" aria-label="Kreis"></button><div class="countdown" id="cd">3</div></div>
+<div class="anzeige"><span>Treffer: <span id="treffer">0</span></span><span id="rest">0:10</span></div>
+<div class="spielfeld" id="feld"><button class="ziel" id="ziel" aria-label="Grüner Knopf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg></button><div class="countdown" id="cd">3</div></div>
+<div class="wiedergabe" id="leiste-runde"><div class="spur"><i></i></div><div class="zeiten"><span class="ist">0:00</span><span class="soll">0:00</span></div></div>
 </section>
 <section class="screen" id="s-zwischen" hidden>
-<h2 id="zwischen-titel">Runde 1 geschafft</h2>
-<p class="ergebnis" id="zwischen-text"></p>
+<div class="highlight"><h2 id="zwischen-titel">Runde 1 geschafft</h2><p id="zwischen-text"></p></div>
 <button class="knopf" id="zwischen-weiter">Weiter</button>
 </section>
 <section class="screen" id="s-ergebnis" hidden>
-<h2>Ihr Ergebnis</h2>
-<div class="karte" id="vergleich"></div>
+<div class="highlight"><h2>Ihr Ergebnis</h2><div id="vergleich"></div></div>
 <div class="frage"><b>Wie hat sich die beobachtete Runde angefühlt?</b>
-<button class="wahl" data-gruppe="gefuehl" data-wert="a">angespannter als allein</button>
-<button class="wahl" data-gruppe="gefuehl" data-wert="m">motivierter als allein</button>
-<button class="wahl" data-gruppe="gefuehl" data-wert="g">kein Unterschied</button></div>
-<div class="karte"><h3>Jetzt in der Gruppe</h3><ol><li>Die Beobachter sagen, was sie gesehen haben, und zwar nur, was eine Kamera aufnehmen würde: Haltung, Gesicht, Tempo.</li><li>Die Person am Handy sagt, wie es sich angefühlt hat.</li><li>Wenn Zeit ist: Eine zweite Person spielt mit dem anderen Code.</li></ol></div>
+<ul class="liste"><li><button class="zeile " data-gruppe="gefuehl" data-wert="a" aria-pressed="false"><span class="nr">1</span><span><span class="t">angespannter als allein</span></span><span class="z"><svg class="z-leer" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><svg class="z-voll" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.6 12.4l2.9 2.9 5.9-6.2" fill="none" stroke="#121212" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li><li><button class="zeile " data-gruppe="gefuehl" data-wert="m" aria-pressed="false"><span class="nr">2</span><span><span class="t">motivierter als allein</span></span><span class="z"><svg class="z-leer" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><svg class="z-voll" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.6 12.4l2.9 2.9 5.9-6.2" fill="none" stroke="#121212" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li><li><button class="zeile " data-gruppe="gefuehl" data-wert="g" aria-pressed="false"><span class="nr">3</span><span><span class="t">kein Unterschied</span></span><span class="z"><svg class="z-leer" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><svg class="z-voll" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.6 12.4l2.9 2.9 5.9-6.2" fill="none" stroke="#121212" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li></ul></div>
+<div class="nach-duo"><div class="karte"><h3>Jetzt in der Gruppe</h3><ol><li>Die Beobachter sagen, was sie gesehen haben, und zwar nur, was eine Kamera aufnehmen würde: Haltung, Gesicht, Tempo.</li><li>Die Person am Handy sagt, wie es sich angefühlt hat.</li><li>Wenn Zeit ist: Eine zweite Person spielt mit dem anderen Code.</li></ol></div>
 <button class="knopf zwei" onclick="beideZeigen(this)">Warum es zwei Codes gibt</button>
-<div class="beide" hidden><div><b>Code 1</b>erst allein, dann beobachtet</div><div><b>Code 2</b>erst beobachtet, dann allein</div><div><b>Warum?</b>In der zweiten Runde sind die meisten schon geübter. Erst wenn beide Codes beobachtet anders abschneiden, liegt es an der Beobachtung und nicht an der Übung.</div></div>
-<div class="karte ruhig"><h3>Das steckt dahinter</h3><p>Viele tippen beobachtet schneller, manche werden nervös und treffen schlechter. Beides zeigt: Wer merkt, dass er beobachtet wird, verhält sich anders. Das ist der <b>Hawthorne-Effekt</b>.</p><p>Benannt ist er nach Versuchen in den Hawthorne-Werken, einer Fabrik bei Chicago, in den 1920er-Jahren. Wie stark er dort wirklich war, ist bis heute umstritten.</p></div>
+<div class="reveal" hidden><div><b>Code 1</b>erst allein, dann beobachtet</div><div><b>Code 2</b>erst beobachtet, dann allein</div><div><b>Warum?</b>In der zweiten Runde sind die meisten schon geübter. Erst wenn beide Codes beobachtet anders abschneiden, liegt es an der Beobachtung und nicht an der Übung.</div></div>
+<div class="karte"><h3>Das steckt dahinter</h3><p>Viele tippen beobachtet schneller, manche werden nervös und treffen schlechter. Beides zeigt: Wer merkt, dass er beobachtet wird, verhält sich anders. Das ist der <b>Hawthorne-Effekt</b>.</p><p>Benannt ist er nach Versuchen in den Hawthorne-Werken, einer Fabrik bei Chicago, in den 1920er-Jahren. Wie stark er dort wirklich war, ist bis heute umstritten.</p></div>
 <div class="karte knospe"><h3>Und bei Frau Knospe?</h3><p>Frau Knospe wusste, dass Sie sie beobachten. Was hat sie vielleicht deshalb anders gemacht als sonst? Und Sie selbst: Verhalten Sie sich heute anders, weil Besuch da ist?</p></div>
-<p class="quelle">Zum Weiterlesen: Roethlisberger, F. J. &amp; Dickson, W. J. (1939): Management and the Worker. Cambridge (Mass.): Harvard University Press.</p>
+<p class="quelle">Zum Weiterlesen: Roethlisberger, F. J. &amp; Dickson, W. J. (1939): Management and the Worker. Cambridge (Mass.): Harvard University Press.</p></div>
 </section>
-<p class="datenschutz">Ihre Antworten bleiben auf diesem Handy. Es wird nichts gespeichert oder gesendet.</p>
 </main>
+
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
-let CODE = params.get("c");
-if (CODE !== "1" && CODE !== "2") CODE = Math.random() < 0.5 ? "1" : "2";
-$$(".code-nr").forEach(el => { el.textContent = CODE; });
-$$("[data-code]").forEach(el => { el.hidden = el.dataset.code !== CODE; });
+let CODE = null, AKTUELL = "s-start";
+function setzeFassung(c) {
+  CODE = String(c);
+  $$(".code-nr").forEach(el => { el.textContent = CODE; });
+  $$("[data-code]").forEach(el => { el.hidden = el.dataset.code !== CODE; });
+}
 function zeige(id) {
   const ziel = document.getElementById(id);
+  if (!ziel) return;
+  AKTUELL = id;
   $$(".screen").forEach(s => { s.hidden = s !== ziel; });
   document.documentElement.classList.toggle("kino", ziel.hasAttribute("data-kino"));
+  $("#leiste").hidden = id === "s-start";
   window.scrollTo({ top: 0 });
   const h = ziel.querySelector("h2");
   if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -202,23 +326,38 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-weiter]");
   if (b && !b.disabled) zeige(b.dataset.weiter);
 });
-/* Einzelwahl: Knöpfe mit data-gruppe; ruft optional onWahl(gruppe, wert) */
+/* Auswahl: Knöpfe mit data-gruppe; ruft onWahl(gruppe, wert, knopf) */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-gruppe]");
   if (!b) return;
-  if (b.dataset.mehrfach !== undefined) b.classList.toggle("an");
-  else $$(`[data-gruppe="${b.dataset.gruppe}"]`).forEach(x => x.classList.toggle("an", x === b));
+  if (b.dataset.mehrfach !== undefined) { b.classList.toggle("an"); b.setAttribute("aria-pressed", b.classList.contains("an")); }
+  else $$(`[data-gruppe="${b.dataset.gruppe}"]`).forEach(x => { x.classList.toggle("an", x === b); x.setAttribute("aria-pressed", x === b); });
   if (typeof onWahl === "function") onWahl(b.dataset.gruppe, b.dataset.wert, b);
 });
-function beideZeigen(btn) { const box = btn.nextElementSibling; box.hidden = false; btn.hidden = true; }
-function balken(name, wert, max) {
-  const w = wert === "?" ? 0 : Number(wert) / max * 100;
-  return `<div class="balken"><span>${name}</span><span class="spur"><i style="width:${w}%"></i></span><span>${wert}</span></div>`;
+function beideZeigen(btn) { btn.nextElementSibling.hidden = false; btn.hidden = true; }
+function balken(name, wert, max, klasse = "") {
+  const w = wert === "?" || wert == null ? 0 : Number(wert) / max * 100;
+  return `<div class="balken ${klasse}"><span>${name}</span><span class="spur"><i style="width:${w}%"></i></span><span>${wert ?? "–"}</span></div>`;
+}
+function zeit(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+/* Wiedergabe-Leiste: läuft in ms von links nach rechts, mit Zeiten wie im Player */
+function abspielen(box, ms) {
+  const i = box.querySelector(".spur i"), ist = box.querySelector(".ist"), soll = box.querySelector(".soll");
+  soll.textContent = zeit(ms); ist.textContent = "0:00";
+  i.style.transition = "none"; i.style.width = "0%";
+  requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transition = `width ${ms}ms linear`; i.style.width = "100%"; }));
+  const t0 = Date.now();
+  const uhr = setInterval(() => { const d = Date.now() - t0; ist.textContent = zeit(Math.min(d, ms)); if (d >= ms) clearInterval(uhr); }, 200);
+  return () => clearInterval(uhr);
+}
+let toastUhr = null;
+function toast(text) {
+  const t = $("#toast"); t.textContent = text; t.hidden = false;
+  clearTimeout(toastUhr); toastUhr = setTimeout(() => { t.hidden = true; }, 2800);
 }
 
-
+setzeFassung(params.get("c") === "2" ? "2" : params.get("c") === "1" ? "1" : (Math.random() < 0.5 ? "1" : "2"));
 const DAUER = 10000;
-const REIHE = CODE === "1" ? ["allein", "beobachtet"] : ["beobachtet", "allein"];
 const TEXT = {
   allein: "<h3>Diese Runde: allein</h3><p>Die anderen drehen sich um und schauen zum Plakat. Niemand schaut zu.</p>",
   beobachtet: "<h3>Diese Runde: beobachtet</h3><p>Die anderen stellen sich dicht neben Sie und schauen genau auf Ihr "
@@ -227,9 +366,10 @@ const TEXT = {
 const ERG = {};
 let runde = 0, treffer = 0, daneben = 0, laeuft = false;
 const feld = $("#feld"), ziel = $("#ziel");
+const reihe = () => CODE === "1" ? ["allein", "beobachtet"] : ["beobachtet", "allein"];
 function rundeZeigen() {
   $("#runden-titel").textContent = `Runde ${runde + 1} von 2`;
-  $("#runden-text").innerHTML = TEXT[REIHE[runde]];
+  $("#runden-text").innerHTML = TEXT[reihe()[runde]];
   zeige("s-runde");
 }
 $("#zur-runde").addEventListener("click", rundeZeigen);
@@ -245,22 +385,25 @@ ziel.addEventListener("pointerdown", e => {
 });
 feld.addEventListener("pointerdown", () => { if (laeuft) daneben += 1; });
 $("#runde-start").addEventListener("click", () => {
-  treffer = 0; daneben = 0; $("#treffer").textContent = "0"; $("#rest").textContent = "10 s";
+  treffer = 0; daneben = 0; $("#treffer").textContent = "0"; $("#rest").textContent = "0:10";
   zeige("s-spiel"); springe();
+  const leiste = $("#leiste-runde"); leiste.querySelector(".spur i").style.width = "0%";
+  leiste.querySelector(".ist").textContent = "0:00"; leiste.querySelector(".soll").textContent = "0:10";
   const cd = $("#cd"); cd.hidden = false; let n = 3; cd.textContent = n;
   const t = setInterval(() => {
     n -= 1;
     if (n > 0) { cd.textContent = n; return; }
     clearInterval(t); cd.hidden = true; laeuft = true;
+    abspielen(leiste, DAUER);
     const ende = Date.now() + DAUER;
     const uhr = setInterval(() => {
-      $("#rest").textContent = Math.max(0, Math.ceil((ende - Date.now()) / 1000)) + " s";
-      if (Date.now() >= ende) { clearInterval(uhr); laeuft = false; rundeFertig(); }
+      $("#rest").textContent = zeit(Math.max(0, ende - Date.now()) + 999);
+      if (Date.now() >= ende) { clearInterval(uhr); laeuft = false; $("#rest").textContent = "0:00"; rundeFertig(); }
     }, 100);
   }, 800);
 });
 function rundeFertig() {
-  ERG[REIHE[runde]] = { treffer, daneben };
+  ERG[reihe()[runde]] = { treffer, daneben };
   $("#zwischen-titel").textContent = `Runde ${runde + 1} geschafft`;
   $("#zwischen-text").innerHTML = `<b>${treffer} Treffer</b>, ${daneben}-mal daneben.`;
   zeige("s-zwischen");
