@@ -282,7 +282,7 @@ html.kino .mini { display: none; }
 <ul class="liste nur-duo">
 <li><button class="zeile duo-knopf" id="duo-start-zeile"><span class="nr">1</span><span><span class="t">Duo starten</span><span class="a">Sie bekommen einen Code für Ihren Partner.</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
 <li><button class="zeile " data-weiter="s-duo-eingabe"><span class="nr">2</span><span><span class="t">Code eingeben</span><span class="a">Ihr Partner hat schon gestartet.</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
-<li><button class="zeile " data-weiter="s-solo"><span class="nr">3</span><span><span class="t">Ohne Partner spielen</span><span class="a">Nur, wenn kein Duo klappt.</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
+<li><button class="zeile " data-weiter="s-solo"><span class="nr">3</span><span><span class="t">Allein spielen</span><span class="a">Ohne Partner, zum Vergleich gibt es die Studie.</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
 </ul>
 <div class="aktionen nur-solo" hidden><span class="grau">Fassung <span class="code-nr">1</span>, ohne Partner</span>
 <span class="rechts"><button class="play" data-weiter="s-woerter" aria-label="Los geht’s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg></button></span></div>
@@ -316,9 +316,9 @@ Wenn beide bereit sind, startet der Versuch auf beiden Handys gleichzeitig.</p><
 <p>Ab jetzt: nicht reden, nicht aufs andere Handy schauen.</p></div>
 </section>
 <section class="screen" id="s-solo" hidden>
-<h2>Ohne Partner</h2>
+<h2>Allein spielen</h2>
 <p class="fehler" id="solo-grund" hidden></p>
-<p class="grau">Wählen Sie eine Fassung. Sind Sie zu zweit, nimmt die andere Person die andere Fassung.</p>
+<p class="grau">Wählen Sie eine Fassung. Danach sehen Sie, was die andere Fassung bekommen hat und was die Studie gezeigt hat. Spielen zwei ohne Server, nimmt die andere Person die andere Fassung.</p>
 <ul class="liste">
 <li><button class="zeile solo-wahl" data-fassung="1"><span class="nr">1</span><span><span class="t">Fassung 1</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
 <li><button class="zeile solo-wahl" data-fassung="2"><span class="nr">2</span><span><span class="t">Fassung 2</span></span><span class="z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></li>
@@ -354,7 +354,7 @@ Wenn beide bereit sind, startet der Versuch auf beiden Handys gleichzeitig.</p><
 </section>
 <section class="screen" id="s-ergebnis" hidden>
 <div class="highlight"><h2>Sie haben <span id="antwort">…</span> gesehen.</h2><p>Ihre Wörter: <span id="eigene-woerter"></span></p></div>
-<div class="vergleich" id="duo-vergleich" hidden></div><div class="nach-duo"><div class="karte"><h3>Jetzt zu zweit</h3><ol><li>Sagen Sie sich gegenseitig, welches Tier Sie gesehen haben.</li><li>Sagen Sie dann Ihre vier Wörter auf.</li><li>Fällt Ihnen etwas auf?</li></ol></div>
+<div class="vergleich" id="duo-vergleich" hidden></div><div class="nach-duo"><div class="karte"><h3>Jetzt zu zweit</h3><ol><li>Sagen Sie sich gegenseitig, welches Tier Sie gesehen haben.</li><li>Sagen Sie dann Ihre vier Wörter auf.</li><li>Fällt Ihnen etwas auf?</li></ol><p class="grau allein-hinweis" hidden>Allein? Dann tippen Sie auf „Bild noch einmal ansehen“ und vergleichen Ihr Ergebnis mit der anderen Fassung und der Studie.</p></div>
 <button class="knopf zwei" onclick="beideZeigen(this)">Bild noch einmal ansehen</button>
 <div class="reveal" hidden><div><b>Das Bild ist beides</b><div class="kunst"><svg class="kipp" viewBox="20 40 320 210" role="img" aria-label="Zeichnung eines Tierkopfes">
 <g fill="none" stroke="#1f2a33" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
@@ -602,7 +602,7 @@ function starten(start) {
 function abschliessen(daten) {
   EIGENES = daten;
   zeigeErgebnis(daten);
-  if (!DUO) { $$(".nach-duo").forEach(el => { el.hidden = false; }); $("#duo-vergleich").hidden = true; return; }
+  if (!DUO) { $$(".nach-duo, .allein-hinweis").forEach(el => { el.hidden = false; }); $("#duo-vergleich").hidden = true; return; }
   merken(); vergleichZeigen(); ergebnisSenden(); beobachten();
 }
 async function ergebnisSenden() {
