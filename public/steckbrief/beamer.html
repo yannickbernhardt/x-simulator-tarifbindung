@@ -389,7 +389,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       </div>
       <div class="echt-feld">
         <p class="echt-titel">Antworten der Person <span>(optional)</span></p>
-        <p class="echt-hinweis">Erscheinen im Rückblick als letzte Karte, nach der Glitzerkarte. Stichworte reichen. Sie stehen nur im Raum und verschwinden mit ihm nach 12 Stunden.</p>
+        <p class="echt-hinweis">Erscheinen im Rückblick als letzte Karte, nach der Glitzerkarte. Stichworte reichen. Alle vier Zeilen auf einmal ins erste Feld einfügen geht auch. Dieses Gerät merkt sich die Eingaben eine Woche lang, im Raum stehen sie nur 12 Stunden.</p>
         <label class="feld">Freizeit<input type="text" id="e0" maxlength="80" autocomplete="off"></label>
         <label class="feld">Musik<input type="text" id="e1" maxlength="80" autocomplete="off"></label>
         <label class="feld">Urlaub<input type="text" id="e2" maxlength="80" autocomplete="off"></label>
@@ -579,7 +579,33 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
         Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       };
     });
-    $('#name').oninput = function () { $('#neu').disabled = !$('#name').value.trim(); };
+    /* Vorlage auf diesem Gerät (eine Woche): Name, Pronomen und Antworten stehen beim nächsten Öffnen schon da */
+    var VORLAGE = 'steckbrief-vorlage';
+    function vorlageSpeichern() {
+      LS.set(VORLAGE, JSON.stringify({ zeit: Date.now(), name: $('#name').value, pronomen: pronomen,
+        echt: [0, 1, 2, 3].map(function (i) { return $('#e' + i).value; }) }));
+    }
+    var vorlage = null;
+    try { vorlage = JSON.parse(LS.get(VORLAGE) || 'null'); } catch (e) { vorlage = null; }
+    if (vorlage && Date.now() - (vorlage.zeit || 0) < 7 * 864e5) {
+      $('#name').value = vorlage.name || '';
+      pronomen = vorlage.pronomen === 'er' ? 'er' : 'sie';
+      Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-p') === pronomen)); });
+      for (var vi = 0; vi < 4; vi++) $('#e' + vi).value = (vorlage.echt || [])[vi] || '';
+      $('#neu').disabled = !$('#name').value.trim();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (b) { b.addEventListener('click', vorlageSpeichern); });
+    ['#e0', '#e1', '#e2', '#e3'].forEach(function (sel) { $(sel).addEventListener('input', vorlageSpeichern); });
+    /* Mehrere Zeilen ins erste Feld: auf die vier Felder verteilen */
+    $('#e0').addEventListener('paste', function (ev) {
+      var text = (ev.clipboardData || window.clipboardData).getData('text') || '';
+      var zeilen = text.split(/\r?\n/).map(function (z) { return z.trim(); }).filter(Boolean);
+      if (zeilen.length < 2) return;
+      ev.preventDefault();
+      zeilen.slice(0, 4).forEach(function (z, i) { $('#e' + i).value = z.replace(/^(Freizeit|Musik|Urlaub|Haustier)\s*:\s*/i, '').slice(0, 80); });
+      vorlageSpeichern();
+    });
+    $('#name').oninput = function () { $('#neu').disabled = !$('#name').value.trim(); vorlageSpeichern(); };
     $('#neu').onclick = function () {
       $('#neu').disabled = true; $('#startmeldung').textContent = '';
       var echt = [0, 1, 2, 3].map(function (i) { return $('#e' + i).value; });
