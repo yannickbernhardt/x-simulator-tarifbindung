@@ -50,6 +50,11 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
 .ende { margin-top: 34px; display: grid; gap: 8px; }
 .loeschen { border: 0; border-radius: 999px; padding: 12px 18px; background: transparent; color: var(--rot); font-weight: 800; box-shadow: inset 0 0 0 1px var(--rot); }
 .loeschen.scharf { background: var(--rot); color: #000; }
+.echt { display: grid; gap: 10px; margin-top: 10px; }
+.echt label { display: grid; gap: 4px; font-size: 13px; color: var(--grau); }
+.echt input { font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 6px; border: 1px solid #3e3e3e; background: var(--karte); color: #fff; width: 100%; }
+.sichern { justify-self: start; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--gruen); color: #000; font-weight: 800; }
+.sichern:disabled { opacity: .5; }
 .meldung { margin: 8px 0 0; min-height: 1.3em; font-size: 14px; color: var(--rot); }
 </style>
 </head>
@@ -69,6 +74,18 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
     <h2>Soundtrack der Stunde <span id="soundZahl"></span></h2>
     <button class="schalter" id="soundOffen" type="button" role="switch" aria-checked="false"><span id="soundText">Songwahl zu</span><i aria-hidden="true"></i></button>
     <p class="klein">Öffnet sich am Beamer nach der Glitzerkarte von selbst. Hier lässt sich die Wahl schließen.</p>
+  </section>
+  <section>
+    <h2>Auflösung <span id="echtName"></span></h2>
+    <p class="klein">Die echten Antworten erscheinen am Beamer als letzte Karte nach der Glitzerkarte, darunter jeweils die häufigste Vermutung der Klasse. Bleiben alle Felder leer, endet der Rückblick mit der Glitzerkarte. Die Antworten gehen nicht an die Handys der Klasse und bleiben beim Löschen der Vermutungen erhalten. Sie verschwinden mit dem Raum nach 12 Stunden.</p>
+    <div class="echt">
+      <label>Freizeit<input type="text" id="e0" maxlength="80" autocomplete="off"></label>
+      <label>Musik<input type="text" id="e1" maxlength="80" autocomplete="off"></label>
+      <label>Urlaub<input type="text" id="e2" maxlength="80" autocomplete="off"></label>
+      <label>Haustier<input type="text" id="e3" maxlength="80" autocomplete="off"></label>
+      <button class="sichern" id="echtSichern" type="button">Antworten speichern</button>
+      <p class="klein" id="echtStatus"></p>
+    </div>
   </section>
   <div class="ende">
     <button class="loeschen" id="loeschen" type="button">Alle Vermutungen und Songs löschen</button>
@@ -191,9 +208,33 @@ h2 span { font-size: 13px; font-weight: 400; color: var(--grau); }
       .catch(function (e) { laufend--; knopf.textContent = 'Alle Vermutungen und Songs löschen'; knopf.disabled = false; fehlerZeigen(e); });
   });
 
+  /* Antworten der Person: einmal laden, danach nur nach dem Speichern neu füllen (sonst überschreibt das Nachladen alle zwei Sekunden die Eingabe) */
+  var echtGeladen = false;
+  function echtFuellen(neu) {
+    if (!stand || (echtGeladen && !neu)) return;
+    var e = stand.raum.echt || [];
+    for (var i = 0; i < 4; i++) $('#e' + i).value = e[i] || '';
+    $('#echtName').textContent = 'von ' + stand.raum.name;
+    echtGeladen = true;
+  }
+  $('#echtSichern').addEventListener('click', function () {
+    var werte = [0, 1, 2, 3].map(function (i) { return $('#e' + i).value; });
+    var knopf = $('#echtSichern');
+    knopf.disabled = true; $('#echtStatus').textContent = 'Wird gespeichert …';
+    laufend++;
+    api('/steuer', { echt: werte })
+      .then(function (j) {
+        laufend--; stand = j; zeichnen(); echtFuellen(true); knopf.disabled = false;
+        $('#echtStatus').textContent = (j.raum.echt || []).some(Boolean)
+          ? 'Gespeichert. Die Karte kommt nach der Glitzerkarte. Den Rückblick am Beamer dafür neu starten, falls er schon läuft.'
+          : 'Keine Antworten gespeichert: Der Rückblick endet mit der Glitzerkarte.';
+      })
+      .catch(function (e) { laufend--; knopf.disabled = false; $('#echtStatus').textContent = ''; fehlerZeigen(e); });
+  });
+
   function holen() {
     if (laufend) return;
-    api('/lehrer').then(function (j) { if (!laufend) { stand = j; zeichnen(); meldung(''); } }).catch(fehlerZeigen);
+    api('/lehrer').then(function (j) { if (!laufend) { stand = j; zeichnen(); echtFuellen(false); meldung(''); } }).catch(fehlerZeigen);
   }
   holen();
   setInterval(function () { if (!document.hidden) holen(); }, 2000);

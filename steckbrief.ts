@@ -12,6 +12,11 @@
  * Vermutungen. Die Begründungen („Woran sehe ich das?“) bleiben auf dem Handy, dort steht danach der eigene
  * Steckbrief für die Gruppenarbeit. Es werden keine Namen erhoben. Alles läuft nach 12 Stunden ab.
  *
+ * Auf Wunsch trägt die Lehrkraft beim Anlegen (oder später in der Freigabe) die echten Antworten der Person ein. Dann
+ * endet der Rückblick nach der Glitzerkarte mit der Auflösung: einer Karte mit den Antworten der Person und darunter
+ * jeweils der häufigsten Vermutung der Klasse. Die Antworten stehen nur im Raum (Deno KV), nie in den Seiten, gehen
+ * nicht an die Handys der Klasse und laufen mit dem Raum nach 12 Stunden ab.
+ *
  * Zum Schluss öffnet der Beamer den „Soundtrack der Stunde“: Jedes Handy wählt einen Song aus
  * public/soundtrack/songs.json, der Beamer zeigt live, wie oft jeder gewählt wurde.
  */
@@ -32,6 +37,7 @@ type Raum = {
   aus: string[][]; // je Frage die ausgeblendeten Gruppen (Schlüssel)
   erstellt: number;
   soundtrack?: boolean; // Songwahl am Ende der Stunde offen
+  echt?: string[]; // Antworten der Person zu den vier Fragen (Auflösung am Ende des Rückblicks)
 };
 type Abgabe = { pid: string; v: string[]; ts: number };
 type Stimme = { pid: string; s: number; ts: number };
@@ -218,6 +224,14 @@ function stand(raum: Raum, liste: Abgabe[], wahl: Stimme[]) {
   };
 }
 
+/* Antworten der Person: vier kurze Zeilen; ganz leer heißt keine Auflösung */
+function echtLesen(x: unknown): string[] | undefined {
+  if (!Array.isArray(x)) return undefined;
+  const e = x.slice(0, FRAGEN).map((s) => einzeilig(s, 80));
+  while (e.length < FRAGEN) e.push("");
+  return e.some(Boolean) ? e : undefined;
+}
+
 function einzeilig(x: unknown, max: number): string {
   return typeof x === "string" ? x.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
@@ -250,6 +264,8 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
     let code = "";
     do code = zufall(4); while (await holeRaum(kv, code));
     const raum: Raum = { code, name, pronomen, offen: true, aus: [[], [], [], []], erstellt: Date.now() };
+    const echt = echtLesen(b?.echt);
+    if (echt) raum.echt = echt;
     await speichereRaum(kv, raum);
     await kv.set(...versionHoch(code));
     return h.json({ code }, 201);
@@ -282,6 +298,9 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
       neu.offen = b.offen;
     } else if (typeof b.soundtrack === "boolean") {
       neu.soundtrack = b.soundtrack;
+    } else if (Array.isArray(b.echt)) {
+      const echt = echtLesen(b.echt);
+      if (echt) neu.echt = echt; else delete neu.echt;
     } else if (Number.isInteger(b.frage) && (b.frage as number) >= 0 && (b.frage as number) < FRAGEN &&
       typeof b.schluessel === "string" && typeof b.aus === "boolean") {
       const i = b.frage as number, s = einzeilig(b.schluessel, 200);

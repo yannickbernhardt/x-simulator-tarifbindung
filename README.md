@@ -105,7 +105,13 @@ Folienpäckchen zum Aufreißen, vier Sammelkarten (häufigste Vermutung, Platz 2
 Glitzerkarte „Der Steckbrief der Klasse“. Bedienung: Pfeil rechts, Leertaste oder Klick weiter, Pfeil links oder
 Klick am linken Rand zurück, U oder Klick auf die Karte dreht sie um, S Soundtrack, B schwarz, F Vollbild, Esc zurück zum
 QR-Code.
-Nach der Glitzerkarte (oder direkt mit S) folgt der „Soundtrack der Stunde“ als Reflexion: Der Beamer zeigt eine
+Auflösung (optional): Beim Anlegen oder später in der Freigabe trägt die Lehrkraft die echten Antworten der Person ein.
+Dann folgt nach der Glitzerkarte eine sechste Karte „Die Auflösung“ mit den vier Antworten, darunter jeweils die
+häufigste Vermutung der Klasse; die Karten zählen dann bis 6. Die Antworten stehen nur im Raum (Deno KV), nicht in den
+Seiten und nicht auf den Handys der Klasse, bleiben beim Löschen der Vermutungen erhalten und laufen mit dem Raum nach
+12 Stunden ab (in der Freigabe: Felder leeren und speichern). Ohne Antworten endet der Rückblick wie bisher mit der
+Glitzerkarte.
+Nach der Glitzerkarte bzw. der Auflösung (oder direkt mit S) folgt der „Soundtrack der Stunde“ als Reflexion: Der Beamer zeigt eine
 Playlist in der Desktop-Ansicht einer Musik-App, alle Handys bekommen sie automatisch und wählen mit einem Tippen
 „ihren“ Song (Wechsel erlaubt). Der Beamer zählt live mit, der nächste Klick sortiert nach Stimmen. Warum jemand seinen Song
 gewählt hat, erzählt die Klasse mündlich. Die gut 1.000 Songs stehen in `public/soundtrack/songs.json` (oben die 20 für

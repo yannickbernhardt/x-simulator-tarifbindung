@@ -45,6 +45,10 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .wahl { display: flex; gap: 8px; }
 .wahl button { flex: 1; border: 1px solid #3e3e3e; background: transparent; border-radius: 999px; padding: 10px; font-weight: 700; }
 .wahl button[aria-pressed=true] { background: var(--weiss); color: #000; border-color: var(--weiss); }
+.echt-feld { display: grid; gap: 12px; padding-top: 6px; }
+#start .echt-titel { margin: 0; color: var(--weiss); font-weight: 700; font-size: 18px; }
+#start .echt-titel span { color: var(--grau); font-weight: 400; }
+#start .echt-hinweis { font-size: 15px; }
 .pille { border: 0; border-radius: 999px; background: var(--gruen); color: #000; font-weight: 800; font-size: 18px; padding: 14px 22px; }
 .pille.leise { background: transparent; color: var(--weiss); border: 1px solid #727272; }
 .pille:disabled { opacity: .45; cursor: default; }
@@ -238,6 +242,23 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .holo .k-hinten .k-koerper { background-color: #111; right: auto; left: 0; border-radius: 70px 28px 28px 28px; }
 .holo .k-hinten .k-streifen { left: auto; right: 0; box-shadow: -6px 0 16px rgba(0, 0, 0, .35); }
 .holo .k-hinten .k-streifen { --streifen: linear-gradient(180deg, #4b4b50, #2f2f33); color: #0b0b0c; }
+/* Die Auflösung: letzte Karte mit den echten Antworten der Person */
+.k-koerper.echt { background: linear-gradient(162deg, #f1fbc9 0%, #c5ef4b 32%, #8fdcc9 68%, #4fc9d2 100%); }
+.k-koerper.echt::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(105deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0) 60%);
+  transform: translateX(-60%); animation: schimmer 3.6s ease-in-out infinite; mix-blend-mode: soft-light; pointer-events: none; }
+.holo.echt .e-kopf { position: absolute; left: 38px; top: 38px; margin: 0; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: rgba(11, 11, 12, .72); }
+.holo.echt .k-name { top: 62px; height: 76px; font-size: 60px; line-height: .95; color: #0b0b0c; }
+.e-liste { position: absolute; left: 38px; width: 362px; top: 150px; display: grid; gap: 8px; }
+.e-zeile { border-top: 1px solid rgba(11, 11, 12, .28); padding-top: 9px; height: 120px; display: flex; flex-direction: column; }
+.e-zeile span { font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: rgba(11, 11, 12, .72); }
+.e-zeile b { display: block; margin-top: 4px; height: 62px; font-size: 34px; line-height: 1; color: #0b0b0c; overflow: hidden; overflow-wrap: break-word; }
+.e-zeile small { display: block; margin-top: 6px; font-size: 18px; color: rgba(11, 11, 12, .66); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-pos.echt .e-zeile { opacity: 0; }
+.k-pos.echt.offen .e-zeile { animation: rein .7s cubic-bezier(.2, .8, .2, 1) both; }
+.k-pos.echt.offen .e-zeile:nth-child(2) { animation-delay: .4s; }
+.k-pos.echt.offen .e-zeile:nth-child(3) { animation-delay: .8s; }
+.k-pos.echt.offen .e-zeile:nth-child(4) { animation-delay: 1.2s; }
+.k-pos.echt.sofort .e-zeile { opacity: 1; animation: none; }
 .k-flip.dreht { animation: drehen 1.9s cubic-bezier(.45, 0, .2, 1) forwards; }
 @keyframes drehen { 0% { transform: rotateY(180deg) scale(.86); } 55% { transform: rotateY(560deg) scale(1.04); } 100% { transform: rotateY(720deg) scale(1); } }
 .k-flip.vorn-fest { transform: rotateY(0deg); transition: none; }
@@ -366,6 +387,14 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
         <button type="button" data-p="sie" aria-pressed="true">sie</button>
         <button type="button" data-p="er" aria-pressed="false">er</button>
       </div>
+      <div class="echt-feld">
+        <p class="echt-titel">Antworten der Person <span>(optional)</span></p>
+        <p class="echt-hinweis">Erscheinen im Rückblick als letzte Karte, nach der Glitzerkarte. Stichworte reichen. Sie stehen nur im Raum und verschwinden mit ihm nach 12 Stunden.</p>
+        <label class="feld">Freizeit<input type="text" id="e0" maxlength="80" autocomplete="off"></label>
+        <label class="feld">Musik<input type="text" id="e1" maxlength="80" autocomplete="off"></label>
+        <label class="feld">Urlaub<input type="text" id="e2" maxlength="80" autocomplete="off"></label>
+        <label class="feld">Haustier<input type="text" id="e3" maxlength="80" autocomplete="off"></label>
+      </div>
       <button class="pille" id="neu" type="button" disabled>Steckbrief starten</button>
       <p class="meldung" id="startmeldung" role="alert"></p>
     </div>
@@ -381,7 +410,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       </label>
       <button class="pille leise" id="zurFreigabe" type="button" disabled>Zur Freigabe</button>
     </div>
-    <p>Am Beamer: Pfeil rechts oder Klick für weiter, Pfeil links zurück, U dreht eine Karte um, B macht schwarz, F ist Vollbild, Esc führt zurück zum QR-Code. Nach der Glitzerkarte folgt der „Soundtrack der Stunde“ (direkt mit S): Die Handys bekommen die Playlist, der nächste Klick sortiert nach Stimmen.</p>
+    <p>Am Beamer: Pfeil rechts oder Klick für weiter, Pfeil links zurück, U dreht eine Karte um, B macht schwarz, F ist Vollbild, Esc führt zurück zum QR-Code. Nach der Glitzerkarte folgt die Auflösung mit den Antworten der Person, falls eingetragen, danach der „Soundtrack der Stunde“ (direkt mit S): Die Handys bekommen die Playlist, der nächste Klick sortiert nach Stimmen.</p>
     <p>Keine Namen der Klasse, nur Vermutungen. Alles läuft nach 12 Stunden ab und lässt sich in der Freigabe sofort löschen.</p>
   </div>
 </section>
@@ -435,7 +464,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
             <div class="folie-holo pack-koerper" id="packKoerper">
               <h3 class="pack-titel eng" id="packTitel"></h3>
               <div class="pack-vert eng"><span class="marke">?</span>Steckbrief 2026</div>
-              <div class="pack-fuss ext"><span>Steckbrief-Karten</span><span>Nr. 1–5</span></div>
+              <div class="pack-fuss ext"><span>Steckbrief-Karten</span><span id="packNr">Nr. 1–5</span></div>
             </div>
             <div class="folie-holo pack-streifen" id="packStreifen"></div>
             <div class="riss"></div>
@@ -553,7 +582,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     $('#name').oninput = function () { $('#neu').disabled = !$('#name').value.trim(); };
     $('#neu').onclick = function () {
       $('#neu').disabled = true; $('#startmeldung').textContent = '';
-      api('', { name: $('#name').value, pronomen: pronomen })
+      var echt = [0, 1, 2, 3].map(function (i) { return $('#e' + i).value; });
+      api('', { name: $('#name').value, pronomen: pronomen, echt: echt })
         .then(function (j) { location.href = '/steckbrief/' + j.code + '?lehrer=' + TOKEN_ROH; })
         .catch(function (e) {
           $('#neu').disabled = false;
@@ -660,29 +690,41 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     .map(function (p, i) { return STERN.replace('<svg ', '<svg style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:' + p[2] + 's;width:' + (i % 3 ? 54 : 84) + 'px;height:' + (i % 3 ? 54 : 84) + 'px" '); }).join('');
 
   /* ---------- Rückblick: Ablauf ---------- */
-  var SCHRITTE = ['intro', 'zahl', 'pack', 'k0', 'k1', 'k2', 'k3', 'final', 'sound', 'sortiert'];
+  var GRUNDSCHRITTE = ['intro', 'zahl', 'pack', 'k0', 'k1', 'k2', 'k3', 'final', 'sound', 'sortiert'];
+  var SCHRITTE = GRUNDSCHRITTE.slice();
+  var KARTEN = 5; /* 6 mit Auflösung */
   var STREIFEN = [
     'linear-gradient(180deg, #ecd88c 0%, #b3d3e2 52%, #93c45a 100%)',
     'linear-gradient(180deg, #bfe27a 0%, #74b6e2 58%, #7d6cf0 100%)',
     'linear-gradient(180deg, #92d3f0 0%, #b9a7f6 56%, #e9d48a 100%)',
     'linear-gradient(180deg, #c9b7ff 0%, #7fd6c8 52%, #d9e96c 100%)',
-    'linear-gradient(180deg, #f3d48b 0%, #a9e7e2 38%, #8f9af0 70%, #6a55d8 100%)'
+    'linear-gradient(180deg, #f3d48b 0%, #a9e7e2 38%, #8f9af0 70%, #6a55d8 100%)',
+    'linear-gradient(180deg, #f1fbc9 0%, #c5ef4b 40%, #4fc9d2 100%)'
   ];
   var NAMENFARBE = ['#d9ecec', '#c5ef4b', '#d9ecec', '#9fe6ee'];
   var BOGEN = ['#d9ecec', '#c5ef4b', '#9a97f7', '#4fc9d2'];
   var nr = 0, oben = -1, laeuft = false;
 
   function sichtbar(gruppen) { return gruppen.filter(function (g) { return !g.aus; }); }
-  function streifenHtml(j, text) {
-    return '<div class="k-streifen ext" style="--streifen:' + STREIFEN[j] + '"><span class="marke">?</span><span class="v1 eng">Steckbrief 2026</span><span class="v2">' + esc(text) + '</span><span class="nr">' + (j + 1) + '/5</span></div>';
+  function hatEcht() { return !!(stand && stand.raum.echt && stand.raum.echt.some(Boolean)); }
+  function streifenHtml(j, text, marke) {
+    return '<div class="k-streifen ext" style="--streifen:' + STREIFEN[j] + '"><span class="marke">' + (marke || '?') + '</span><span class="v1 eng">Steckbrief 2026</span><span class="v2">' + esc(text) + '</span><span class="nr">' + (j + 1) + '/' + KARTEN + '</span></div>';
   }
   function karteHtml(j) {
+    if (j === 5) {
+      return '<div class="k-pos holo echt" data-j="5"><div class="k-flip zu">' +
+        '<div class="k-seite k-vorn"><div class="k-koerper echt"><div class="glitzer"></div>' +
+        '<p class="e-kopf ext">Selbst ausgefüllt</p><h3 class="k-name eng"></h3><div class="e-liste"></div></div>' +
+        streifenHtml(5, 'Die Auflösung', '!') + '</div>' +
+        '<div class="k-seite k-hinten"><div class="k-streifen ext" style="--streifen:linear-gradient(180deg,#4b4b50,#2f2f33)"><span class="marke">!</span><span class="v1 eng">Steckbrief 2026</span><span class="v2">Die Auflösung</span><span class="nr">6/6</span></div><div class="k-koerper"><div class="glitzer"></div></div></div>' +
+        '</div></div>';
+    }
     if (j === 4) {
       return '<div class="k-pos holo" data-j="4"><div class="k-flip zu">' +
         '<div class="k-seite k-vorn"><div class="k-koerper holo"><div class="glitzer"></div>' +
         '<div class="medaille"><div><span class="fz eng">?</span></div></div>' +
         '<h3 class="k-name eng"></h3><div class="k-linie"></div><div class="k-raster"></div></div>' + streifenHtml(4, 'Die Klasse') + '</div>' +
-        '<div class="k-seite k-hinten"><div class="k-streifen ext" style="--streifen:linear-gradient(180deg,#4b4b50,#2f2f33)"><span class="marke">?</span><span class="v1 eng">Steckbrief 2026</span><span class="v2">Die Klasse</span><span class="nr">5/5</span></div><div class="k-koerper"><div class="glitzer"></div></div></div>' +
+        '<div class="k-seite k-hinten"><div class="k-streifen ext" style="--streifen:linear-gradient(180deg,#4b4b50,#2f2f33)"><span class="marke">?</span><span class="v1 eng">Steckbrief 2026</span><span class="v2">Die Klasse</span><span class="nr">5/' + KARTEN + '</span></div><div class="k-koerper"><div class="glitzer"></div></div></div>' +
         '</div></div>';
     }
     return '<div class="k-pos" data-j="' + j + '" style="--name:' + NAMENFARBE[j] + ';--bogen:' + BOGEN[j] + '"><div class="k-flip">' +
@@ -696,6 +738,20 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     var el = document.querySelector('.k-pos[data-j="' + j + '"]');
     if (!el || !stand) return;
     var n = stand.n;
+    if (j === 5) {
+      var echt = stand.raum.echt || [];
+      el.querySelector('.k-name').textContent = stand.raum.name;
+      el.querySelector('.e-liste').innerHTML = stand.kurz.map(function (kurz, i) {
+        var top = sichtbar(stand.gruppen[i])[0];
+        return '<div class="e-zeile"><span class="ext">' + esc(kurz) + '</span><b class="eng">' + (echt[i] ? esc(echt[i]) : '–') +
+          '</b><small>Klasse: ' + (top ? esc(top.text) : '–') + '</small></div>';
+      }).join('');
+      schriftDa.then(function () {
+        einpassen(el.querySelector('.k-name'), 60, 36);
+        Array.prototype.forEach.call(el.querySelectorAll('.e-zeile b'), function (b) { einpassen(b, 34, 20); });
+      });
+      return;
+    }
     if (j === 4) {
       el.querySelector('.k-name').textContent = stand.raum.name;
       el.querySelector('.k-raster').innerHTML = stand.kurz.map(function (kurz, i) {
@@ -738,8 +794,9 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   }
 
   function kartenBauen() {
-    $('#karten').innerHTML = [0, 1, 2, 3, 4].map(karteHtml).join('');
-    for (var j = 0; j < 5; j++) karteFuellen(j);
+    $('#karten').innerHTML = [0, 1, 2, 3, 4, 5].slice(0, KARTEN).map(karteHtml).join('');
+    for (var j = 0; j < KARTEN; j++) karteFuellen(j);
+    $('#packNr').textContent = 'Nr. 1–' + KARTEN;
     var titel = $('#packTitel');
     titel.innerHTML = 'Wer ist<br>' + esc(stand.raum.name) + '?';
     schriftDa.then(function () { einpassen(titel, 132, 60); });
@@ -778,6 +835,29 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       $('#funken').classList.add('an');
     });
   }
+  function echtZu() {
+    var p = document.querySelector('.k-pos[data-j="5"]');
+    if (!p) return;
+    var f = p.querySelector('.k-flip');
+    f.classList.remove('dreht', 'vorn-fest'); f.classList.add('zu');
+    p.classList.remove('offen', 'sofort');
+  }
+  function echtAufdecken(animiert) {
+    var p = document.querySelector('.k-pos[data-j="5"]');
+    if (!p) return;
+    var f = p.querySelector('.k-flip');
+    f.classList.remove('zu', 'vorn-fest', 'dreht');
+    if (!animiert) { f.classList.add('vorn-fest'); p.classList.add('offen', 'sofort'); $('#funken').classList.add('an'); return; }
+    void f.offsetWidth;
+    f.classList.add('dreht');
+    f.addEventListener('animationend', function fertig(ev) {
+      if (ev.target !== f) return;
+      f.removeEventListener('animationend', fertig);
+      f.classList.remove('dreht'); f.classList.add('vorn-fest');
+      p.classList.add('offen');
+      $('#funken').classList.add('an');
+    });
+  }
   function umdrehenZuruecksetzen() {
     Array.prototype.forEach.call(document.querySelectorAll('.k-pos:not(.holo) .k-flip'), function (f) { f.classList.remove('umgedreht'); });
   }
@@ -785,6 +865,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   function linksHtml(s) {
     var name = esc(stand.raum.name);
     if (s === 'pack') return '<p class="kick ext">Vier Fragen, eine Person</p><h2 class="gross mittel ext">Die häufigsten Vermutungen stecken hier drin.</h2><p class="hinweis">Zum Öffnen klicken</p>';
+    if (s === 'echt') return '<p class="kick ext">Die Auflösung</p><h2 class="gross mittel ext">So ist es wirklich</h2><p class="frage">Das hat ' + name + ' vorher selbst aufgeschrieben. Darunter steht jeweils die häufigste Vermutung der Klasse.</p>';
     if (s === 'final') return '<p class="kick ext">Alle vier zusammen</p><h2 class="gross mittel ext">Der Steckbrief der Klasse</h2><p class="frage">So sieht die Klasse ' + esc(akk(stand.raum.name)) + '.</p><p class="schluss ext">Und was sagt ' + name + ' selbst?</p>';
     var i = Number(s.slice(1));
     return '<p class="kick ext">Karte ' + (i + 1) + ' von 4</p><h2 class="gross ext">' + esc(stand.kurz[i]) + '</h2><p class="frage">' + esc(stand.fragen[i]) + '</p><p class="hinweis">Klick auf die Karte: umdrehen</p>';
@@ -940,7 +1021,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     folieZeigen('f-karten');
     var pack = $('#pack');
     if (neu === 'pack') {
-      umdrehenZuruecksetzen(); holoZu();
+      umdrehenZuruecksetzen(); holoZu(); echtZu();
       kartenSetzen(-1, false);
       pack.classList.add('still'); pack.classList.remove('offen', 'faellt', 'da'); void pack.offsetWidth; pack.classList.remove('still');
       $('#licht').classList.remove('an');
@@ -953,7 +1034,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       /* Aufreißen: Riss, Streifen fliegt weg, Licht, Karten steigen auf, Päckchen fällt */
       laeuft = true;
       holenKurz().then(function () {
-        for (var j = 0; j < 5; j++) karteFuellen(j);
+        for (var j = 0; j < KARTEN; j++) karteFuellen(j);
         linksZeigen('k0');
         pack.classList.add('offen');
         setTimeout(function () { $('#licht').classList.remove('an'); void $('#licht').offsetWidth; $('#licht').classList.add('an'); }, 160);
@@ -966,7 +1047,23 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     /* Ohne Päckchen weiter oder zurück */
     pack.classList.add('still'); pack.classList.add('offen', 'faellt'); void pack.offsetWidth; pack.classList.remove('still');
     $('#licht').classList.remove('an');
-    var neuOben = neu === 'final' ? 4 : Number(neu.slice(1));
+    var neuOben = neu === 'final' ? 4 : neu === 'echt' ? 5 : Number(neu.slice(1));
+    if (neu === 'echt') {
+      linksZeigen('echt');
+      holoAufdecken(false);
+      if (vor) {
+        laeuft = true;
+        $('#funken').classList.remove('an');
+        holenKurz().then(function () {
+          karteFuellen(5);
+          kartenSetzen(5, true);
+          setTimeout(function () { echtAufdecken(true); }, 650);
+          setTimeout(function () { laeuft = false; }, 2600);
+        });
+      } else { kartenSetzen(5, false); echtAufdecken(false); }
+      return;
+    }
+    echtZu();
     if (neu === 'final') {
       linksZeigen('final');
       if (vor) {
@@ -985,7 +1082,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     if (vor) {
       laeuft = true;
       holenKurz().then(function () {
-        for (var j = neuOben; j < 5; j++) karteFuellen(j);
+        for (var j = neuOben; j < KARTEN; j++) karteFuellen(j);
         kartenSetzen(neuOben, true);
         setTimeout(function () { laeuft = false; }, 450);
       });
@@ -998,6 +1095,9 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       $('#mitmachen').hidden = true; $('#rueckblick').hidden = false;
       $('#introKick').textContent = stand.n === 1 ? '1 Steckbrief ist da.' : zahlFormat.format(stand.n) + ' Steckbriefe sind da.';
       $('#introTitel').textContent = 'Wer ist ' + stand.raum.name + '?';
+      KARTEN = hatEcht() ? 6 : 5;
+      SCHRITTE = GRUNDSCHRITTE.slice();
+      if (KARTEN === 6) SCHRITTE.splice(SCHRITTE.indexOf('final') + 1, 0, 'echt');
       kartenBauen();
       schriftDa.then(function () { einpassen($('#introTitel'), 124, 60); });
       nr = 0; fortschritt();
