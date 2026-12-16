@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Weihnachtsquiz</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/steckbrief/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+@font-face { font-family: "Archivo W"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+  src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+:root {
+  --nacht: #0E1A2B; --nacht2: #15263D; --nacht3: #1D3150;
+  --schnee: #F2F5F9; --nebel: #A3B3C6; --licht: #FFC65A; --gut: #34B873; --schlecht: #E2525C;
+  --platte: #F4F6F8; --tinte: #0E1A2B;
+  --a: #D8343F; --b: #2F6FDB; --c: #DDA11B; --d: #2C9A5F;
+  --breit: "wdth" 125; --schmal: "wdth" 85;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--nacht); color: var(--schnee); }
+body { font-family: "Archivo W", "Arial", sans-serif; font-size: clamp(16px, 1.25vw, 26px); line-height: 1.3; overflow: hidden;
+  /* Lochwand aus der Werkstatt */
+  background-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.45) 0 3px, transparent 3.6px);
+  background-size: 34px 34px; background-position: 17px 17px; }
+button { font: inherit; color: inherit; }
+.breit { font-variation-settings: var(--breit); font-stretch: 125%; }
+#buehne { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; z-index: 1; }
+#kette { position: relative; height: clamp(120px, 17vh, 190px); }
+#kette svg.draht { position: absolute; left: 0; top: 0; width: 100%; height: 70px; }
+.birne { animation: none; }
+.funkeln .birne { animation: funkeln 2.4s ease-in-out infinite; }
+@keyframes funkeln { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+#kugeln { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-around; padding: 0 6vw; }
+.kugel { position: relative; width: clamp(78px, 7.2vw, 132px); text-align: center; }
+.kugel svg { width: 100%; display: block; overflow: visible; }
+.kugel .tname { font-size: clamp(12px, .85vw, 17px); font-weight: 700; color: var(--nebel); margin-top: -2px; letter-spacing: .01em; white-space: nowrap; }
+.kugel .tname small { display: block; font-weight: 600; color: var(--licht); font-size: .9em; }
+.kugel .chip { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-weight: 900; font-size: clamp(18px, 1.6vw, 30px);
+  background: var(--licht); color: var(--tinte); border-radius: 999px; padding: .08em .5em; opacity: 0; pointer-events: none; }
+.kugel .chip.an { animation: auf 2.4s ease-out forwards; }
+@keyframes auf { 0% { opacity: 0; transform: translate(-50%, -10%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+  80% { opacity: 1; transform: translate(-50%, -120%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(1); } }
+#mitte { position: relative; padding: 3vh 6vw 0; overflow: hidden; }
+#fuss { display: flex; justify-content: space-between; align-items: center; gap: 2vw; padding: 1.2vh 6vw 1.8vh; color: var(--nebel);
+  font-size: clamp(13px, .9vw, 18px); }
+#fuss .tasten b { color: var(--schnee); font-weight: 700; }
+#fuss .knoepfe { display: flex; gap: .6em; }
+.knopf { background: var(--nacht3); border: 1px solid #2E4566; border-radius: 10px; padding: .45em .9em; cursor: pointer; }
+.knopf:hover, .knopf:focus-visible { border-color: var(--licht); outline: none; }
+.knopf.haupt { background: var(--licht); color: var(--tinte); border-color: var(--licht); font-weight: 800; }
+
+/* Start und Lobby */
+.titel { font-weight: 900; font-variation-settings: var(--breit); font-stretch: 125%; letter-spacing: -.01em; line-height: .95; margin: 0; }
+.unter { color: var(--nebel); }
+.start { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4vw; height: 100%; align-items: start; padding-top: 2vh; }
+.start h1 { font-size: clamp(44px, 5.6vw, 110px); }
+.start .einst { background: var(--nacht2); border: 1px solid #243B5C; border-radius: 18px; padding: 1.4em 1.6em; }
+.einst h2 { font-size: 1.05em; margin: 0 0 .6em; font-weight: 800; }
+.einst .zahlen { display: flex; gap: .5em; margin-bottom: 1.2em; }
+.einst .zahlen button { width: 3em; height: 2.6em; border-radius: 10px; border: 1px solid #2E4566; background: var(--nacht3); cursor: pointer; font-weight: 800; }
+.einst .zahlen button[aria-pressed="true"] { background: var(--licht); color: var(--tinte); border-color: var(--licht); }
+.einst label { display: flex; align-items: center; gap: .7em; padding: .45em 0; cursor: pointer; }
+.einst label input { width: 1.2em; height: 1.2em; accent-color: var(--licht); }
+.einst label .z { font-size: 1.4em; min-width: 1.6em; text-align: center; white-space: nowrap; }
+.einst label .n { color: var(--nebel); margin-left: auto; font-size: .9em; white-space: nowrap; }
+.einst .summe { margin: 1em 0 1.2em; color: var(--nebel); }
+.lobby { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5vw; align-items: center; height: 100%; padding-bottom: 2vh; }
+.qrkarte { background: #fff; color: var(--tinte); border-radius: 22px; padding: 22px 22px 16px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.qrkarte .qr { width: min(36vh, 26vw); height: min(36vh, 26vw); }
+.qrkarte .qr svg, .qrkarte .qr img { width: 100%; height: 100%; display: block; }
+.qrkarte .code { font-size: clamp(30px, 3vw, 58px); font-weight: 900; letter-spacing: .12em; margin-top: 8px; font-variation-settings: var(--breit); }
+.qrkarte .adr { font-size: clamp(12px, .85vw, 17px); color: #4B5C70; word-break: break-all; max-width: min(36vh, 26vw); margin: 0 auto; }
+.lobby h1 { font-size: clamp(40px, 4.8vw, 96px); margin-bottom: .35em; }
+.schritte { list-style: none; padding: 0; margin: 0 0 1.4em; display: grid; gap: .7em; font-size: clamp(20px, 1.7vw, 34px); }
+.schritte li { display: flex; gap: .7em; align-items: baseline; }
+.schritte .nr { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--licht); color: var(--tinte); font-weight: 900;
+  display: inline-grid; place-items: center; font-size: .8em; transform: translateY(-.1em); }
+.lobby .wer { font-size: clamp(18px, 1.4vw, 28px); color: var(--nebel); }
+.lobby .wer b { color: var(--schnee); }
+
+/* Runde */
+.rundenkarte { height: 100%; display: grid; align-content: center; justify-items: start; gap: 1.2vh; padding-bottom: 6vh; }
+.rundenkarte .wievielte { font-size: clamp(20px, 1.6vw, 32px); color: var(--licht); font-weight: 800; letter-spacing: .02em; }
+.rundenkarte .zeichen { font-size: clamp(70px, 9vw, 170px); line-height: 1; }
+.rundenkarte h1 { font-size: clamp(54px, 7vw, 140px); }
+.rundenkarte .regel { font-size: clamp(24px, 2.4vw, 46px); max-width: 30em; }
+.rundenkarte .hinweis { color: var(--nebel); font-size: clamp(16px, 1.2vw, 24px); margin-top: 2vh; }
+
+/* Frage */
+.frage { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 1.6vh; }
+.kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 2vw; }
+.kopf .ort { color: var(--licht); font-weight: 800; font-size: clamp(16px, 1.25vw, 26px); letter-spacing: .01em; }
+.kopf h2 { margin: .25em 0 0; font-size: clamp(32px, 3.3vw, 66px); line-height: 1.08; font-weight: 800; max-width: 24em; }
+.tank { flex: none; width: clamp(150px, 12vw, 240px); text-align: center; }
+.tank svg { width: 100%; display: block; overflow: visible; }
+.tank .sek { font-size: clamp(30px, 2.8vw, 56px); font-weight: 900; margin-top: -.5em; font-variant-numeric: tabular-nums; }
+.tank.knapp .sek { color: var(--schlecht); }
+.tank .wort { font-size: clamp(11px, .8vw, 16px); color: var(--nebel); letter-spacing: .06em; }
+.inhalt { display: grid; gap: 2vw; align-items: center; align-content: center; min-height: 0; padding-bottom: 2vh; }
+.inhalt.mitbild { grid-template-columns: auto minmax(0, 1fr); }
+.emoji { width: min(50vh, 34vw); font-size: clamp(64px, 6.6vw, 132px); line-height: 1.15; letter-spacing: .06em; text-align: center; background: var(--nacht2);
+  border: 1px solid #243B5C; border-radius: 24px; padding: .25em .2em; }
+.zoomrahmen { width: min(50vh, 34vw); height: min(50vh, 34vw); border-radius: 24px; overflow: hidden; background: #fff; position: relative;
+  box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.zoomrahmen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; will-change: transform; }
+.optionen { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vw; align-content: center; }
+.optionen.zwei .platte { min-height: clamp(90px, 14vh, 170px); }
+.optionen.eine { grid-template-columns: 1fr; }
+.platte { position: relative; display: flex; align-items: center; gap: .8em; background: var(--platte); color: var(--tinte); border-radius: 16px;
+  padding: .55em 1em .55em .6em; min-height: clamp(70px, 10.5vh, 128px); font-size: clamp(22px, 2.05vw, 42px); font-weight: 800; line-height: 1.12;
+  border-left: 14px solid var(--farbe); box-shadow: 0 8px 0 rgba(0,0,0,.28); transition: opacity .4s, transform .4s; }
+.platte .bu { flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center;
+  font-size: .8em; font-weight: 900; }
+.platte .anz { margin-left: auto; flex: none; font-size: .7em; font-weight: 900; background: #E3E8EE; border-radius: 999px; padding: .15em .6em; opacity: 0; }
+.aufgeloest .platte .anz { opacity: 1; }
+.aufgeloest .platte.falsch { opacity: .32; transform: scale(.97); }
+.aufgeloest .platte.richtig { outline: 6px solid var(--gut); outline-offset: 4px; animation: stempel .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes stempel { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.platte .stempel { position: absolute; right: -14px; top: -18px; background: var(--gut); color: #fff; font-size: .55em; font-weight: 900;
+  padding: .25em .7em; border-radius: 8px; transform: rotate(6deg); letter-spacing: .04em; display: none; }
+.aufgeloest .platte.richtig .stempel { display: block; }
+.erklaerung { display: none; margin-top: 1.4vh; font-size: clamp(22px, 2vw, 40px); max-width: 40em; border-left: 6px solid var(--gut); padding: .1em 0 .1em .7em; }
+.aufgeloest .erklaerung { display: block; }
+.erklaerung .quelle { display: block; margin-top: .4em; color: var(--nebel); font-size: .55em; }
+.schaetzfeld { text-align: center; }
+.schaetzfeld .gross { font-size: clamp(60px, 6.5vw, 130px); line-height: 1; }
+.schaetzfeld .hinweis { font-size: clamp(22px, 2vw, 40px); color: var(--nebel); margin-top: 1vh; }
+.zahlenstrahl { width: 100%; }
+.zahlenstrahl svg { width: 100%; display: block; overflow: visible; }
+.rangliste { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 1vw; margin-top: .6vh; }
+.rangliste .zeile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .5em; align-items: center;
+  font-size: clamp(16px, 1.3vw, 27px); background: var(--nacht2); border: 1px solid #243B5C; border-top: 6px solid var(--farbe); border-radius: 12px; padding: .4em .7em; }
+.rangliste .zeile .kopfz { font-weight: 800; grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rangliste .zeile .tipp { color: var(--nebel); }
+.rangliste .zeile .p { font-weight: 900; color: var(--licht); text-align: right; font-size: 1.3em; }
+
+/* Zwischenstand */
+.stand { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 2vh; }
+.stand h1 { font-size: clamp(34px, 3.4vw, 68px); }
+.balken { display: grid; gap: 1.2vh; align-content: center; padding-bottom: 3vh; }
+.balken .zeile { display: grid; grid-template-columns: 2em 2.2em minmax(8em, auto) minmax(0, 1fr) 3.4em auto; gap: .9em; align-items: center;
+  font-size: clamp(20px, 1.75vw, 36px); font-weight: 800; }
+.balken .platz { color: var(--nebel); font-weight: 900; }
+.balken .mini { width: 2.2em; display: block; }
+.balken .mini svg { width: 100%; height: auto; display: block; }
+.balken .spur { height: 1.1em; background: var(--nacht2); border-radius: 999px; overflow: hidden; }
+.balken .fuell { display: block; height: 100%; border-radius: 999px; background: var(--farbe); width: 0; transition: width 1.4s cubic-bezier(.2, .8, .2, 1); }
+.balken .pkt { text-align: right; font-variant-numeric: tabular-nums; }
+.balken .korr { display: flex; gap: .3em; opacity: 0; transition: opacity .2s; }
+.balken .zeile:hover .korr, .balken .korr:focus-within { opacity: 1; }
+.balken .korr button { width: 1.8em; height: 1.8em; border-radius: 8px; border: 1px solid #2E4566; background: var(--nacht3); cursor: pointer; font-size: .6em; }
+
+/* Siegerehrung */
+.ende { height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; text-align: center; }
+.ende h1 { font-size: clamp(36px, 4vw, 80px); margin-top: 0; }
+.podest { display: flex; align-items: flex-end; justify-content: center; gap: 1.2vw; height: 100%; padding-top: 2vh; }
+.stufe { width: clamp(140px, 13vw, 260px); display: flex; flex-direction: column; align-items: center; }
+.stufe .kl { width: 56%; }
+.stufe .kl svg { width: 100%; display: block; }
+.stufe .name { font-weight: 900; font-size: clamp(20px, 1.8vw, 38px); margin: .2em 0; }
+.stufe .block { width: 100%; background: var(--nacht3); border: 2px solid #2E4566; border-bottom: none; border-radius: 14px 14px 0 0; display: grid; place-items: center;
+  font-size: clamp(40px, 4.4vw, 90px); font-weight: 900; color: var(--licht); transform-origin: bottom; animation: hoch 1.2s cubic-bezier(.2, .9, .2, 1) both; }
+.stufe .pk { font-size: clamp(16px, 1.3vw, 26px); color: var(--nebel); font-weight: 700; margin-bottom: .4em; }
+@keyframes hoch { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.ende .rest { color: var(--nebel); font-size: clamp(16px, 1.3vw, 26px); padding: 1vh 0 0; }
+.ende .gruss { font-size: clamp(24px, 2.3vw, 46px); font-weight: 900; color: var(--licht); padding: .3em 0 1vh; }
+#schnee { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 0; }
+#schwarz { position: fixed; inset: 0; background: #000; display: none; z-index: 50; }
+#meldung { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); background: var(--schlecht); color: #fff; padding: .6em 1.2em; border-radius: 12px;
+  font-weight: 700; display: none; z-index: 60; }
+@media (prefers-reduced-motion: reduce) { .funkeln .birne, .platte, .stufe .block, .kugel .chip.an { animation: none !important; transition: none !important; }
+  .kugel .chip.an { opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div id="kette"><svg class="draht" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true"></svg><div id="kugeln"></div></div>
+  <div id="mitte"></div>
+  <div id="fuss"><div class="tasten" id="tasten"></div><div class="knoepfe" id="knoepfe"></div></div>
+</div>
+<canvas id="schnee" aria-hidden="true"></canvas>
+<div id="schwarz"></div>
+<div id="meldung" role="alert"></div>
+<script>
+(function () {
+  'use strict';
+  var TOKEN_ROH = new URLSearchParams(location.search).get('lehrer') || '';
+  var TOKEN = encodeURIComponent(TOKEN_ROH);
+  var CODE = (location.pathname.match(/^\/quiz\/([a-z0-9]{4})\/?$/) || [])[1] || '';
+  var BU = ['A', 'B', 'C', 'D'];
+  var FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
+  var mitte = document.getElementById('mitte'), kugelnEl = document.getElementById('kugeln');
+  var tastenEl = document.getElementById('tasten'), knoepfeEl = document.getElementById('knoepfe');
+  var stand = null, letzteAnsicht = '', versatz = 0, aufloesenGesendet = '', alleTimer = null, alleFuer = '';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x) { return Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
+  function meldung(t) { var m = document.getElementById('meldung'); m.textContent = t; m.style.display = 'block'; clearTimeout(meldung.t); meldung.t = setTimeout(function () { m.style.display = 'none'; }, 4000); }
+
+  function api(pfad, body) {
+    var trenner = pfad.indexOf('?') >= 0 ? '&' : '?';
+    return fetch('/api/quiz' + pfad + trenner + 'lehrer=' + TOKEN, body
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || 'Fehler ' + r.status); e.status = r.status; throw e; }
+        return j;
+      }); });
+  }
+
+  /* ---------- Lichterkette mit Team-Kugeln ---------- */
+  function kugelSvg(t, oben, unten, id) {
+    var g = 'g' + id;
+    return '<svg viewBox="0 0 100 132" aria-hidden="true"><defs><radialGradient id="' + g + '" cx="30%" cy="40%" r="80%">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".3" stop-color="' + t.c + '"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>' +
+      '<line x1="50" y1="0" x2="50" y2="20" stroke="#C9B37E" stroke-width="2"/>' +
+      '<rect x="40" y="18" width="20" height="13" rx="3" fill="#C9B37E"/><rect x="40" y="27" width="20" height="4" fill="#9C8650"/>' +
+      '<circle cx="50" cy="78" r="46" fill="' + t.c + '"/><circle cx="50" cy="78" r="46" fill="url(#' + g + ')"/>' +
+      '<ellipse cx="22" cy="66" rx="6" ry="13" fill="#fff" opacity=".3" transform="rotate(-24 22 66)"/>' +
+      '<text x="50" y="74" font-size="30" text-anchor="middle">' + t.e + '</text>' +
+      '<text x="50" y="106" font-size="' + (String(unten).length > 4 ? 17 : 22) + '" font-weight="900" fill="#fff" text-anchor="middle" font-family="Archivo W, Arial">' + esc(unten) + '</text>' +
+      (oben ? '<text x="50" y="12" font-size="11" fill="#FFC65A" text-anchor="middle">' + esc(oben) + '</text>' : '') + '</svg>';
+  }
+  function kette(teams) {
+    var draht = document.querySelector('#kette svg.draht');
+    var n = Math.max(teams.length, 1), d = 'M0 10', birnen = '';
+    for (var i = 0; i <= n; i++) {
+      var x = i * 1000 / n;
+      if (i > 0) d += ' Q' + (x - 500 / n) + ' 58 ' + x + ' 10';
+    }
+    var farben = ['#FFC65A', '#FF8A5B', '#7FD1FF', '#B8F28A', '#FFC65A', '#FF9ECF'];
+    for (var j = 0; j < n * 4; j++) {
+      var t = (j + .5) / (n * 4), seg = Math.floor(t * n), u = t * n - seg;
+      var x0 = seg * 1000 / n, x1 = (seg + 1) * 1000 / n, cx = (x0 + x1) / 2;
+      var bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, by = (1 - u) * (1 - u) * 10 + 2 * (1 - u) * u * 58 + u * u * 10;
+      if (u > .38 && u < .62) continue;
+      birnen += '<ellipse class="birne" style="animation-delay:' + (j % 5) * .45 + 's" cx="' + bx.toFixed(1) + '" cy="' + (by + 7).toFixed(1) + '" rx="4.2" ry="7" fill="' + farben[j % farben.length] + '"/>';
+    }
+    draht.innerHTML = '<path d="' + d + '" fill="none" stroke="#3A4F6E" stroke-width="2.4"/>' + birnen;
+  }
+  function kugelnZeigen(s) {
+    var teams = s ? s.teams : [];
+    var html = teams.map(function (t, i) {
+      var unten = t.punkte;
+      if (s.phase === 'lobby') unten = t.mitglieder;
+      else if (s.phase === 'frage') unten = t.beantwortet + '/' + t.mitglieder;
+      var unterzeile = s.phase === 'lobby' ? '<small>' + t.mitglieder + (t.mitglieder === 1 ? ' Handy' : ' Handys') + '</small>' : '';
+      return '<div class="kugel" data-team="' + t.id + '">' + kugelSvg(t, '', unten, i) + '<div class="tname">' + esc(t.name) + unterzeile + '</div><div class="chip"></div></div>';
+    }).join('');
+    if (kugelnEl.dataset.html !== html) { kugelnEl.innerHTML = html; kugelnEl.dataset.html = html; }
+    var anzahl = String(teams.length);
+    if (document.getElementById('kette').dataset.n !== anzahl) { kette(teams.length ? teams : [{}, {}, {}, {}, {}]); document.getElementById('kette').dataset.n = anzahl; }
+    document.getElementById('kette').classList.toggle('funkeln', !s || s.phase === 'lobby' || s.phase === 'ende' || s.phase === 'runde');
+  }
+  function punkteChips(ergebnis) {
+    if (!ergebnis) return;
+    Object.keys(ergebnis.teams).forEach(function (id) {
+      var chip = document.querySelector('.kugel[data-team="' + id + '"] .chip');
+      if (!chip) return;
+      chip.textContent = '+' + ergebnis.teams[id].punkte;
+      chip.classList.remove('an'); void chip.offsetWidth; chip.classList.add('an');
+    });
+  }
+
+  /* ---------- Startseite: Quiz anlegen ---------- */
+  function startseite() {
+    kugelnZeigen(null);
+    knoepfeEl.innerHTML = ''; tastenEl.textContent = '';
+    api('').then(function (info) {
+      var gemerkt = null;
+      try { gemerkt = JSON.parse(localStorage.getItem('quiz-letzter') || 'null'); } catch (e) { gemerkt = null; }
+      var anzahl = 5;
+      mitte.innerHTML = '<div class="start"><div><h1 class="titel">Weihnachts&shy;quiz</h1>' +
+        '<p class="unter" style="font-size:1.4em;max-width:22em">Teams spielen am Handy. Der Beamer zeigt Fragen, Zeit und Punkte. Niemand muss allein vor der Klasse antworten.</p>' +
+        (gemerkt && Date.now() - gemerkt.zeit < 12 * 3600 * 1000 ? '<p><a class="knopf" style="text-decoration:none;display:inline-block" href="/quiz/' + gemerkt.code + '?lehrer=' + TOKEN + '">Weiter mit dem Quiz ' + gemerkt.code.toUpperCase() + '</a></p>' : '') +
+        '</div><div class="einst"><h2>Wie viele Teams?</h2><div class="zahlen" id="zahlen">' +
+        [2, 3, 4, 5, 6].map(function (z) { return '<button type="button" aria-pressed="' + (z === anzahl) + '" data-z="' + z + '">' + z + '</button>'; }).join('') +
+        '</div><h2>Welche Runden?</h2><div id="runden">' + info.runden.map(function (r) {
+          return '<label><input type="checkbox" checked value="' + r.id + '"><span class="z">' + r.zeichen + '</span><span>' + esc(r.titel) + '</span><span class="n">' + r.fragen + ' Fragen</span></label>';
+        }).join('') + '</div><div class="summe" id="summe"></div><button class="knopf haupt" id="anlegen" type="button">Quiz anlegen</button></div></div>';
+      function summe() {
+        var ids = [].slice.call(document.querySelectorAll('#runden input:checked')).map(function (x) { return x.value; });
+        var min = 0;
+        info.runden.forEach(function (r) { if (ids.indexOf(r.id) >= 0) min += r.fragen * (r.dauer + 25) / 60 + .5; });
+        document.getElementById('summe').textContent = 'Etwa ' + Math.round(min + 4) + ' Minuten mit Teams bilden und Siegerehrung.';
+      }
+      summe();
+      document.getElementById('runden').addEventListener('change', summe);
+      document.getElementById('zahlen').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        anzahl = Number(b.dataset.z);
+        [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+      document.getElementById('anlegen').addEventListener('click', function () {
+        var ids = [].slice.call(document.querySelectorAll('#runden input:checked')).map(function (x) { return x.value; });
+        if (!ids.length) { meldung('Bitte mindestens eine Runde auswählen.'); return; }
+        this.disabled = true;
+        api('', { teams: anzahl, runden: ids }).then(function (j) {
+          try { localStorage.setItem('quiz-letzter', JSON.stringify({ code: j.code, zeit: Date.now() })); } catch (e) { /* egal */ }
+          location.href = '/quiz/' + j.code + '?lehrer=' + TOKEN;
+        }).catch(function (e) { meldung(e.message); document.getElementById('anlegen').disabled = false; });
+      });
+    }).catch(function (e) { mitte.innerHTML = '<p style="font-size:1.4em">' + esc(e.message) + '</p>'; });
+  }
+
+  /* ---------- Ansichten ---------- */
+  function qrHtml(text) {
+    if (typeof qrcode !== 'function') return '<p style="font-size:20px">QR-Code lädt nicht.</p>';
+    var qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    return qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  }
+  function lobby(s) {
+    var adr = location.origin + '/quiz/' + s.code;
+    var leer = s.spieler === 0;
+    return '<div class="lobby"><div class="qrkarte"><div class="qr">' + qrHtml(adr) + '</div><div class="code">' + s.code.toUpperCase() + '</div>' +
+      '<div class="adr">' + esc(location.host) + '/quiz/' + s.code + '</div></div><div><h1 class="titel">Weihnachts&shy;quiz</h1>' +
+      '<ol class="schritte"><li><span class="nr">1</span><span>QR-Code scannen.</span></li><li><span class="nr">2</span><span>Ein Team antippen. Ihr Tisch ist ein Team.</span></li>' +
+      '<li><span class="nr">3</span><span>Antworten am Handy antippen. Jede richtige Antwort bringt Ihrem Team Punkte.</span></li></ol>' +
+      '<p class="wer">' + (leer ? 'Noch niemand dabei.' : '<b>' + s.spieler + '</b> ' + (s.spieler === 1 ? 'Handy ist' : 'Handys sind') + ' dabei.') + ' ' + s.runden.length + ' Runden.</p></div></div>';
+  }
+  function rundenkarte(s) {
+    var r = s.runde;
+    return '<div class="rundenkarte"><div class="wievielte">Runde ' + r.nr + ' von ' + r.von + '</div><div class="zeichen">' + r.zeichen + '</div>' +
+      '<h1 class="titel">' + esc(r.titel) + '</h1><div class="regel">' + esc(r.regel) + '</div>' +
+      '<div class="hinweis">' + r.fragen + ' Fragen, je ' + r.dauer + ' Sekunden.</div></div>';
+  }
+  function tankSvg() {
+    var striche = '';
+    for (var i = 0; i <= 8; i++) {
+      var w = (-60 + i * 15) * Math.PI / 180, r1 = i % 2 ? 66 : 60;
+      striche += '<line x1="' + (100 + Math.sin(w) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(w) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(w) * 74).toFixed(1) +
+        '" y2="' + (100 - Math.cos(w) * 74).toFixed(1) + '" stroke="#5A7090" stroke-width="' + (i % 2 ? 2 : 4) + '" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="0 0 200 118" aria-hidden="true"><path d="M' + (100 + Math.sin(-Math.PI / 3) * 84).toFixed(1) + ' ' + (100 - Math.cos(-Math.PI / 3) * 84).toFixed(1) +
+      ' A84 84 0 0 1 ' + (100 + Math.sin(Math.PI / 3) * 84).toFixed(1) + ' ' + (100 - Math.cos(Math.PI / 3) * 84).toFixed(1) + '" fill="none" stroke="#24395A" stroke-width="10" stroke-linecap="round"/>' +
+      '<path id="tankrot" d="M' + (100 + Math.sin(-Math.PI / 3) * 84).toFixed(1) + ' ' + (100 - Math.cos(-Math.PI / 3) * 84).toFixed(1) + ' A84 84 0 0 1 ' +
+      (100 + Math.sin(-Math.PI / 3 + .35) * 84).toFixed(1) + ' ' + (100 - Math.cos(-Math.PI / 3 + .35) * 84).toFixed(1) + '" fill="none" stroke="#E2525C" stroke-width="10" stroke-linecap="round"/>' +
+      striche + '<text x="34" y="112" font-size="20" font-weight="900" fill="#A3B3C6" text-anchor="middle" font-family="Archivo W, Arial">E</text>' +
+      '<text x="166" y="112" font-size="20" font-weight="900" fill="#A3B3C6" text-anchor="middle" font-family="Archivo W, Arial">F</text>' +
+      '<g id="nadel" transform="rotate(60 100 100)"><line x1="100" y1="100" x2="100" y2="34" stroke="#FFC65A" stroke-width="5" stroke-linecap="round"/></g>' +
+      '<circle cx="100" cy="100" r="9" fill="#FFC65A"/></svg>';
+  }
+  function frageAnsicht(s) {
+    var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung';
+    var kopf = '<div class="kopf"><div><div class="ort">' + esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><h2>' + esc(f.text) + '</h2></div>' +
+      (aufg ? '' : '<div class="tank" id="tank">' + tankSvg() + '<div class="sek" id="sek"></div><div class="wort">TANKZEIT</div></div>') + '</div>';
+    var inhalt = '';
+    if (f.art === 'schaetzen') {
+      inhalt = aufg ? schaetzAuswertung(s) : '<div class="schaetzfeld"><div class="gross">🎯</div><div class="hinweis">Tippen Sie am Handy eine Zahl ein' + (f.einheit ? ' (in ' + esc(f.einheit) + ')' : '') + '.</div></div>';
+      return '<div class="frage' + (aufg ? ' aufgeloest' : '') + '">' + kopf + '<div class="inhalt">' + inhalt + '</div><div></div></div>';
+    }
+    var vert = (s.ergebnis && s.ergebnis.verteilung) || [];
+    var opts = '<div class="optionen' + (f.optionen.length === 2 ? ' zwei' : '') + '">' + f.optionen.map(function (o, i) {
+      var klasse = aufg ? (i === f.richtig ? ' richtig' : ' falsch') : '';
+      var bu = f.art === 'wahr' ? (i === 0 ? '👍' : '👎') : BU[i];
+      var farbe = f.art === 'wahr' ? (i === 0 ? 'var(--d)' : 'var(--a)') : FARBE[i];
+      return '<div class="platte' + klasse + '" style="--farbe:' + farbe + '"><span class="bu">' + bu + '</span><span>' + esc(o) + '</span>' +
+        '<span class="anz">' + (vert[i] || 0) + '×</span><span class="stempel">RICHTIG</span></div>';
+    }).join('') + '</div>';
+    var links = '';
+    if (f.emoji) links = '<div class="emoji">' + f.emoji + '</div>';
+    if (f.bild) links = '<div class="zoomrahmen"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '" style="transform-origin:' + f.bild.x + '% ' + f.bild.y + '%"></div>';
+    var erkl = '<div class="erklaerung">' + esc(f.info || '') + (f.quelle ? '<span class="quelle">Quelle: ' + esc(f.quelle) + '</span>' : '') + '</div>';
+    if (f.emoji || f.bild) inhalt = '<div class="inhalt mitbild">' + links + '<div>' + opts.replace('class="optionen', 'class="optionen eine') + erkl + '</div></div>';
+    else inhalt = '<div class="inhalt">' + opts + erkl + '</div>';
+    return '<div class="frage' + (aufg ? ' aufgeloest' : '') + '">' + kopf + inhalt + '</div>';
+  }
+  function schaetzAuswertung(s) {
+    var f = s.frage, e = s.ergebnis || { teams: {} };
+    var min = f.min != null ? f.min : 0, max = f.max != null ? f.max : f.wert * 2;
+    var tipps = s.teams.map(function (t) { return { t: t, x: e.teams[t.id] ? e.teams[t.id].tipp : null, er: e.teams[t.id] || {} }; });
+    tipps.forEach(function (x) { if (x.x != null) { min = Math.min(min, x.x); max = Math.max(max, x.x); } });
+    var X = function (v) { return 60 + (v - min) / ((max - min) || 1) * 880; };
+    var marken = '', i = 0;
+    tipps.filter(function (x) { return x.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (x) {
+      var y = 52 - (i++ % 2) * 30;
+      marken += '<g><line x1="' + X(x.x).toFixed(1) + '" y1="' + (y + 12) + '" x2="' + X(x.x).toFixed(1) + '" y2="96" stroke="' + x.t.c + '" stroke-width="3"/>' +
+        '<circle cx="' + X(x.x).toFixed(1) + '" cy="' + y + '" r="15" fill="' + x.t.c + '"/><text x="' + X(x.x).toFixed(1) + '" y="' + (y + 6) + '" font-size="16" text-anchor="middle">' + x.t.e + '</text></g>';
+    });
+    var svg = '<svg viewBox="0 0 1000 170" style="max-height:22vh"><line x1="60" y1="100" x2="940" y2="100" stroke="#5A7090" stroke-width="4" stroke-linecap="round"/>' +
+      '<text x="60" y="132" font-size="18" fill="#A3B3C6" text-anchor="middle" font-family="Archivo W, Arial">' + zahl(min) + '</text>' +
+      '<text x="940" y="132" font-size="18" fill="#A3B3C6" text-anchor="middle" font-family="Archivo W, Arial">' + zahl(max) + '</text>' + marken +
+      '<g><line x1="' + X(f.wert).toFixed(1) + '" y1="80" x2="' + X(f.wert).toFixed(1) + '" y2="120" stroke="#34B873" stroke-width="6"/>' +
+      '<text x="' + X(f.wert).toFixed(1) + '" y="158" font-size="28" font-weight="900" fill="#34B873" text-anchor="middle" font-family="Archivo W, Arial">' + zahl(f.wert) + ' ' + esc(f.einheit || '') + '</text></g></svg>';
+    var rang = tipps.slice().sort(function (a, b) { return (a.er.platz || 99) - (b.er.platz || 99); }).map(function (x) {
+      return '<div class="zeile" style="--farbe:' + x.t.c + '"><span class="kopfz">' + (x.er.platz ? x.er.platz + '. ' : '') + x.t.e + ' ' + esc(x.t.name) + '</span>' +
+        '<span class="tipp">' + (x.x != null ? 'Tipp: ' + zahl(x.x) : 'kein Tipp') + '</span><span class="p">+' + (x.er.punkte || 0) + '</span></div>';
+    }).join('');
+    return '<div><div class="zahlenstrahl">' + svg + '</div><div class="rangliste">' + rang + '</div><div class="erklaerung" style="display:block">' + esc(f.info || '') +
+      (f.quelle ? '<span class="quelle">Quelle: ' + esc(f.quelle) + '</span>' : '') + '</div></div>';
+  }
+  function standAnsicht(s, titel) {
+    var max = Math.max.apply(null, s.teams.map(function (t) { return t.punkte; }).concat([1]));
+    var sortiert = s.teams.slice().sort(function (a, b) { return b.punkte - a.punkte; });
+    return '<div class="stand"><h1 class="titel">' + titel + '</h1><div class="balken">' + sortiert.map(function (t, i) {
+      return '<div class="zeile" style="--farbe:' + t.c + '"><span class="platz">' + s.plaetze[t.id] + '.</span><span class="mini">' + kugelSvg(t, '', '', 'm' + i) + '</span>' +
+        '<span>' + esc(t.name) + '</span><span class="spur"><span class="fuell" data-w="' + (100 * Math.max(t.punkte, 0) / max).toFixed(1) + '"></span></span>' +
+        '<span class="pkt">' + t.punkte + '</span><span class="korr"><button type="button" data-team="' + t.id + '" data-d="-1" title="Einen Punkt abziehen">−1</button>' +
+        '<button type="button" data-team="' + t.id + '" data-d="1" title="Einen Punkt dazu">+1</button></span></div>';
+    }).join('') + '</div></div>';
+  }
+  function endeAnsicht(s) {
+    var sortiert = s.teams.slice().sort(function (a, b) { return b.punkte - a.punkte; });
+    var stufe = function (t, hoehe, verz) {
+      if (!t) return '<div class="stufe"></div>';
+      return '<div class="stufe"><div class="kl">' + kugelSvg(t, '', '', 'e' + t.id) + '</div><div class="name">' + esc(t.name) + '</div><div class="pk">' + t.punkte + ' Punkte</div>' +
+        '<div class="block" style="height:' + hoehe + 'vh;animation-delay:' + verz + 's">' + s.plaetze[t.id] + '</div></div>';
+    };
+    var rest = sortiert.slice(3).map(function (t) { return s.plaetze[t.id] + '. ' + t.e + ' ' + esc(t.name) + ': ' + t.punkte; }).join('&emsp;');
+    return '<div class="ende"><h1 class="titel">Siegerehrung</h1><div class="podest">' + stufe(sortiert[1], 14, .6) + stufe(sortiert[0], 20, 1.1) + stufe(sortiert[2], 9, .2) +
+      '</div><div><div class="rest">' + rest + '</div><div class="gruss">Frohe Weihnachten und einen guten Rutsch!</div></div></div>';
+  }
+
+  /* ---------- Zeichnen ---------- */
+  function zeichnen(s) {
+    var ansicht = s.phase + '|' + s.r + '|' + s.f + '|' + (s.phase === 'aufloesung' ? JSON.stringify(s.ergebnis) : '') +
+      (s.phase === 'lobby' ? '|' + s.spieler : '') + (s.phase === 'stand' || s.phase === 'ende' ? '|' + JSON.stringify(s.teams.map(function (t) { return t.punkte; })) : '');
+    kugelnZeigen(s);
+    var tasten = { lobby: '<b>→</b> Quiz starten', runde: '<b>→</b> erste Frage', frage: '<b>A</b> auflösen&emsp;<b>Z</b> 10 Sekunden mehr',
+      aufloesung: '<b>→</b> weiter', stand: '<b>→</b> ' + (s.r + 1 < s.runden.length ? 'nächste Runde' : 'Siegerehrung') + '&emsp;Punkte korrigieren: mit der Maus auf eine Zeile', ende: 'Frohe Weihnachten!' };
+    tastenEl.innerHTML = (tasten[s.phase] || '') + '&emsp;<b>B</b> schwarz&emsp;<b>F</b> Vollbild';
+    knoepfeEl.innerHTML = (s.phase === 'frage' ? '<button class="knopf" data-a="zeit" type="button">+10 Sek.</button><button class="knopf" data-a="aufloesen" type="button">Auflösen</button>' : '') +
+      (['runde', 'frage', 'aufloesung'].indexOf(s.phase) >= 0 ? '<button class="knopf" data-a="ueberspringen" type="button">Runde beenden</button>' : '') +
+      (s.phase !== 'ende' ? '<button class="knopf haupt" data-a="weiter" type="button">Weiter</button>' : '<button class="knopf" data-a="neu" type="button">Noch einmal spielen</button>');
+    if (ansicht === letzteAnsicht) return;
+    var vorher = letzteAnsicht; letzteAnsicht = ansicht;
+    if (s.phase === 'lobby') mitte.innerHTML = lobby(s);
+    else if (s.phase === 'runde') mitte.innerHTML = rundenkarte(s);
+    else if (s.phase === 'frage' || s.phase === 'aufloesung') {
+      var gleicheFrage = vorher.split('|').slice(0, 3).join('|') === ansicht.split('|').slice(0, 3).join('|');
+      if (!(s.phase === 'frage' && gleicheFrage)) mitte.innerHTML = frageAnsicht(s);
+      if (s.phase === 'aufloesung' && vorher.indexOf('aufloesung|' + s.r + '|' + s.f + '|') !== 0) punkteChips(s.ergebnis);
+      if (s.phase === 'aufloesung' && s.frage.bild) { var img = document.getElementById('zoombild'); if (img) img.style.transform = 'scale(1)'; }
+    } else if (s.phase === 'stand') {
+      mitte.innerHTML = standAnsicht(s, s.r + 1 < s.runden.length ? 'Zwischenstand nach Runde ' + (s.r + 1) : 'Stand vor der Siegerehrung');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { [].forEach.call(document.querySelectorAll('.fuell'), function (x) { x.style.width = x.dataset.w + '%'; }); }); });
+    } else if (s.phase === 'ende') mitte.innerHTML = endeAnsicht(s);
+    schnee(s.phase === 'ende' || s.phase === 'lobby');
+  }
+
+  /* ---------- Zeit, Tankanzeige, Zoom, automatisches Auflösen ---------- */
+  function takt() {
+    requestAnimationFrame(takt);
+    var s = stand;
+    if (!s || s.phase !== 'frage') return;
+    var rest = (s.start + s.dauer - (Date.now() + versatz)) / 1000;
+    var anteil = Math.max(0, Math.min(1, rest / (s.dauer / 1000)));
+    var nadel = document.getElementById('nadel'), sek = document.getElementById('sek'), tank = document.getElementById('tank');
+    if (nadel) nadel.setAttribute('transform', 'rotate(' + (-60 + 120 * anteil).toFixed(2) + ' 100 100)');
+    if (sek) sek.textContent = Math.max(0, Math.ceil(rest));
+    if (tank) tank.classList.toggle('knapp', rest <= 5);
+    var img = document.getElementById('zoombild');
+    if (img && s.frage.bild) {
+      var z = s.frage.bild.zoom, verlauf = 1 - anteil, faktor = 1 + (z - 1) * Math.pow(1 - verlauf, 1.6);
+      img.style.transform = 'scale(' + faktor.toFixed(3) + ')';
+    }
+    var schluessel = s.r + '|' + s.f;
+    if (rest <= -0.3 && aufloesenGesendet !== schluessel) { aufloesenGesendet = schluessel; steuer('aufloesen'); }
+  }
+
+  function steuer(aktion, extra) {
+    var s = stand; if (!s) return;
+    var body = Object.assign({ aktion: aktion, von: { phase: s.phase, r: s.r, f: s.f } }, extra || {});
+    return api('/' + CODE + '/steuer', body).then(neuerStand).catch(function (e) { meldung(e.message); });
+  }
+  function neuerStand(s) {
+    versatz = s.jetzt - Date.now();
+    stand = s;
+    zeichnen(s);
+    // Alle haben geantwortet: kurz warten, dann auflösen (der Zeitgeber startet einmal je Frage)
+    if (s.phase === 'frage' && s.spieler > 0 && s.antworten >= s.spieler) {
+      var schluessel = s.r + '|' + s.f;
+      if (alleFuer !== schluessel) {
+        alleFuer = schluessel; clearTimeout(alleTimer);
+        alleTimer = setTimeout(function () {
+          if (stand && stand.phase === 'frage' && stand.r + '|' + stand.f === schluessel && aufloesenGesendet !== schluessel) { aufloesenGesendet = schluessel; steuer('aufloesen'); }
+        }, 1500);
+      }
+    }
+  }
+  function abfragen() {
+    api('/' + CODE + '/lehrer').then(neuerStand).catch(function (e) {
+      if (e.status === 404) { mitte.innerHTML = '<p style="font-size:1.5em">Dieses Quiz gibt es nicht mehr. <a style="color:#FFC65A" href="/quiz?lehrer=' + TOKEN + '">Neues Quiz anlegen</a></p>'; clearInterval(abfragen.t); }
+    });
+  }
+
+  /* ---------- Schnee für Lobby und Siegerehrung ---------- */
+  var schneeAn = false, flocken = [];
+  function schnee(an) {
+    var c = document.getElementById('schnee');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) an = false;
+    if (an === schneeAn) return;
+    schneeAn = an; c.style.display = an ? 'block' : 'none';
+    if (!an) return;
+    var ctx = c.getContext('2d');
+    function groesse() { c.width = innerWidth; c.height = innerHeight; }
+    groesse(); addEventListener('resize', groesse);
+    flocken = []; for (var i = 0; i < 90; i++) flocken.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .9, w: Math.random() * 6 });
+    (function fallen() {
+      if (!schneeAn) return;
+      ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = 'rgba(255,255,255,.8)';
+      flocken.forEach(function (f) { f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4; if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); });
+      requestAnimationFrame(fallen);
+    })();
+  }
+
+  /* ---------- Bedienung ---------- */
+  knoepfeEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === 'neu') { if (confirm('Alle Antworten und Punkte löschen und neu beginnen? Die Teams bleiben.')) steuer('neu'); return; }
+    steuer(b.dataset.a);
+  });
+  mitte.addEventListener('click', function (e) {
+    var b = e.target.closest('.korr button'); if (!b) return;
+    steuer('punkte', { team: b.dataset.team, delta: Number(b.dataset.d) });
+  });
+  addEventListener('keydown', function (e) {
+    if (!CODE || e.target.closest('input, textarea')) return;
+    var schwarz = document.getElementById('schwarz');
+    if (e.key === 'b' || e.key === 'B' || e.key === '.') { schwarz.style.display = schwarz.style.display === 'block' ? 'none' : 'block'; return; }
+    if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); return; }
+    if (!stand) return;
+    if (['ArrowRight', ' ', 'Enter', 'PageDown'].indexOf(e.key) >= 0) { e.preventDefault(); if (stand.phase !== 'ende') steuer('weiter'); }
+    else if (['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); if (['runde', 'ende'].indexOf(stand.phase) >= 0) steuer('zurueck'); }
+    else if ((e.key === 'a' || e.key === 'A') && stand.phase === 'frage') steuer('aufloesen');
+    else if ((e.key === 'z' || e.key === 'Z') && stand.phase === 'frage') steuer('zeit');
+  });
+
+  if (!CODE) { startseite(); return; }
+  try { localStorage.setItem('quiz-letzter', JSON.stringify({ code: CODE, zeit: Date.now() })); } catch (e) { /* egal */ }
+  abfragen(); abfragen.t = setInterval(abfragen, 800);
+  requestAnimationFrame(takt);
+})();
+</script>
+</body>
+</html>

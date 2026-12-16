@@ -160,6 +160,20 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 `rueckblick.ts`, Seiten in `public/rueckblick/`; Schrift, Songs und Cover kommen aus `public/steckbrief/` und
 `public/soundtrack/`.
 
+## Weihnachtsquiz (Teams am Handy, Fragen und Punkte am Beamer)
+| Wer | Adresse |
+|---|---|
+| Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Teams und Runden wählen, „Quiz anlegen“ |
+| Klasse (QR-Code) | `/quiz/<code>` am Handy, Team antippen, Antworten antippen |
+
+Teamquiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Sechs Runden: Stimmt das?,
+Emoji-Kino, Spritpreise im Rückblick, Was ist das? (Bild zoomt heraus, Noto Emoji, Apache 2.0), Werkstatt im Winter und
+Schätzen als Finale. Bei Auswahlfragen bekommt jedes Team bis zu 10 Punkte, anteilig nach den richtigen Antworten seiner
+Mitglieder; beim Schätzen zählt der Median des Teams, das nächste Team bekommt 15 Punkte. Die Zeit läuft als Tankanzeige,
+der Beamer löst auf, sobald alle geantwortet haben oder die Zeit um ist. Tasten am Beamer: → oder Leertaste weiter,
+A auflösen, Z zehn Sekunden mehr, B schwarz, F Vollbild; Punkte lassen sich im Zwischenstand von Hand korrigieren.
+Fragen, Erklärungen und Quellen stehen in `quiz.ts` (`RUNDEN`). Keine Namen, alles läuft nach 12 Stunden ab.
+
 ## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
 | Wer | Adresse |
 |---|---|

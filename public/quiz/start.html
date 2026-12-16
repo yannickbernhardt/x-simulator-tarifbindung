@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1A2B">
+<title>Weihnachtsquiz</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: "Archivo W"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #0E1A2B; color: #F2F5F9; }
+body { font-family: "Archivo W", -apple-system, "Segoe UI", Roboto, sans-serif; display: grid; place-items: center; padding: 24px 16px; min-height: 100vh; }
+main { width: 100%; max-width: 420px; }
+h1 { font-size: 34px; font-weight: 900; margin: 0 0 8px; font-variation-settings: "wdth" 115; font-stretch: 115%; }
+p { color: #A3B3C6; margin: 0 0 18px; }
+input { width: 100%; font: inherit; font-size: 34px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; text-align: center; padding: 12px;
+  border-radius: 14px; border: 3px solid #2E4566; background: #F4F6F8; color: #0E1A2B; }
+input:focus { outline: none; border-color: #FFC65A; }
+button { width: 100%; margin-top: 12px; min-height: 58px; border: none; border-radius: 14px; background: #FFC65A; color: #0E1A2B; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weihnachtsquiz</h1>
+  <p>Geben Sie den Code vom Beamer ein. Er hat vier Zeichen.</p>
+  <form id="f"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Code vom Beamer"><button type="submit">Mitspielen</button></form>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var c = document.getElementById('c').value.trim().toLowerCase();
+  if (/^[a-z0-9]{4}$/.test(c)) location.href = '/quiz/' + c;
+});
+</script>
+</body>
+</html>

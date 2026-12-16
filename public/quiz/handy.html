@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1A2B">
+<title>Weihnachtsquiz</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: "Archivo W"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+:root { --nacht: #0E1A2B; --nacht2: #15263D; --nacht3: #1D3150; --schnee: #F2F5F9; --nebel: #A3B3C6; --licht: #FFC65A;
+  --gut: #34B873; --schlecht: #E2525C; --platte: #F4F6F8; --tinte: #0E1A2B; --a: #D8343F; --b: #2F6FDB; --c: #DDA11B; --d: #2C9A5F; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: var(--nacht); color: var(--schnee); }
+body { font-family: "Archivo W", -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.35;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; }
+.kopf { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 14px; }
+.kopf .k { width: 44px; flex: none; }
+.kopf .k svg { width: 100%; display: block; }
+.kopf .wer { font-weight: 800; font-size: 17px; }
+.kopf .wer small { display: block; font-weight: 500; color: var(--nebel); font-size: 13px; }
+.kopf .uhr { margin-left: auto; font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--licht); }
+.kopf .uhr.knapp { color: var(--schlecht); }
+h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; font-variation-settings: "wdth" 115; font-stretch: 115%; }
+.leise { color: var(--nebel); }
+.gross { font-size: 64px; line-height: 1; margin: 18px 0 8px; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.teamknopf { background: var(--nacht2); border: 2px solid #243B5C; border-radius: 18px; padding: 10px 8px 12px; cursor: pointer; text-align: center; }
+.teamknopf svg { width: 62%; display: block; margin: 0 auto 2px; }
+.teamknopf b { font-size: 18px; }
+.teamknopf:active { transform: scale(.97); }
+.frage { font-size: 21px; font-weight: 800; margin: 4px 0 14px; line-height: 1.2; }
+.ort { color: var(--licht); font-weight: 800; font-size: 14px; letter-spacing: .02em; }
+.optionen { display: grid; gap: 12px; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; background: var(--platte); color: var(--tinte);
+  border: none; border-left: 10px solid var(--farbe); border-radius: 14px; padding: 10px 14px 10px 10px; font-size: 19px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.opt .bu { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 900; }
+.opt:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.opt.gewaehlt { outline: 4px solid var(--licht); outline-offset: 3px; }
+.optionen.zwei .opt { min-height: 96px; font-size: 24px; }
+.zahlrein { display: grid; gap: 12px; }
+.zahlrein input { width: 100%; font: inherit; font-size: 34px; font-weight: 900; text-align: center; padding: 14px; border-radius: 14px; border: 3px solid #2E4566;
+  background: var(--platte); color: var(--tinte); }
+.zahlrein input:focus { outline: none; border-color: var(--licht); }
+.senden { width: 100%; min-height: 60px; border: none; border-radius: 14px; background: var(--licht); color: var(--tinte); font-size: 21px; font-weight: 900; cursor: pointer; }
+.senden:disabled { opacity: .5; }
+.karte { background: var(--nacht2); border: 1px solid #243B5C; border-radius: 18px; padding: 16px; margin-top: 12px; }
+.ergebnis { border-radius: 18px; padding: 18px 16px; margin-top: 6px; }
+.ergebnis.gut { background: rgba(52, 184, 115, .16); border: 2px solid var(--gut); }
+.ergebnis.schlecht { background: rgba(226, 82, 92, .14); border: 2px solid var(--schlecht); }
+.ergebnis .gross { margin: 0 0 6px; font-size: 46px; }
+.ergebnis b { font-size: 22px; }
+.liste { display: grid; gap: 8px; margin-top: 10px; }
+.liste .z { display: grid; grid-template-columns: 2em 1.6em 1fr auto; gap: 8px; align-items: center; background: var(--nacht2); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.liste .z.ich { outline: 2px solid var(--licht); }
+.fehler { background: var(--schlecht); color: #fff; border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-weight: 700; display: none; }
+.wechsel { background: none; border: none; color: var(--nebel); text-decoration: underline; margin-top: 14px; padding: 8px 0; cursor: pointer; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="kopf" class="kopf"></div>
+<main id="inhalt"><p class="leise">Lädt …</p></main>
+<div id="fehler" class="fehler" role="alert"></div>
+<script>
+(function () {
+  'use strict';
+  var CODE = (location.pathname.match(/^\/quiz\/([a-z0-9]{4})\/?$/) || [])[1] || '';
+  var SCHLUESSEL = 'quiz-' + CODE;
+  var BU = ['A', 'B', 'C', 'D'], FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
+  var inhalt = document.getElementById('inhalt'), kopfEl = document.getElementById('kopf'), fehlerEl = document.getElementById('fehler');
+  var z = null, letzterSchluessel = '', versatz = 0, sendet = false, wechseln = false;
+
+  function neuePid() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var b = crypto.getRandomValues(new Uint8Array(12)); for (var i = 0; i < 12; i++) s += a[b[i] % a.length]; return s; }
+  var daten = null;
+  try { daten = JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { daten = null; }
+  if (!daten || !/^[a-z0-9]{12}$/.test(daten.pid || '')) daten = { pid: neuePid() };
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); } catch (e) { /* ohne Speicher geht es auch, nur ohne Wiedererkennen */ }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x) { return Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
+  function fehler(t) { fehlerEl.textContent = t; fehlerEl.style.display = t ? 'block' : 'none'; }
+  function kugel(t) {
+    return '<svg viewBox="0 0 100 118" aria-hidden="true"><rect x="40" y="4" width="20" height="13" rx="3" fill="#C9B37E"/>' +
+      '<circle cx="50" cy="64" r="46" fill="' + t.c + '"/><ellipse cx="33" cy="44" rx="9" ry="15" fill="#fff" opacity=".28" transform="rotate(-32 33 44)"/>' +
+      '<text x="50" y="78" font-size="40" text-anchor="middle">' + t.e + '</text></svg>';
+  }
+  function post(aktion, body) {
+    body.pid = daten.pid;
+    return fetch('/api/quiz/' + CODE + '/' + aktion, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.'); return j; }); });
+  }
+  function meinTeam() { return z && z.team ? z.teams.filter(function (t) { return t.id === z.team; })[0] : null; }
+
+  function kopf() {
+    var t = meinTeam();
+    var uhr = z && z.phase === 'frage' ? '<span class="uhr" id="uhr"></span>' : '';
+    kopfEl.innerHTML = t ? '<span class="k">' + kugel(t) + '</span><span class="wer">Team ' + esc(t.name) + '<small>Weihnachtsquiz</small></span>' + uhr
+      : '<span class="wer">Weihnachtsquiz<small>Code ' + CODE.toUpperCase() + '</small></span>' + uhr;
+  }
+
+  function teamwahl() {
+    return '<h1>Wählen Sie Ihr Team</h1><p class="leise">Ihr Tisch ist ein Team. Tippen Sie Ihr Team an.</p><div class="teams">' + z.teams.map(function (t) {
+      return '<button class="teamknopf" type="button" data-team="' + t.id + '">' + kugel(t) + '<b>' + esc(t.name) + '</b></button>';
+    }).join('') + '</div>';
+  }
+  function frageAnsicht() {
+    var f = z.frage;
+    var kopfzeile = '<div class="ort">' + esc(z.runde.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><div class="frage">' + esc(f.text) + '</div>';
+    if (z.meine !== null && z.meine !== undefined) {
+      var gewaehlt = f.art === 'schaetzen' ? zahl(z.meine) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[z.meine]);
+      return kopfzeile + '<div class="karte"><div class="gross">✓</div><b>Gespeichert: ' + gewaehlt + '</b><p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
+    }
+    if (f.art === 'schaetzen') {
+      return kopfzeile + '<form class="zahlrein" id="schaetzen"><input id="zahl" type="text" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Ihre Schätzung' + (f.einheit ? ' in ' + esc(f.einheit) : '') + '">' +
+        (f.einheit ? '<div class="leise" style="text-align:center">in ' + esc(f.einheit) + '</div>' : '') + '<button class="senden" type="submit">Schätzung senden</button></form>';
+    }
+    if (f.emoji) kopfzeile += '<div style="font-size:44px;text-align:center;margin:-4px 0 12px;letter-spacing:.06em">' + f.emoji + '</div>';
+    return kopfzeile + '<div class="optionen' + (f.optionen.length === 2 ? ' zwei' : '') + '">' + f.optionen.map(function (o, i) {
+      var bu = f.art === 'wahr' ? (i === 0 ? '👍' : '👎') : BU[i];
+      var farbe = f.art === 'wahr' ? (i === 0 ? 'var(--d)' : 'var(--a)') : FARBE[i];
+      return '<button class="opt" type="button" data-w="' + i + '" style="--farbe:' + farbe + '"><span class="bu">' + bu + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function aufloesung() {
+    var f = z.frage, e = z.ergebnis || {};
+    var team = meinTeam();
+    if (f.art === 'schaetzen') {
+      var platz = e.platz ? 'Platz ' + e.platz + ' bei dieser Frage.' : 'Ihr Team hat nichts geschätzt.';
+      return '<div class="ort">' + esc(z.runde.titel) + '</div><div class="frage">' + esc(f.text) + '</div><div class="ergebnis ' + (e.platz === 1 ? 'gut' : 'schlecht') + '">' +
+        '<div class="gross">🎯</div><b>Richtig: ' + zahl(f.wert) + ' ' + esc(f.einheit || '') + '</b><p>Tipp von Team ' + esc(team ? team.name : '') + ': ' + (e.tipp != null ? zahl(e.tipp) : '–') + '. ' + platz + '</p>' +
+        '<p><b>+' + (e.punkte || 0) + ' Punkte</b> für Ihr Team</p></div>';
+    }
+    var hatte = z.meine !== null && z.meine !== undefined;
+    var richtig = hatte && z.meine === f.richtig;
+    return '<div class="ort">' + esc(z.runde.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><div class="frage">' + esc(f.text) + '</div>' +
+      '<div class="ergebnis ' + (richtig ? 'gut' : 'schlecht') + '"><div class="gross">' + (richtig ? '🎉' : (hatte ? '🙈' : '⏰')) + '</div>' +
+      '<b>' + (richtig ? 'Richtig!' : (hatte ? 'Leider falsch.' : 'Keine Antwort.')) + '</b>' +
+      (richtig ? '' : '<p>Richtig ist: <b>' + esc(f.optionen[f.richtig]) + '</b></p>') +
+      '<p>' + (e.n ? e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.' : '') + ' <b>+' + (e.punkte || 0) + ' Punkte</b></p></div>' +
+      (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '');
+  }
+  function rangliste() {
+    var sortiert = z.teams.slice().sort(function (a, b) { return b.punkte - a.punkte; });
+    return '<div class="liste">' + sortiert.map(function (t) {
+      return '<div class="z' + (t.id === z.team ? ' ich' : '') + '"><span>' + z.plaetze[t.id] + '.</span><span>' + t.e + '</span><span>' + esc(t.name) + '</span><span>' + t.punkte + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function zeichnen() {
+    kopf();
+    if (!z) return;
+    var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, z.team, z.meine, wechseln, z.phase === 'stand' || z.phase === 'ende' ? JSON.stringify(z.plaetze) : ''].join('|');
+    if (schluessel === letzterSchluessel) return;
+    letzterSchluessel = schluessel;
+    var team = meinTeam();
+    if ((!z.team || wechseln) && z.phase !== 'ende') { inhalt.innerHTML = teamwahl(); return; }
+    if (z.phase === 'lobby') {
+      inhalt.innerHTML = '<div class="gross">' + team.e + '</div><h1>Sie sind im Team ' + esc(team.name) + '.</h1><p class="leise">Gleich geht es los. Schauen Sie zum Beamer.</p>' +
+        '<button class="wechsel" type="button" id="wechsel">Falsches Team? Team wechseln</button>';
+    } else if (z.phase === 'runde') {
+      inhalt.innerHTML = '<div class="ort">Runde ' + z.runde.nr + ' von ' + z.runde.von + '</div><div class="gross">' + z.runde.zeichen + '</div><h1>' + esc(z.runde.titel) + '</h1><p>' + esc(z.runde.regel) + '</p><p class="leise">Gleich kommt die erste Frage.</p>';
+    } else if (z.phase === 'frage') {
+      inhalt.innerHTML = frageAnsicht();
+      var feld = document.getElementById('zahl'); if (feld) feld.focus();
+    } else if (z.phase === 'aufloesung') {
+      inhalt.innerHTML = aufloesung();
+    } else if (z.phase === 'stand') {
+      inhalt.innerHTML = '<h1>Ihr Team ist auf Platz ' + z.plaetze[z.team] + '.</h1><p class="leise">Zwischenstand nach Runde ' + z.runde.nr + '.' + (z.plaetze[z.team] > 1 ? ' Noch ist alles drin.' : ' Weiter so!') + '</p>' + rangliste();
+    } else if (z.phase === 'ende') {
+      var p = z.team ? z.plaetze[z.team] : null;
+      inhalt.innerHTML = '<div class="gross">' + (p === 1 ? '🏆' : '🎄') + '</div><h1>' + (p === 1 ? 'Ihr Team hat gewonnen!' : (p ? 'Ihr Team ist auf Platz ' + p + '.' : 'Das Quiz ist vorbei.')) + '</h1>' +
+        '<p>Frohe Weihnachten und einen guten Rutsch!</p>' + rangliste();
+    }
+  }
+
+  function uhr() {
+    var el = document.getElementById('uhr');
+    if (!el || !z || z.phase !== 'frage') return;
+    var rest = Math.max(0, Math.ceil((z.start + z.dauer - (Date.now() + versatz)) / 1000));
+    el.textContent = rest;
+    el.classList.toggle('knapp', rest <= 5);
+  }
+
+  function abfragen() {
+    fetch('/api/quiz/' + CODE + '/zustand?pid=' + daten.pid, { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Fehler'); return j; }); })
+      .then(function (j) {
+        versatz = j.jetzt - Date.now();
+        if (sendet) return;
+        z = j; zeichnen(); uhr();
+        if (fehlerEl.textContent === 'Keine Verbindung. Die Seite versucht es weiter.') fehler('');
+      })
+      .catch(function (e) {
+        if (/gibt es nicht/.test(e.message)) { inhalt.innerHTML = '<h1>Quiz nicht gefunden</h1><p class="leise">' + esc(e.message) + '</p>'; clearInterval(abfragen.t); return; }
+        fehler('Keine Verbindung. Die Seite versucht es weiter.');
+      });
+  }
+
+  inhalt.addEventListener('click', function (e) {
+    var t = e.target.closest('.teamknopf');
+    if (t) {
+      fehler('');
+      post('team', { team: t.dataset.team }).then(function () { wechseln = false; letzterSchluessel = ''; abfragen(); }).catch(function (err) { fehler(err.message); });
+      return;
+    }
+    if (e.target.closest('#wechsel')) { wechseln = true; letzterSchluessel = ''; zeichnen(); return; }
+    var o = e.target.closest('.opt');
+    if (o && !sendet) {
+      sendet = true; fehler('');
+      o.classList.add('gewaehlt');
+      if (navigator.vibrate) navigator.vibrate(25);
+      var w = Number(o.dataset.w);
+      post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
+        .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
+    }
+  });
+  inhalt.addEventListener('submit', function (e) {
+    if (e.target.id !== 'schaetzen') return;
+    e.preventDefault();
+    var roh = document.getElementById('zahl').value.trim().replace(/\s|\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    var w = Number(roh);
+    if (!roh || !isFinite(w) || w < 0) { fehler('Bitte eine Zahl eingeben, zum Beispiel 25 oder 2,5.'); return; }
+    if (sendet) return;
+    sendet = true; fehler('');
+    post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
+      .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
+  });
+
+  if (!CODE) { inhalt.innerHTML = '<h1>Kein Code</h1><p>Bitte den QR-Code am Beamer scannen.</p>'; return; }
+  abfragen(); abfragen.t = setInterval(abfragen, 1000);
+  setInterval(uhr, 250);
+})();
+</script>
+</body>
+</html>

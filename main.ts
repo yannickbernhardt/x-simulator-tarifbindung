@@ -14,6 +14,7 @@ import { preisRoute } from "./preis.ts";
 import { steckbriefRoute } from "./steckbrief.ts";
 import { soundtrackRoute } from "./soundtrack.ts";
 import { rueckblickRoute } from "./rueckblick.ts";
+import { quizRoute } from "./quiz.ts";
 import { duoRoute } from "./duo.ts";
 
 const LEHRER_TOKEN = Deno.env.get("LEHRER_TOKEN") ?? "";
@@ -1133,6 +1134,10 @@ Deno.serve({ port: PORT }, async (req: Request) => {
   const rueckblick = await rueckblickRoute(req, url, pfad, lehrer, kv, { statisch, json, fehler, leseBody, kvFehlt: kvFehltAntwort });
   if (rueckblick) return rueckblick;
 
+  /* ================= Weihnachtsquiz: Teams am Handy, Fragen und Punkte am Beamer (/quiz) ================= */
+  const quiz = await quizRoute(req, url, pfad, lehrer, kv, { statisch, json, fehler, leseBody, kvFehlt: kvFehltAntwort });
+  if (quiz) return quiz;
+
   /* ================= Duo für die Selbstversuche: zwei Handys, zwei Fassungen, gemeinsamer Start (/api/duo) ================= */
   const duo = await duoRoute(req, url, pfad, kv, { json, fehler, leseBody, kvFehlt: kvFehltAntwort });
   if (duo) return duo;
@@ -1633,7 +1638,7 @@ Deno.serve({ port: PORT }, async (req: Request) => {
 
   /* Lehrer-Link mit falschem oder fehlendem Token: sagen, woran es liegt,
      statt stillschweigend die Schülerseite zu zeigen */
-  if (url.searchParams.has("lehrer") && !lehrer && (pfad === "/" || pfad.startsWith("/r/") || /^\/(rolle|gruppen|preis|steckbrief|soundtrack|rueckblick)(\/[A-Za-z0-9]{4})?\/?$/.test(pfad))) {
+  if (url.searchParams.has("lehrer") && !lehrer && (pfad === "/" || pfad.startsWith("/r/") || /^\/(rolle|gruppen|preis|steckbrief|soundtrack|rueckblick|quiz)(\/[A-Za-z0-9]{4})?\/?$/.test(pfad))) {
     const grund = !LEHRER_TOKEN
       ? "Auf dem Server ist <b>kein LEHRER_TOKEN</b> eingetragen. In der Deno-Console unter <i>Settings → Environment Variables</i> anlegen – für <b>Production</b> – und danach neu deployen."
       : diagnose(url);
