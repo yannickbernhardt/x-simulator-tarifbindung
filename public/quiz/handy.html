@@ -59,6 +59,71 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
 .liste .z.ich { outline: 2px solid var(--licht); }
 .fehler { background: var(--schlecht); color: #fff; border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-weight: 700; display: none; }
 .wechsel { background: none; border: none; color: var(--nebel); text-decoration: underline; margin-top: 14px; padding: 8px 0; cursor: pointer; font-size: 15px; }
+.klein { font-size: 15px; }
+/* Zoom-Rätsel auch am Handy */
+.zoombox { width: min(48vw, 200px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: #fff; position: relative; }
+.zoombox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .25s linear; }
+.zoombox.klein { width: 120px; margin: 12px 0 0; }
+/* Argumente-TÜV: ein Post nach dem anderen */
+.fort { display: flex; gap: 6px; margin: 0 0 6px; }
+.fort i { flex: 1; height: 7px; border-radius: 4px; background: #2E4566; }
+.fort i.an { background: var(--licht); }
+.fort i.jetzt { outline: 2px solid var(--schnee); outline-offset: 1px; }
+.post { background: var(--platte); color: var(--tinte); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 5px 0 rgba(0,0,0,.3); margin-top: 8px; }
+.post .pk { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 800; }
+.post .av { width: 34px; height: 34px; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center; font-weight: 900; }
+.post p { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.urteilknoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.uk { min-height: 88px; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.3);
+  display: grid; place-items: center; align-content: center; gap: 2px; }
+.uk span { font-size: 30px; line-height: 1; }
+.uk.ja { background: #23A060; } .uk.nein { background: var(--schlecht); }
+.uk:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.uk.gewaehlt { outline: 4px solid var(--licht); outline-offset: 3px; }
+/* Zeitstrahl: der Reihe nach antippen */
+.reihe { display: grid; gap: 10px; margin-top: 8px; }
+.rk { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; text-align: left; background: var(--platte); color: var(--tinte); border: none;
+  border-radius: 14px; padding: 9px 14px 9px 10px; font-size: 18px; font-weight: 800; line-height: 1.2; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.rk .nrb { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px dashed #9AA8B8; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
+.rk.an { background: #FFF4DC; }
+.rk.an .nrb { border: none; background: var(--licht); color: var(--tinte); }
+.reihe + .senden { margin-top: 14px; }
+/* Der Sende-Knopf bleibt unten sichtbar, auch wenn die Karten länger sind als der Bildschirm */
+#spiel .senden { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 -10px 24px 4px var(--nacht); }
+#spiel .senden:disabled { opacity: 1; background: #34465F; color: #B7C4D4; }
+/* 2,11 Euro: Regler wie im Spiel „Wohin gehen 2,11 Euro?“ */
+.saeule { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; background: #08111D; border: 4px solid #2C4A60; border-radius: 14px; padding: 8px 14px; color: #CFE6F5; font-size: 15px; }
+.saeule b { font-size: 34px; color: var(--licht); font-variant-numeric: tabular-nums; }
+.stapel { display: flex; height: 40px; border-radius: 10px; overflow: hidden; background: #2E4566; margin: 12px 0; }
+.stapel div { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; min-width: 0; overflow: hidden; white-space: nowrap; flex: 1 1 0; }
+.topf { background: var(--nacht2); border: 1px solid #243B5C; border-left: 8px solid var(--f); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.topf .tk { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topf .tk b { font-size: 19px; }
+.topf .tk small { display: block; color: var(--nebel); font-size: 13px; font-weight: 500; }
+.topf .tw { font-size: 26px; font-weight: 900; color: var(--f); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.regler { display: grid; grid-template-columns: 46px 1fr 46px; gap: 8px; align-items: center; margin-top: 6px; }
+.regler button { height: 46px; border-radius: 12px; border: 1px solid #2E4566; background: var(--nacht3); font-size: 24px; font-weight: 800; cursor: pointer; }
+.regler input { width: 100%; height: 34px; margin: 0; accent-color: var(--f); }
+/* Gespeichert und Auflösung der Minispiele */
+.gz { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #243B5C; }
+.gl { margin: 8px 0 0; padding-left: 1.4em; }
+.gl li { padding: 3px 0; }
+.pliste { display: grid; gap: 10px; margin-top: 12px; }
+.pz { background: var(--nacht2); border: 1px solid #243B5C; border-radius: 14px; padding: 10px 12px; }
+.pz .pzk { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pz p { margin: 6px 0 0; color: var(--nebel); font-size: 16px; }
+.tag { font-size: 14px; font-weight: 900; border-radius: 999px; padding: 2px 10px; color: #fff; }
+.tag.ok { background: #23A060; } .tag.nein { background: var(--schlecht); }
+.du { margin-left: auto; font-weight: 800; font-size: 15px; }
+.du.ja { color: var(--gut); } .du.nein { color: var(--schlecht); }
+.zliste { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: z; display: grid; gap: 8px; }
+.zliste li { counter-increment: z; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; background: var(--nacht2); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.zliste li::before { content: counter(z); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--licht); color: var(--tinte); display: grid; place-items: center; font-weight: 900; }
+.zliste .d { color: var(--licht); font-size: 14px; font-weight: 800; }
+.ttab { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 18px; }
+.ttab th { text-align: right; color: var(--nebel); font-weight: 600; font-size: 14px; padding: 4px 6px; }
+.ttab td { padding: 8px 6px; border-top: 1px solid #243B5C; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.ttab td:first-child { text-align: left; }
 </style>
 </head>
 <body>
@@ -107,27 +172,156 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       return '<button class="teamknopf" type="button" data-team="' + t.id + '">' + kugel(t) + '<b>' + esc(t.name) + '</b></button>';
     }).join('') + '</div>';
   }
+  var MINI = { plakette: 1, reihenfolge: 1, toepfe: 1 };
+  var AVATAR = ['#C8283A', '#2F6FDB', '#A8612A', '#2C8A57', '#7A4FC4', '#C9920E', '#1E8C9C'];
+  function avatarFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; return AVATAR[h % AVATAR.length]; }
+  function euro(ct) { return (ct / 100).toFixed(2).replace('.', ','); }
+  function hatGeantwortet() { return z && z.meine !== null && z.meine !== undefined; }
+  function ortZeile() {
+    var f = z.frage, r = z.runde;
+    if (r.mini) return esc(r.titel) + (f.von > 1 ? ', Durchgang ' + f.nr + ' von ' + f.von : '');
+    return esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von;
+  }
+  /* Was man bei einem Minispiel schon getippt hat, bevor es abgeschickt ist */
+  var entwurf = null;
+  function entwurfFuer() {
+    var f = z.frage, key = z.runde.nr + '|' + f.nr;
+    if (!entwurf || entwurf.key !== key) {
+      entwurf = { key: key, pos: 0, teil: false, bewegt: false, reihe: [], toepfe: [70, 70],
+        plakette: (f.posts || []).map(function () { return -1; }) };
+    }
+    return entwurf;
+  }
+  function gespeichertAnsicht() {
+    var f = z.frage, m = z.meine, text;
+    if (f.art === 'plakette') text = f.posts.map(function (p, i) { return '<div class="gz"><span>' + esc(p.wer) + '</span><b>' + (m[i] === 1 ? 'Plakette' : m[i] === 0 ? 'Mängel' : '–') + '</b></div>'; }).join('');
+    else if (f.art === 'reihenfolge') text = '<ol class="gl">' + m.map(function (i) { return '<li>' + esc(f.schritte[i]) + '</li>'; }).join('') + '</ol>';
+    else if (f.art === 'toepfe') text = f.toepfe.map(function (t, i) { return '<div class="gz"><span>' + esc(t.name) + '</span><b>' + m[i] + ' ct</b></div>'; }).join('');
+    else return '<div class="karte"><div class="gross">✓</div><b>Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m])) +
+      '</b><p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
+    return '<div class="karte"><div class="gross">✓</div><b>Gespeichert.</b>' + text + '<p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
+  }
   function frageAnsicht() {
     var f = z.frage;
-    var kopfzeile = '<div class="ort">' + esc(z.runde.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><div class="frage">' + esc(f.text) + '</div>';
-    if (z.meine !== null && z.meine !== undefined) {
-      var gewaehlt = f.art === 'schaetzen' ? zahl(z.meine) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[z.meine]);
-      return kopfzeile + '<div class="karte"><div class="gross">✓</div><b>Gespeichert: ' + gewaehlt + '</b><p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
-    }
+    var kopfzeile = '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>';
+    if (hatGeantwortet()) return kopfzeile + gespeichertAnsicht();
+    if (MINI[f.art]) return kopfzeile + '<div id="spiel"></div>';
     if (f.art === 'schaetzen') {
       return kopfzeile + '<form class="zahlrein" id="schaetzen"><input id="zahl" type="text" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Ihre Schätzung' + (f.einheit ? ' in ' + esc(f.einheit) : '') + '">' +
         (f.einheit ? '<div class="leise" style="text-align:center">in ' + esc(f.einheit) + '</div>' : '') + '<button class="senden" type="submit">Schätzung senden</button></form>';
     }
     if (f.emoji) kopfzeile += '<div style="font-size:44px;text-align:center;margin:-4px 0 12px;letter-spacing:.06em">' + f.emoji + '</div>';
+    if (f.bild) kopfzeile += '<div class="zoombox"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '" style="transform-origin:' +
+      f.bild.x + '% ' + f.bild.y + '%;transform:scale(' + f.bild.zoom + ')"></div>';
     return kopfzeile + '<div class="optionen' + (f.optionen.length === 2 ? ' zwei' : '') + '">' + f.optionen.map(function (o, i) {
       var bu = f.art === 'wahr' ? (i === 0 ? '👍' : '👎') : BU[i];
       var farbe = f.art === 'wahr' ? (i === 0 ? 'var(--d)' : 'var(--a)') : FARBE[i];
       return '<button class="opt" type="button" data-w="' + i + '" style="--farbe:' + farbe + '"><span class="bu">' + bu + '</span><span>' + esc(o) + '</span></button>';
     }).join('') + '</div>';
   }
+  /* ---------- Minispiele zum Antippen ---------- */
+  function spielZeichnen() {
+    var feld = document.getElementById('spiel');
+    if (!feld) return;
+    var art = z.frage.art;
+    if (art === 'plakette') malePlakette(feld);
+    else if (art === 'reihenfolge') maleReihe(feld);
+    else if (art === 'toepfe') maleToepfe(feld);
+  }
+  function malePlakette(feld) {
+    var f = z.frage, e = entwurfFuer(), n = f.posts.length, k = Math.min(e.pos, n - 1), p = f.posts[k];
+    feld.innerHTML = '<div class="fort" aria-hidden="true">' + f.posts.map(function (_, i) {
+        return '<i class="' + (e.plakette[i] !== -1 ? 'an' : '') + (i === k ? ' jetzt' : '') + '"></i>';
+      }).join('') + '</div><div class="leise klein">Post ' + (k + 1) + ' von ' + n + '</div>' +
+      '<div class="post" style="--farbe:' + avatarFarbe(p.wer) + '"><div class="pk"><span class="av">' + esc(p.wer.charAt(0)) + '</span>' + esc(p.wer) + '</div><p>' + esc(p.text) + '</p></div>' +
+      '<div class="urteilknoepfe"><button class="uk ja' + (e.plakette[k] === 1 ? ' gewaehlt' : '') + '" type="button" data-u="1"><span>✓</span>Plakette</button>' +
+      '<button class="uk nein' + (e.plakette[k] === 0 ? ' gewaehlt' : '') + '" type="button" data-u="0"><span>✗</span>Mängel</button></div>' +
+      (k > 0 ? '<button class="wechsel" type="button" data-zurueck="1">← voriger Post</button>' : '') +
+      '<p class="leise klein">Plakette nur mit Behauptung + Begründung + Beleg.</p>';
+  }
+  function maleReihe(feld) {
+    var f = z.frage, e = entwurfFuer(), n = f.schritte.length, fehlt = n - e.reihe.length;
+    feld.innerHTML = '<p class="leise klein">Das Früheste zuerst. Noch einmal tippen nimmt die Zahl weg.</p><div class="reihe">' +
+      f.schritte.map(function (t, i) {
+        var pos = e.reihe.indexOf(i);
+        return '<button class="rk' + (pos >= 0 ? ' an' : '') + '" type="button" data-i="' + i + '"><span class="nrb">' + (pos >= 0 ? pos + 1 : '') + '</span><span>' + esc(t) + '</span></button>';
+      }).join('') + '</div><button class="senden" type="button" id="reiheSenden"' + (fehlt ? ' disabled' : '') + '>' +
+      (fehlt ? 'Noch ' + fehlt + ' antippen' : 'Reihenfolge senden') + '</button>';
+  }
+  function maleToepfe(feld) {
+    var f = z.frage;
+    feld.innerHTML = '<div class="saeule"><span>1 Liter Super E10</span><b>' + euro(f.summe) + ' €</b></div>' +
+      '<div class="stapel" aria-hidden="true">' + f.toepfe.map(function (t, i) { return '<div id="st' + i + '" style="background:' + t.farbe + '"></div>'; }).join('') + '</div>' +
+      f.toepfe.map(function (t, i) {
+        var regler = i < 2 ? '<div class="regler"><button type="button" data-schritt="-1" data-t="' + i + '" aria-label="' + esc(t.name) + ' einen Cent weniger">−</button>' +
+          '<input type="range" min="0" max="' + f.summe + '" step="1" data-t="' + i + '" aria-label="' + esc(t.name) + ' in Cent">' +
+          '<button type="button" data-schritt="1" data-t="' + i + '" aria-label="' + esc(t.name) + ' einen Cent mehr">+</button></div>'
+          : '<div class="leise klein" style="margin-top:4px">Ergibt sich von selbst: Was übrig bleibt, landet hier.</div>';
+        return '<div class="topf" style="--f:' + t.farbe + '"><div class="tk"><span><b>' + esc(t.name) + '</b><small>' + esc(t.sub) + '</small></span>' +
+          '<span class="tw"><span id="tw' + i + '"></span> ct</span></div>' + regler + '</div>';
+      }).join('') + '<button class="senden" type="button" id="toepfeSenden">Verteilung senden</button><p class="leise klein" id="toepfeTipp">Schieben Sie zuerst die Regler.</p>';
+    toepfeWerte();
+  }
+  function toepfeWerte() {
+    var f = z.frage, e = entwurfFuer(), w = [e.toepfe[0], e.toepfe[1], f.summe - e.toepfe[0] - e.toepfe[1]];
+    w.forEach(function (x, i) {
+      var el = document.getElementById('tw' + i); if (el) el.textContent = x;
+      var st = document.getElementById('st' + i); if (st) { st.style.flexGrow = x; st.textContent = x >= 26 ? x + ' ct' : ''; }
+    });
+    [].forEach.call(document.querySelectorAll('#spiel input[type=range]'), function (r) { r.value = e.toepfe[Number(r.dataset.t)]; });
+    var knopf = document.getElementById('toepfeSenden'), tipp = document.getElementById('toepfeTipp');
+    if (knopf) knopf.disabled = !e.bewegt;
+    if (tipp) tipp.hidden = e.bewegt;
+  }
+  /* Staat und Einkauf nehmen sich erst den Rest. Ist der leer, geht es vom anderen Topf ab. */
+  function setzeTopf(i, v) {
+    var e = entwurfFuer(), S = z.frage.summe, j = 1 - i;
+    e.toepfe[i] = Math.max(0, Math.min(S, Math.round(v)));
+    if (e.toepfe[i] + e.toepfe[j] > S) e.toepfe[j] = S - e.toepfe[i];
+    e.bewegt = true;
+    toepfeWerte();
+  }
+  function toepfeAntwort(e) { return [e.toepfe[0], e.toepfe[1], z.frage.summe - e.toepfe[0] - e.toepfe[1]]; }
+  /* Kurz vor Zeitende schickt das Handy ab, was schon getippt ist. Fehlendes zählt als falsch. */
+  function teilAbgabe() {
+    if (!z || z.phase !== 'frage' || !z.frage || !MINI[z.frage.art] || hatGeantwortet() || sendet) return;
+    var e = entwurfFuer(), f = z.frage, w = null;
+    if (e.teil) return;
+    e.teil = true;
+    if (f.art === 'plakette' && e.plakette.some(function (x) { return x !== -1; })) w = e.plakette.slice();
+    else if (f.art === 'reihenfolge' && e.reihe.length >= 2) w = e.reihe.slice();
+    else if (f.art === 'toepfe' && e.bewegt) w = toepfeAntwort(e);
+    if (w) abschicken(w);
+  }
+
+  function aufloesungMini() {
+    var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet() && m;
+    var zeile, liste;
+    if (f.art === 'plakette') {
+      zeile = hatte ? m.richtig + ' von ' + m.von + ' Posts richtig geprüft' : 'Keine Antwort.';
+      liste = '<div class="pliste">' + f.posts.map(function (p, i) {
+        var meins = hatte ? z.meine[i] : -1, passt = meins === (p.ok ? 1 : 0);
+        return '<div class="pz"><div class="pzk"><b>' + esc(p.wer) + '</b><span class="tag ' + (p.ok ? 'ok' : 'nein') + '">' + (p.ok ? 'Plakette' : 'Mängel') + '</span>' +
+          '<span class="du' + (meins === -1 ? '' : passt ? ' ja' : ' nein') + '">Sie: ' + (meins === -1 ? '–' : passt ? '✓ richtig' : '✗ falsch') + '</span></div><p>' + esc(p.warum) + '</p></div>';
+      }).join('') + '</div>';
+    } else if (f.art === 'reihenfolge') {
+      zeile = hatte ? m.richtig + ' von ' + m.von + ' Karten in der richtigen Reihenfolge' : 'Keine Antwort.';
+      liste = '<ol class="zliste">' + f.loesung.map(function (x) { return '<li><span class="d">' + esc(x.datum) + '</span><span>' + esc(x.text) + '</span></li>'; }).join('') + '</ol>';
+    } else {
+      zeile = hatte ? 'Falsch verteilt: ' + zahl(m.falsch) + ' Cent' : 'Keine Antwort.';
+      liste = '<table class="ttab"><tr><th></th><th>richtig</th><th>Sie</th></tr>' + f.toepfe.map(function (t, i) {
+        return '<tr><td><b style="color:' + t.farbe + '">' + esc(t.name) + '</b></td><td>' + t.wert + ' ct</td><td>' + (hatte ? z.meine[i] + ' ct' : '–') + '</td></tr>';
+      }).join('') + '</table>';
+    }
+    var gut = hatte && m.anteil >= 0.75;
+    return '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>' +
+      '<div class="ergebnis ' + (gut ? 'gut' : 'schlecht') + '"><div class="gross">' + (gut ? '🎉' : hatte ? '💪' : '⏰') + '</div><b>' + zeile + '</b>' +
+      '<p><b>+' + (e.punkte || 0) + ' Punkte</b> für Ihr Team</p></div>' + liste + (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '');
+  }
   function aufloesung() {
     var f = z.frage, e = z.ergebnis || {};
     var team = meinTeam();
+    if (MINI[f.art]) return aufloesungMini();
     if (f.art === 'schaetzen') {
       var platz = e.platz ? 'Platz ' + e.platz + ' bei dieser Frage.' : 'Ihr Team hat nichts geschätzt.';
       return '<div class="ort">' + esc(z.runde.titel) + '</div><div class="frage">' + esc(f.text) + '</div><div class="ergebnis ' + (e.platz === 1 ? 'gut' : 'schlecht') + '">' +
@@ -136,12 +330,13 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     }
     var hatte = z.meine !== null && z.meine !== undefined;
     var richtig = hatte && z.meine === f.richtig;
-    return '<div class="ort">' + esc(z.runde.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><div class="frage">' + esc(f.text) + '</div>' +
+    return '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>' +
       '<div class="ergebnis ' + (richtig ? 'gut' : 'schlecht') + '"><div class="gross">' + (richtig ? '🎉' : (hatte ? '🙈' : '⏰')) + '</div>' +
       '<b>' + (richtig ? 'Richtig!' : (hatte ? 'Leider falsch.' : 'Keine Antwort.')) + '</b>' +
       (richtig ? '' : '<p>Richtig ist: <b>' + esc(f.optionen[f.richtig]) + '</b></p>') +
-      '<p>' + (e.n ? e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.' : '') + ' <b>+' + (e.punkte || 0) + ' Punkte</b></p></div>' +
-      (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '');
+      '<p>' + (e.n ? e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.' : '') + ' <b style="white-space:nowrap">+' + (e.punkte || 0) + ' Punkte</b></p></div>' +
+      (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '') +
+      (f.bild ? '<div class="zoombox klein"><img alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '"></div>' : '');
   }
   function rangliste() {
     var sortiert = z.teams.slice().sort(function (a, b) { return b.punkte - a.punkte; });
@@ -165,6 +360,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       inhalt.innerHTML = '<div class="ort">Runde ' + z.runde.nr + ' von ' + z.runde.von + '</div><div class="gross">' + z.runde.zeichen + '</div><h1>' + esc(z.runde.titel) + '</h1><p>' + esc(z.runde.regel) + '</p><p class="leise">Gleich kommt die erste Frage.</p>';
     } else if (z.phase === 'frage') {
       inhalt.innerHTML = frageAnsicht();
+      spielZeichnen();
       var feld = document.getElementById('zahl'); if (feld) feld.focus();
     } else if (z.phase === 'aufloesung') {
       inhalt.innerHTML = aufloesung();
@@ -179,10 +375,22 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
 
   function uhr() {
     var el = document.getElementById('uhr');
-    if (!el || !z || z.phase !== 'frage') return;
-    var rest = Math.max(0, Math.ceil((z.start + z.dauer - (Date.now() + versatz)) / 1000));
-    el.textContent = rest;
-    el.classList.toggle('knapp', rest <= 5);
+    if (!z || z.phase !== 'frage') return;
+    var restMs = z.start + z.dauer - (Date.now() + versatz), rest = Math.max(0, Math.ceil(restMs / 1000));
+    if (el) { el.textContent = rest; el.classList.toggle('knapp', rest <= 5); }
+    // Zoom-Rätsel: das Bild zoomt am Handy genauso heraus wie am Beamer
+    var img = document.getElementById('zoombild');
+    if (img && z.frage && z.frage.bild) {
+      var anteil = Math.max(0, Math.min(1, restMs / z.dauer));
+      img.style.transform = 'scale(' + (1 + (z.frage.bild.zoom - 1) * Math.pow(anteil, 1.6)).toFixed(3) + ')';
+    }
+    if (restMs <= 1200 && restMs > -1000) teilAbgabe();
+  }
+  function abschicken(w) {
+    if (sendet) return;
+    sendet = true; fehler('');
+    return post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
+      .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
   }
 
   function abfragen() {
@@ -191,7 +399,9 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       .then(function (j) {
         versatz = j.jetzt - Date.now();
         if (sendet) return;
-        z = j; zeichnen(); uhr();
+        z = j;
+        if (z.phase !== 'frage') entwurf = null;
+        zeichnen(); uhr();
         if (fehlerEl.textContent === 'Keine Verbindung. Die Seite versucht es weiter.') fehler('');
       })
       .catch(function (e) {
@@ -210,13 +420,43 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     if (e.target.closest('#wechsel')) { wechseln = true; letzterSchluessel = ''; zeichnen(); return; }
     var o = e.target.closest('.opt');
     if (o && !sendet) {
-      sendet = true; fehler('');
       o.classList.add('gewaehlt');
       if (navigator.vibrate) navigator.vibrate(25);
-      var w = Number(o.dataset.w);
-      post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
-        .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
+      abschicken(Number(o.dataset.w));
+      return;
     }
+    if (!z || z.phase !== 'frage' || hatGeantwortet() || sendet) return;
+    var feld = document.getElementById('spiel');
+    // Argumente-TÜV: Urteil für den aktuellen Post, dann der nächste; nach dem letzten wird abgeschickt
+    var u = e.target.closest('.uk');
+    if (u && feld) {
+      var en = entwurfFuer(), n = z.frage.posts.length, k = Math.min(en.pos, n - 1);
+      en.plakette[k] = Number(u.dataset.u);
+      if (navigator.vibrate) navigator.vibrate(20);
+      var offen = en.plakette.indexOf(-1);
+      if (offen === -1) { abschicken(en.plakette.slice()); return; }
+      en.pos = k + 1 < n ? k + 1 : offen;
+      malePlakette(feld);
+      return;
+    }
+    if (e.target.closest('[data-zurueck]') && feld) { var ez = entwurfFuer(); ez.pos = Math.max(0, ez.pos - 1); malePlakette(feld); return; }
+    // Zeitstrahl: antippen gibt die nächste Zahl, noch einmal antippen nimmt sie weg
+    var rk = e.target.closest('.rk');
+    if (rk && feld) {
+      var er = entwurfFuer(), i = Number(rk.dataset.i), pos = er.reihe.indexOf(i);
+      if (pos >= 0) er.reihe.splice(pos, 1); else er.reihe.push(i);
+      if (navigator.vibrate) navigator.vibrate(15);
+      maleReihe(feld);
+      return;
+    }
+    if (e.target.closest('#reiheSenden')) { var es = entwurfFuer(); if (es.reihe.length === z.frage.schritte.length) abschicken(es.reihe.slice()); return; }
+    var schritt = e.target.closest('[data-schritt]');
+    if (schritt) { var et = entwurfFuer(), t = Number(schritt.dataset.t); setzeTopf(t, et.toepfe[t] + Number(schritt.dataset.schritt)); return; }
+    if (e.target.closest('#toepfeSenden')) { var eg = entwurfFuer(); if (eg.bewegt) abschicken(toepfeAntwort(eg)); }
+  });
+  inhalt.addEventListener('input', function (e) {
+    var r = e.target.closest('#spiel input[type=range]');
+    if (r) setzeTopf(Number(r.dataset.t), Number(r.value));
   });
   inhalt.addEventListener('submit', function (e) {
     if (e.target.id !== 'schaetzen') return;
@@ -224,10 +464,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     var roh = document.getElementById('zahl').value.trim().replace(/\s|\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     var w = Number(roh);
     if (!roh || !isFinite(w) || w < 0) { fehler('Bitte eine Zahl eingeben, zum Beispiel 25 oder 2,5.'); return; }
-    if (sendet) return;
-    sendet = true; fehler('');
-    post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
-      .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
+    abschicken(w);
   });
 
   if (!CODE) { inhalt.innerHTML = '<h1>Kein Code</h1><p>Bitte den QR-Code am Beamer scannen.</p>'; return; }

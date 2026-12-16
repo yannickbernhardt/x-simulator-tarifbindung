@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; }
 .rundenkarte .hinweis { color: var(--nebel); font-size: clamp(16px, 1.2vw, 24px); margin-top: 2vh; }
 
 /* Frage */
-.frage { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 1.6vh; }
+.frage { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.6vh; }
 .kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 2vw; }
 .kopf .ort { color: var(--licht); font-weight: 800; font-size: clamp(16px, 1.25vw, 26px); letter-spacing: .01em; }
 .kopf h2 { margin: .25em 0 0; font-size: clamp(32px, 3.3vw, 66px); line-height: 1.08; font-weight: 800; max-width: 24em; }
@@ -98,7 +98,9 @@ button { font: inherit; color: inherit; }
 .tank .sek { font-size: clamp(30px, 2.8vw, 56px); font-weight: 900; margin-top: -.5em; font-variant-numeric: tabular-nums; }
 .tank.knapp .sek { color: var(--schlecht); }
 .tank .wort { font-size: clamp(11px, .8vw, 16px); color: var(--nebel); letter-spacing: .06em; }
-.inhalt { display: grid; gap: 2vw; align-items: center; align-content: center; min-height: 0; padding-bottom: 2vh; }
+.inhalt { display: grid; gap: 2vw; align-items: center; align-content: center; align-content: safe center; min-height: 0; padding-bottom: 2vh; }
+.inhalt.mini { gap: 1.8vh; }
+.inhalt.mini .erklaerung { font-size: clamp(18px, 1.55vw, 32px); margin-top: 0; }
 .inhalt.mitbild { grid-template-columns: auto minmax(0, 1fr); }
 .emoji { width: min(50vh, 34vw); font-size: clamp(64px, 6.6vw, 132px); line-height: 1.15; letter-spacing: .06em; text-align: center; background: var(--nacht2);
   border: 1px solid #243B5C; border-radius: 24px; padding: .25em .2em; }
@@ -136,6 +138,60 @@ button { font: inherit; color: inherit; }
 .rangliste .zeile .tipp { color: var(--nebel); }
 .rangliste .zeile .p { font-weight: 900; color: var(--licht); text-align: right; font-size: 1.3em; }
 
+/* Minispiel Argumente-TÜV: vier Posts, bei der Auflösung Plakette oder Mängel */
+.posts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3vw; align-content: center; }
+.post { position: relative; background: var(--platte); color: var(--tinte); border-radius: 18px; padding: .65em 1em .75em; box-shadow: 0 8px 0 rgba(0,0,0,.28);
+  font-size: clamp(17px, 1.35vw, 28px); line-height: 1.25; }
+.post .pk { display: flex; align-items: center; gap: .5em; margin-bottom: .35em; padding-right: 5.6em; min-height: 1.9em; }
+.post .av { flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: .8em; }
+.post .wer { font-weight: 800; }
+.post p { margin: 0; font-weight: 600; }
+.post .siegel { position: absolute; right: .7em; top: .45em; height: 2.2em; }
+.post .siegel svg { height: 100%; width: auto; display: block; overflow: visible; }
+.post .urteil { margin-top: .45em; padding-top: .4em; border-top: 2px solid #DCE2E9; font-size: .78em; color: #33435A; }
+.post .urteil b { color: var(--tinte); }
+.post .urteil .quote { float: right; margin-left: 1em; font-weight: 800; color: #5A6B80; }
+.post.ok .urteil b { color: #1F7A4A; }
+.post.mangel .urteil b { color: #B3242E; }
+.aufgeloest .post .siegel { animation: aufkleben .55s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(var(--i) * .35s); }
+@keyframes aufkleben { from { transform: scale(1.9) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.regelzeile { text-align: center; color: var(--nebel); font-size: clamp(17px, 1.45vw, 30px); margin-top: 1.6vh; }
+.regelzeile b { color: var(--schnee); }
+.bilanz { font-size: clamp(20px, 1.8vw, 36px); font-weight: 800; margin-top: 1.4vh; }
+.bilanz b { color: var(--licht); }
+
+/* Minispiel Zeitstrahl: gemischte Karten, bei der Auflösung die richtige Reihenfolge */
+.karten6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2vw; align-content: center; }
+.k6 { display: flex; align-items: center; gap: .65em; background: var(--platte); color: var(--tinte); border-radius: 16px; padding: .55em .9em .55em .6em;
+  min-height: clamp(70px, 13vh, 160px); font-size: clamp(18px, 1.7vw, 36px); font-weight: 800; line-height: 1.15; box-shadow: 0 8px 0 rgba(0,0,0,.28); }
+.k6 .nrb { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; border: 3px dashed #9AA8B8; color: #7B8A9C; display: grid; place-items: center; font-size: .78em; font-weight: 900; }
+.zeitstrahl { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1vw; font-size: clamp(15px, 1.4vw, 29px); padding-top: .2em; }
+.zeitstrahl::before { content: ""; position: absolute; left: 4%; right: 4%; top: 1.05em; height: 5px; border-radius: 3px; background: var(--licht); opacity: .85; }
+.stopp { position: relative; text-align: center; animation: einreihen .5s ease-out both; animation-delay: calc(var(--i) * .22s); }
+@keyframes einreihen { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+.stopp .punkt { width: 2.1em; height: 2.1em; margin: 0 auto .45em; border-radius: 50%; background: var(--licht); color: var(--tinte); font-weight: 900; display: grid; place-items: center; }
+.stopp .datum { color: var(--licht); font-weight: 900; font-size: .86em; }
+.stopp .was { font-weight: 800; margin-top: .2em; line-height: 1.18; }
+
+/* Minispiel 2,11 Euro: Zapfsäule und drei Töpfe */
+.zapf { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vw; align-items: center; }
+.saeule { background: #08111D; border: 6px solid #2C4A60; border-radius: 22px; padding: .5em .9em .6em; box-shadow: 0 18px 50px rgba(0,0,0,.45); font-size: clamp(15px, 1.2vw, 26px); }
+.saeule .sorte { color: #CFE6F5; }
+.saeule .preis { font-size: clamp(56px, 6vw, 124px); font-weight: 900; color: var(--licht); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: .02em; }
+.saeule .preis small { font-size: .28em; margin-left: .2em; color: #CFE6F5; letter-spacing: 0; }
+.topfreihen { display: grid; gap: 2.4vh; }
+.topfz { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 1em; align-items: center; font-size: clamp(17px, 1.55vw, 33px); }
+.topfz .tn b { display: block; font-weight: 900; color: var(--f); font-size: 1.15em; line-height: 1.1; }
+.topfz .tn small { color: var(--nebel); font-size: .72em; }
+.spuren { display: grid; grid-template-columns: minmax(0, 1fr) 7.2em; gap: .35em .8em; align-items: center; }
+.sp { position: relative; height: 1.15em; background: var(--nacht2); border-radius: 999px; overflow: hidden; }
+.sp i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--f); transition: width 1.3s cubic-bezier(.2, .8, .2, 1); }
+.sp.leer { background: transparent; border: 3px dashed #3A5272; }
+.sp.klasse { background: transparent; border: 3px dashed #3A5272; }
+.sp.klasse i { background: color-mix(in srgb, var(--f) 45%, transparent); }
+.spuren .wert { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spuren .wert small { font-weight: 600; color: var(--nebel); font-size: .75em; margin-left: .25em; }
+
 /* Zwischenstand */
 .stand { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 2vh; }
 .stand h1 { font-size: clamp(34px, 3.4vw, 68px); }
@@ -170,7 +226,7 @@ button { font: inherit; color: inherit; }
 #schwarz { position: fixed; inset: 0; background: #000; display: none; z-index: 50; }
 #meldung { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); background: var(--schlecht); color: #fff; padding: .6em 1.2em; border-radius: 12px;
   font-weight: 700; display: none; z-index: 60; }
-@media (prefers-reduced-motion: reduce) { .funkeln .birne, .platte, .stufe .block, .kugel .chip.an { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .funkeln .birne, .platte, .stufe .block, .kugel .chip.an, .aufgeloest .post .siegel, .stopp, .sp i { animation: none !important; transition: none !important; }
   .kugel .chip.an { opacity: 1; } }
 </style>
 </head>
@@ -278,12 +334,13 @@ button { font: inherit; color: inherit; }
         '</div><div class="einst"><h2>Wie viele Teams?</h2><div class="zahlen" id="zahlen">' +
         [2, 3, 4, 5, 6].map(function (z) { return '<button type="button" aria-pressed="' + (z === anzahl) + '" data-z="' + z + '">' + z + '</button>'; }).join('') +
         '</div><h2>Welche Runden?</h2><div id="runden">' + info.runden.map(function (r) {
-          return '<label><input type="checkbox" checked value="' + r.id + '"><span class="z">' + r.zeichen + '</span><span>' + esc(r.titel) + '</span><span class="n">' + r.fragen + ' Fragen</span></label>';
+          return '<label><input type="checkbox" checked value="' + r.id + '"><span class="z">' + r.zeichen + '</span><span>' + esc(r.titel) + '</span><span class="n">' +
+            (r.mini ? 'Minispiel' : r.fragen + ' Fragen') + '</span></label>';
         }).join('') + '</div><div class="summe" id="summe"></div><button class="knopf haupt" id="anlegen" type="button">Quiz anlegen</button></div></div>';
       function summe() {
         var ids = [].slice.call(document.querySelectorAll('#runden input:checked')).map(function (x) { return x.value; });
         var min = 0;
-        info.runden.forEach(function (r) { if (ids.indexOf(r.id) >= 0) min += r.fragen * (r.dauer + 25) / 60 + .5; });
+        info.runden.forEach(function (r) { if (ids.indexOf(r.id) >= 0) min += r.fragen * (r.dauer + (r.mini ? 40 : 25)) / 60 + .5; });
         document.getElementById('summe').textContent = 'Etwa ' + Math.round(min + 4) + ' Minuten mit Teams bilden und Siegerehrung.';
       }
       summe();
@@ -324,7 +381,8 @@ button { font: inherit; color: inherit; }
     var r = s.runde;
     return '<div class="rundenkarte"><div class="wievielte">Runde ' + r.nr + ' von ' + r.von + '</div><div class="zeichen">' + r.zeichen + '</div>' +
       '<h1 class="titel">' + esc(r.titel) + '</h1><div class="regel">' + esc(r.regel) + '</div>' +
-      '<div class="hinweis">' + r.fragen + ' Fragen, je ' + r.dauer + ' Sekunden.</div></div>';
+      '<div class="hinweis">' + (r.mini ? 'Minispiel am Handy. ' : '') +
+      (r.fragen === 1 ? r.dauer + ' Sekunden.' : r.fragen + (r.mini ? ' Durchgänge' : ' Fragen') + ', je ' + r.dauer + ' Sekunden.') + '</div></div>';
   }
   function tankSvg() {
     var striche = '';
@@ -342,10 +400,84 @@ button { font: inherit; color: inherit; }
       '<g id="nadel" transform="rotate(60 100 100)"><line x1="100" y1="100" x2="100" y2="34" stroke="#FFC65A" stroke-width="5" stroke-linecap="round"/></g>' +
       '<circle cx="100" cy="100" r="9" fill="#FFC65A"/></svg>';
   }
+  function erkl(f) {
+    return '<div class="erklaerung">' + esc(f.info || '') + (f.quelle ? '<span class="quelle">Quelle: ' + esc(f.quelle) + '</span>' : '') + '</div>';
+  }
+  /* Prüfsiegel: offen, Plakette (wie die HU-Plakette, mit Monatsstrichen) oder Mängel-Stempel */
+  function siegel(art) {
+    if (art === 'offen') return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#fff" stroke="#A9B6C6" stroke-width="5" stroke-dasharray="11 8"/>' +
+      '<text x="50" y="66" font-size="46" font-weight="900" text-anchor="middle" fill="#A9B6C6" font-family="Archivo W, Arial">?</text></svg>';
+    if (art === 'ok') {
+      var striche = '';
+      for (var i = 0; i < 12; i++) {
+        var w = i * Math.PI / 6;
+        striche += '<line x1="' + (50 + Math.sin(w) * 36).toFixed(1) + '" y1="' + (50 - Math.cos(w) * 36).toFixed(1) + '" x2="' + (50 + Math.sin(w) * 42).toFixed(1) +
+          '" y2="' + (50 - Math.cos(w) * 42).toFixed(1) + '" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>';
+      }
+      return '<svg viewBox="0 0 100 100" aria-label="Plakette"><circle cx="50" cy="50" r="47" fill="#23A060" stroke="#fff" stroke-width="3"/>' + striche +
+        '<path d="M31 51 L44 64 L70 37" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    return '<svg viewBox="0 0 132 60" aria-label="Mängel"><g transform="rotate(-7 66 30)"><rect x="4" y="6" width="124" height="48" rx="7" fill="#fff" stroke="#D8343F" stroke-width="6"/>' +
+      '<text x="66" y="41" font-size="27" font-weight="900" text-anchor="middle" fill="#D8343F" font-family="Archivo W, Arial" letter-spacing="1">MÄNGEL</text></g></svg>';
+  }
+  var AVATAR = ['#C8283A', '#2F6FDB', '#A8612A', '#2C8A57', '#7A4FC4', '#C9920E', '#1E8C9C'];
+  function avatarFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; return AVATAR[h % AVATAR.length]; }
+  function tuevAnsicht(s, aufg) {
+    var f = s.frage, e = s.ergebnis || {};
+    var posts = f.posts.map(function (p, i) {
+      var st = e.posts && e.posts[i], beurteilt = st ? st.plakette + st.maengel : 0;
+      var urteil = aufg ? '<div class="urteil">' + (beurteilt ? '<span class="quote">' + st.richtig + ' von ' + beurteilt + ' richtig</span>' : '') +
+        '<b>' + (p.ok ? 'Plakette' : 'Mängel') + ':</b> ' + esc(p.warum) + '</div>' : '';
+      return '<div class="post' + (aufg ? (p.ok ? ' ok' : ' mangel') : '') + '" style="--farbe:' + avatarFarbe(p.wer) + ';--i:' + i + '">' +
+        '<div class="pk"><span class="av">' + esc(p.wer.charAt(0)) + '</span><span class="wer">' + esc(p.wer) + '</span></div>' +
+        '<p>' + esc(p.text) + '</p>' + urteil + '<div class="siegel">' + siegel(aufg ? (p.ok ? 'ok' : 'mangel') : 'offen') + '</div></div>';
+    }).join('');
+    return '<div class="inhalt mini"><div class="posts">' + posts + '</div>' + (aufg ? erkl(f)
+      : '<div class="regelzeile">Plakette nur mit <b>Behauptung</b> + <b>Begründung</b> + <b>Beleg</b>. Fehlt etwas: Mängel.</div>') + '</div>';
+  }
+  function reiheAnsicht(s, aufg) {
+    var f = s.frage, e = s.ergebnis || {};
+    if (!aufg) {
+      return '<div class="inhalt mini"><div class="karten6">' + f.schritte.map(function (t) {
+        return '<div class="k6"><span class="nrb">?</span><span>' + esc(t) + '</span></div>';
+      }).join('') + '</div><div class="regelzeile">Am Handy der Reihe nach antippen: <b>das Früheste zuerst</b>.</div></div>';
+    }
+    var stopps = f.loesung.map(function (x, i) {
+      return '<div class="stopp" style="--i:' + i + '"><div class="punkt">' + (i + 1) + '</div><div class="datum">' + esc(x.datum) + '</div><div class="was">' + esc(x.text) + '</div></div>';
+    }).join('');
+    var bilanz = e.antworten ? 'Alles in der richtigen Reihenfolge: <b>' + (e.perfekt || 0) + '</b> von ' + e.antworten + (e.antworten === 1 ? ' Handy.' : ' Handys.') : 'Keine Antworten.';
+    return '<div class="inhalt mini"><div class="zeitstrahl" style="--n:' + f.loesung.length + '">' + stopps + '</div><div class="bilanz">' + bilanz + '</div>' + erkl(f) + '</div>';
+  }
+  function euro(ct) { return (ct / 100).toFixed(2).replace('.', ','); }
+  function toepfeAnsicht(s, aufg) {
+    var f = s.frage, e = s.ergebnis || {}, summe = f.summe || 1;
+    var klasse = e.toepfe && e.toepfe.length ? e.toepfe : null;
+    var zeilen = f.toepfe.map(function (t, i) {
+      var spuren = !aufg ? '<div class="sp leer"></div><div class="wert">? ct</div>'
+        : '<div class="sp"><i data-w="' + (100 * t.wert / summe).toFixed(1) + '"></i></div><div class="wert">' + t.wert + ' ct<small>richtig</small></div>' +
+          (klasse ? '<div class="sp klasse"><i data-w="' + (100 * klasse[i] / summe).toFixed(1) + '"></i></div><div class="wert">' + klasse[i] + ' ct<small>Klasse</small></div>' : '');
+      return '<div class="topfz" style="--f:' + t.farbe + '"><div class="tn"><b>' + esc(t.name) + '</b><small>' + esc(t.sub) + '</small></div><div class="spuren">' + spuren + '</div></div>';
+    }).join('');
+    var saeule = '<div class="saeule"><div class="sorte">1 Liter Super E10</div><div class="preis">' + euro(summe) + '<small>€</small></div></div>';
+    var unten = !aufg ? '<div class="regelzeile">Am Handy die Regler für <b>Staat</b> und <b>Einkauf</b> schieben. Der Rest ergibt sich.</div>'
+      : '<div class="bilanz">' + (e.bester != null ? 'Bestes Handy: nur <b>' + zahl(e.bester) + ' Cent</b> falsch verteilt.' : 'Keine Antworten.') + '</div>' + erkl(f);
+    return '<div class="inhalt mini"><div class="zapf">' + saeule + '<div class="topfreihen">' + zeilen + '</div></div>' + unten + '</div>';
+  }
+  function fuellen() {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      [].forEach.call(mitte.querySelectorAll('[data-w]'), function (x) { x.style.width = x.dataset.w + '%'; });
+    }); });
+  }
   function frageAnsicht(s) {
     var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung';
-    var kopf = '<div class="kopf"><div><div class="ort">' + esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von + '</div><h2>' + esc(f.text) + '</h2></div>' +
+    var ort = esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von;
+    if (r.mini) ort = f.von > 1 ? esc(r.titel) + ', Durchgang ' + f.nr + ' von ' + f.von : 'Minispiel am Handy';
+    var kopf = '<div class="kopf"><div><div class="ort">' + ort + '</div><h2>' + esc(f.text) + '</h2></div>' +
       (aufg ? '' : '<div class="tank" id="tank">' + tankSvg() + '<div class="sek" id="sek"></div><div class="wort">TANKZEIT</div></div>') + '</div>';
+    var hulle = function (x) { return '<div class="frage' + (aufg ? ' aufgeloest' : '') + '">' + kopf + x + '</div>'; };
+    if (f.art === 'plakette') return hulle(tuevAnsicht(s, aufg));
+    if (f.art === 'reihenfolge') return hulle(reiheAnsicht(s, aufg));
+    if (f.art === 'toepfe') return hulle(toepfeAnsicht(s, aufg));
     var inhalt = '';
     if (f.art === 'schaetzen') {
       inhalt = aufg ? schaetzAuswertung(s) : '<div class="schaetzfeld"><div class="gross">🎯</div><div class="hinweis">Tippen Sie am Handy eine Zahl ein' + (f.einheit ? ' (in ' + esc(f.einheit) + ')' : '') + '.</div></div>';
@@ -430,12 +562,12 @@ button { font: inherit; color: inherit; }
     else if (s.phase === 'runde') mitte.innerHTML = rundenkarte(s);
     else if (s.phase === 'frage' || s.phase === 'aufloesung') {
       var gleicheFrage = vorher.split('|').slice(0, 3).join('|') === ansicht.split('|').slice(0, 3).join('|');
-      if (!(s.phase === 'frage' && gleicheFrage)) mitte.innerHTML = frageAnsicht(s);
+      if (!(s.phase === 'frage' && gleicheFrage)) { mitte.innerHTML = frageAnsicht(s); fuellen(); }
       if (s.phase === 'aufloesung' && vorher.indexOf('aufloesung|' + s.r + '|' + s.f + '|') !== 0) punkteChips(s.ergebnis);
       if (s.phase === 'aufloesung' && s.frage.bild) { var img = document.getElementById('zoombild'); if (img) img.style.transform = 'scale(1)'; }
     } else if (s.phase === 'stand') {
       mitte.innerHTML = standAnsicht(s, s.r + 1 < s.runden.length ? 'Zwischenstand nach Runde ' + (s.r + 1) : 'Stand vor der Siegerehrung');
-      requestAnimationFrame(function () { requestAnimationFrame(function () { [].forEach.call(document.querySelectorAll('.fuell'), function (x) { x.style.width = x.dataset.w + '%'; }); }); });
+      fuellen();
     } else if (s.phase === 'ende') mitte.innerHTML = endeAnsicht(s);
     schnee(s.phase === 'ende' || s.phase === 'lobby');
   }

@@ -164,15 +164,20 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 | Wer | Adresse |
 |---|---|
 | Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Teams und Runden wählen, „Quiz anlegen“ |
-| Klasse (QR-Code) | `/quiz/<code>` am Handy, Team antippen, Antworten antippen |
+| Klasse (QR-Code) | `/quiz/<code>` am Handy, Team antippen, dann alles am Handy spielen |
 
-Teamquiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Sechs Runden: Stimmt das?,
-Emoji-Kino, Spritpreise im Rückblick, Was ist das? (Bild zoomt heraus, Noto Emoji, Apache 2.0), Werkstatt im Winter und
-Schätzen als Finale. Bei Auswahlfragen bekommt jedes Team bis zu 10 Punkte, anteilig nach den richtigen Antworten seiner
-Mitglieder; beim Schätzen zählt der Median des Teams, das nächste Team bekommt 15 Punkte. Die Zeit läuft als Tankanzeige,
-der Beamer löst auf, sobald alle geantwortet haben oder die Zeit um ist. Tasten am Beamer: → oder Leertaste weiter,
-A auflösen, Z zehn Sekunden mehr, B schwarz, F Vollbild; Punkte lassen sich im Zwischenstand von Hand korrigieren.
-Fragen, Erklärungen und Quellen stehen in `quiz.ts` (`RUNDEN`). Keine Namen, alles läuft nach 12 Stunden ab.
+Teamquiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Acht Runden: Stimmt das?,
+Emoji-Kino, Argumente-TÜV, Was ist das? (Bild zoomt am Beamer und am Handy heraus, Noto Emoji, Apache 2.0), Was kommt
+zuerst?, Wohin gehen 2,11 Euro?, Werkstatt im Winter und Schätzen als Finale. Die falschen Antworten sind bewusst plausibel.
+Drei Runden sind Minispiele aus der Reihe Spritpreise: Posts prüfen (Plakette oder Mängel), Karten der Reihe nach antippen
+(Zeitstrahl, die Handys bekommen die Karten gemischt und keine Lösung) und 211 Cent mit Reglern auf drei Töpfe verteilen.
+Jede Frage bringt einem Team bis zu 10 Punkte, anteilig danach, wie gut seine Mitglieder lagen (Minispiele: Anteil richtig
+geprüfter Posts, Karten in richtiger Reihenfolge, falsch verteilte Cent); beim Schätzen zählt der Median des Teams, das
+nächste Team bekommt 15 Punkte. Wer bei einem Minispiel nicht fertig wird, dessen Handy schickt kurz vor Zeitende ab, was
+schon getippt ist. Die Zeit läuft als Tankanzeige, der Beamer löst auf, sobald alle geantwortet haben oder die Zeit um ist.
+Tasten am Beamer: → oder Leertaste weiter, A auflösen, Z zehn Sekunden mehr, B schwarz, F Vollbild; Punkte lassen sich im
+Zwischenstand von Hand korrigieren. Fragen, Erklärungen und Quellen stehen in `quiz.ts` (`RUNDEN`). Keine Namen, alles
+läuft nach 12 Stunden ab.
 
 ## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
 | Wer | Adresse |
