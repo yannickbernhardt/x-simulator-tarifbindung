@@ -1,3 +1,19 @@
 Die Bilder in diesem Ordner sind Emoji aus Noto Emoji von Google (https://github.com/googlefonts/noto-emoji),
 lizenziert unter der Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Bezogen über das Paket @iconify-json/noto. Unverändert übernommen, nur als einzelne SVG-Dateien gespeichert.
+
+Runden „Wo bin ich?“
+Die Fotos liegen nicht hier, der Beamer lädt sie unverändert (nur verkleinert) von Wikimedia Commons. Bildnachweise:
+- New York: Loadmaster (David R. Tribble), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Taxi-cabs-New-York-0986.jpg
+- London: No Swan So Fine, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Buses_on_route_390_and_73_on_Oxford_Street,_July_2025.jpg
+- Tokio: PEPSI697, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Crossing,_Tokyo,_23_June_2023.jpg
+- Rovaniemi: fox jia (foxjeef), CC0 (über Unsplash), https://commons.wikimedia.org/wiki/File:Dog_sled_pulled_by_dogs_(Unsplash).jpg
+- Rom: sv1ambo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Fiat_Nuova_500_-_Poilizia_di_Stato_(5892685352).jpg
+- Lissabon: Shadowgate from Novara, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Tram_28_(34791358090).jpg
+- Istanbul: Antoine Taveneaux, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Istanbul_nostalgic_tram_5.jpg
+- Havanna: gildemax, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Street_3_La_Habana_Vieja.JPG
+Lizenztexte: https://creativecommons.org/licenses/by-sa/3.0, https://creativecommons.org/licenses/by-sa/4.0,
+https://creativecommons.org/licenses/by/2.0, https://creativecommons.org/publicdomain/zero/1.0
+
+Weltkarte (../welt.svg und ../welt-fein.svg): Natural Earth (gemeinfrei, https://www.naturalearthdata.com),
+über das Paket world-atlas 2.0.2 (ISC-Lizenz), in Mercator umgerechnet und beschriftet.

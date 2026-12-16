@@ -24,8 +24,9 @@ const FALSCH_ZU_VIEL = 60;        // Töpfe: Wer 60 Cent oder mehr falsch vertei
 const REAKT = { schnell: 250, langsam: 700, min: 100, max: 3000 }; // Reaktionstest in Millisekunden
 const TIPP_MAX = 150;             // Reifen aufpumpen: mehr als 15 Tipps pro Sekunde schafft niemand
 const NAME_MIN = 2, NAME_MAX = 16;
+const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
-type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe";
+type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo";
 const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
 type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
@@ -45,6 +46,10 @@ export type Frage = {
   karten?: Karte[];               // Urteil-Spiel: Karten nacheinander beurteilen
   schritte?: Schritt[];           // Zeitstrahl in richtiger Reihenfolge; die Handys bekommen die Karten gemischt
   paare?: Paar[];                 // Paare-Spiel: rechte Seite wird gemischt
+  foto?: string;                  // Wo bin ich?: Pfad des Fotos auf Wikimedia Commons (nur der Beamer zeigt es)
+  ort?: string;                   // Wo bin ich?: Ort für die Auflösung
+  lat?: number;
+  lon?: number;
   toepfe?: Topf[];                // Töpfe-Spiel: Töpfe mit richtigem Wert
   summe?: number;                 // so viele Cent werden verteilt
   info?: string;                  // Erklärung bei der Auflösung
@@ -103,21 +108,28 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
-    id: "emoji", titel: "Emoji-Kino", zeichen: "🎬", art: "wahl", dauer: 20,
-    regel: "Welcher Film oder welches Lied ist das? Achten Sie auf jedes einzelne Emoji.",
+    id: "geo", titel: "Wo bin ich?", zeichen: "📍", art: "geo", dauer: 35,
+    regel: "Wie bei GeoGuessr: Schauen Sie sich das Foto am Beamer genau an. Dann tippen Sie am Handy auf die Weltkarte. Je näher dran, desto mehr Punkte.",
     fragen: [
-      { emoji: "🏠👦😱✈️", text: "Welcher Film ist das?",
-        optionen: ["Kevin – Allein in New York", "Kevin – Allein zu Haus", "Schöne Bescherung", "Der Grinch"], richtig: 1,
-        info: "Das Haus verrät es: Kevins Familie fliegt in den Urlaub und vergisst ihn zu Hause." },
-      { emoji: "🕯️🌙🤫", text: "Welches Lied ist das?",
-        optionen: ["Leise rieselt der Schnee", "O du fröhliche", "Stille Nacht", "Kling, Glöckchen, klingelingeling"], richtig: 2,
-        info: "Stille Nacht, heilige Nacht. Das Lied kommt aus Österreich." },
-      { emoji: "👸🐴🌰🌰🌰", text: "Welcher Film ist das?",
-        optionen: ["Drei Haselnüsse für Aschenbrödel", "Cinderella", "Schneewittchen", "Die Eiskönigin"], richtig: 0,
-        info: "Drei Haselnüsse, drei Kleider. Der Märchenfilm läuft jedes Jahr zu Weihnachten im Fernsehen." },
-      { emoji: "🚂❄️🎅", text: "Welcher Film ist das?",
-        optionen: ["Mord im Orient-Express", "Die Eiskönigin", "Der Grinch", "Der Polarexpress"], richtig: 3,
-        info: "Ein Zug bringt Kinder durch Schnee und Eis zum Weihnachtsmann." },
+      { text: "Wo ist dieses Foto entstanden?", foto: "2/27/Taxi-cabs-New-York-0986.jpg/1920px-Taxi-cabs-New-York-0986.jpg",
+        ort: "New York, USA", lat: 40.7551, lon: -73.9875,
+        info: "Manhattan in New York. Woran man es erkennt: überall gelbe Taxis, Leuchtreklame und breite Straßen.",
+        quelle: "Foto: Loadmaster (David R. Tribble), CC BY-SA 3.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?",
+        foto: "8/83/Buses_on_route_390_and_73_on_Oxford_Street%2C_July_2025.jpg/1920px-Buses_on_route_390_and_73_on_Oxford_Street%2C_July_2025.jpg",
+        ort: "London, Großbritannien", lat: 51.5152, lon: -0.1418,
+        info: "Die Oxford Street in London. Woran man es erkennt: rote Doppeldeckerbusse und ein schwarzes Londoner Taxi.",
+        quelle: "Foto: No Swan So Fine, CC BY-SA 4.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?",
+        foto: "4/41/Shibuya_Scramble_Crossing%2C_Tokyo%2C_23_June_2023.jpg/1920px-Shibuya_Scramble_Crossing%2C_Tokyo%2C_23_June_2023.jpg",
+        ort: "Tokio, Japan", lat: 35.6588, lon: 139.7,
+        info: "Die Shibuya-Kreuzung in Tokio. Woran man es erkennt: japanische Schriftzeichen auf Schildern und Leuchtreklame, sehr viele Menschen auf einer riesigen Kreuzung.",
+        quelle: "Foto: PEPSI697, CC BY-SA 4.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?",
+        foto: "6/66/Dog_sled_pulled_by_dogs_%28Unsplash%29.jpg/1920px-Dog_sled_pulled_by_dogs_%28Unsplash%29.jpg",
+        ort: "Rovaniemi, Finnland", lat: 66.5436, lon: 25.8472,
+        info: "Beim Weihnachtsmanndorf in Rovaniemi in Finnland, direkt am Polarkreis. Woran man es erkennt: tiefer Schnee, Nadelwald und Huskys vor dem Schlitten.",
+        quelle: "Foto: fox jia (foxjeef), CC0, Wikimedia Commons (Unsplash). Polarkreis: Visit Rovaniemi" },
     ],
   },
   {
@@ -268,6 +280,29 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
+    id: "geo2", titel: "Wo bin ich? Teil 2", zeichen: "🧭", art: "geo", dauer: 35,
+    regel: "Jetzt wird es kniffliger. Achten Sie auf Autos, Kennzeichen, Schilder und Häuser. Dann am Handy auf die Weltkarte tippen.",
+    fragen: [
+      { text: "Wo ist dieses Foto entstanden?",
+        foto: "c/cf/Fiat_Nuova_500_-_Poilizia_di_Stato_%285892685352%29.jpg/1920px-Fiat_Nuova_500_-_Poilizia_di_Stato_%285892685352%29.jpg",
+        ort: "Rom, Italien", lat: 41.9108, lon: 12.4763,
+        info: "Auf der Piazza del Popolo in Rom. Woran man es erkennt: „Polizia“ an der Tür und auf dem Kennzeichen, dazu das Kopfsteinpflaster. Das Auto ist ein alter Fiat 500 der italienischen Polizei.",
+        quelle: "Foto: sv1ambo, CC BY 2.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?", foto: "5/5e/Tram_28_%2834791358090%29.jpg/1920px-Tram_28_%2834791358090%29.jpg",
+        ort: "Lissabon, Portugal", lat: 38.7122, lon: -9.1303,
+        info: "Die Straßenbahnlinie 28 in Lissabon. Woran man es erkennt: die alte gelbe Straßenbahn, steile Gassen mit Kopfsteinpflaster und bemalte Kacheln an der Hauswand.",
+        quelle: "Foto: Shadowgate, CC BY 2.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?", foto: "2/26/Istanbul_nostalgic_tram_5.jpg/1920px-Istanbul_nostalgic_tram_5.jpg",
+        ort: "Istanbul, Türkei", lat: 41.0335, lon: 28.978,
+        info: "Die İstiklal-Straße in Istanbul. Woran man es erkennt: die rote Straßenbahn mit dem Schild „Taksim – Tünel“ und die türkische Flagge oben links.",
+        quelle: "Foto: Antoine Taveneaux, CC BY-SA 3.0, Wikimedia Commons" },
+      { text: "Wo ist dieses Foto entstanden?", foto: "7/7e/Street_3_La_Habana_Vieja.JPG/1920px-Street_3_La_Habana_Vieja.JPG",
+        ort: "Havanna, Kuba", lat: 23.1434, lon: -82.3586,
+        info: "Die Altstadt von Havanna auf Kuba. Woran man es erkennt: alte amerikanische Autos aus den 1950er-Jahren, die dort bis heute fahren, und Kolonialhäuser mit Säulengängen.",
+        quelle: "Foto: gildemax, CC BY-SA 4.0, Wikimedia Commons" },
+    ],
+  },
+  {
     id: "schaetzen", titel: "Finale: Schätzen", zeichen: "🎯", art: "schaetzen", dauer: 30,
     regel: "Tippen Sie eine Zahl ein. Wer am nächsten dran ist, bekommt 15 Punkte.",
     fragen: [
@@ -301,7 +336,9 @@ type Ergebnis = {
   schnittMs?: number | null;      // Reaktionstest: Mittelwert der gültigen Zeiten
   maxTipps?: number;              // Reifen aufpumpen: meiste Tipps
   schnittTipps?: number;
-  top?: Bestwert[];               // Reaktionstest und Pumpen: die fünf Besten
+  top?: Bestwert[];               // Reaktionstest, Pumpen, Wo bin ich?: die fünf Besten
+  pins?: [string, number, number, number][]; // Wo bin ich?: alle Tipps (Einheit, Breite, Länge, km daneben)
+  schnittKm?: number | null;
 };
 type Spiel = {
   code: string;
@@ -422,6 +459,15 @@ function mischung(n: number, saat: string): number[] {
 }
 const saat = (s: Spiel) => `${s.code}/${qKey(s)}`;
 
+/* Entfernung zweier Punkte auf der Erde in km (Haversine, Erdradius 6371 km) */
+function km(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+const geoOk = (w: unknown): w is number[] => Array.isArray(w) && w.length === 2 && w.every((x) => typeof x === "number" && Number.isFinite(x)) &&
+  Math.abs(w[0]) <= 85 && Math.abs(w[1]) <= 180;
+
 /* Wie gut liegt eine einzelne Antwort? anteil zwischen 0 und 1 */
 function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps = 0): Wertung {
   const liste = Array.isArray(w) ? w : [];
@@ -454,6 +500,11 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps 
       const n = typeof w === "number" ? w : 0;
       return { anteil: maxTipps > 0 ? n / maxTipps : 0, richtig: 0, von: 0, wert: n };
     }
+    case "geo": {
+      if (!geoOk(w)) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      const d = km(w[0], w[1], fr.lat ?? 0, fr.lon ?? 0);
+      return { anteil: Math.exp(-d / GEO_KM), richtig: d <= 50 ? 1 : 0, von: 1, wert: Math.round(d) };
+    }
     default: {
       const ok = w === fr.richtig;
       return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
@@ -484,6 +535,29 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
         : Math.max(1, Math.round(15 * (1 - (platz - 1) / mitTipp.length)));
     });
     for (const id of ids) teams[id].richtig = teams[id].platz === 1 ? 1 : 0;
+    return e;
+  }
+  if (rd.art === "geo") {
+    const ids2 = new Set(ids), summe2: Record<string, number> = {}, beantw: Record<string, number> = {};
+    const tipps: Bestwert[] = [];
+    e.pins = [];
+    for (const a of antworten) {
+      const wt = bewerte(s, rd, fr, a.w);
+      if (geoOk(a.w)) { e.pins.push([a.team, a.w[0], a.w[1], wt.wert ?? 0]); tipps.push({ id: a.team, pid: a.pid, wert: wt.wert ?? 0 }); }
+      if (!ids2.has(a.team)) continue;
+      beantw[a.team] = (beantw[a.team] ?? 0) + 1;
+      summe2[a.team] = (summe2[a.team] ?? 0) + wt.anteil;
+      if (wt.richtig) teams[a.team].richtig++;
+    }
+    for (const id of ids) {
+      const n = Math.max(teams[id].n, beantw[id] ?? 0);
+      teams[id].n = n;
+      teams[id].anteil = n ? (summe2[id] ?? 0) / n : 0;
+      teams[id].punkte = n ? Math.round((10 * (summe2[id] ?? 0)) / n) : 0;
+    }
+    tipps.sort((a, b) => a.wert - b.wert);
+    e.top = (s.modus === "teams" ? tipps.filter((w, i) => tipps.findIndex((x) => x.id === w.id) === i) : tipps).slice(0, 5);
+    e.schnittKm = tipps.length ? Math.round(tipps.reduce((x, y) => x + y.wert, 0) / tipps.length) : null;
     return e;
   }
   const mini = MINI.includes(rd.art);
@@ -675,6 +749,8 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     if (mitLoesung) Object.assign(o, { loesungPaare: liste, rang: a });
   }
   if (rd.art === "tippen") o.fenster = TIPP_FENSTER;
+  // Wo bin ich?: Das Foto zeigt nur der Beamer (der Dateiname verrät den Ort); Ort und Lösung erst bei der Auflösung
+  if (rd.art === "geo" && mitLoesung) Object.assign(o, { foto: fr.foto ?? null, ort: fr.ort ?? null, lat: fr.lat ?? null, lon: fr.lon ?? null });
   if (rd.art === "toepfe") {
     o.toepfe = (fr.toepfe ?? []).map((t) => ({ name: t.name, sub: t.sub, farbe: t.farbe, ...(mitLoesung ? { wert: t.wert } : {}) }));
     o.summe = fr.summe ?? 0;
@@ -881,7 +957,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         const rd = runde(s), fr = frage(s);
         out.ergebnis = e?.teams[ich.team] ?? null;
         if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
-          schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten };
+          schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten,
+          schnittKm: e.schnittKm ?? null };
         if (meine && rd && fr && rd.art !== "schaetzen") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
       }
     }
@@ -940,7 +1017,10 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
     const rd = runde(aktuell)!, fr = frage(aktuell)!;
     let w: number | number[];
-    if (rd.art === "reaktion" || rd.art === "tippen") {
+    if (rd.art === "geo") {
+      if (!geoOk(b.w)) return h.fehler("Bitte auf der Karte einen Ort antippen.");
+      w = [Math.round((b.w as number[])[0] * 1e4) / 1e4, Math.round((b.w as number[])[1] * 1e4) / 1e4];
+    } else if (rd.art === "reaktion" || rd.art === "tippen") {
       // Reaktionstest: beste Zeit in ms (0 = nur Fehlstarts), Pumpen: Zahl der Tipps
       w = Number(b.w);
       if (!Number.isInteger(w)) return h.fehler("Diese Antwort gibt es nicht.");

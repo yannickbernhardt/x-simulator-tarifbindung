@@ -149,6 +149,21 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
 .druck { height: 12px; border-radius: 9px; background: var(--flaeche2); overflow: hidden; margin: 16px auto 0; max-width: 300px; }
 .druck i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 9px; transition: width .12s; }
 
+/* Wo bin ich? */
+.handykarte, .loeskarte { position: relative; border-radius: 18px; overflow: hidden; background: #1A0B15; }
+.handykarte { height: min(56vh, 460px); min-height: 260px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.loeskarte { height: 230px; margin-bottom: 14px; }
+.handykarte svg, .loeskarte svg { width: 100%; height: 100%; display: block; }
+.meer { fill: #1A0B15; }
+.land { fill: #563049; stroke: #22101C; stroke-linejoin: round; }
+.namen text { fill: rgba(246, 240, 220, .66); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #1A0B15; stroke-width: .25em; display: none; }
+svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.z2 .namen .s2x, svg.z3 .namen .s1, svg.z3 .namen .s2, svg.z3 .namen .s3 { display: inline; }
+.zoomknoepfe { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+.zoomknoepfe button { width: 46px; height: 46px; border-radius: 13px; border: 0; background: rgba(246, 240, 220, .94); color: var(--tinte); font-size: 24px; font-weight: 900; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); cursor: pointer; }
+.zoomknoepfe button.welt { font-size: 12.5px; }
+.kartenhinweis { position: absolute; left: 10px; bottom: 10px; right: 66px; font-size: 13px; font-weight: 700; background: #22101C; border: 1px solid #43223A; border-radius: 10px; padding: 6px 9px; pointer-events: none; }
+.geofoto { width: 100%; border-radius: 16px; display: block; margin-top: 14px; }
+
 /* Ergebnis */
 .ergebnis { border-radius: 22px; padding: 22px 18px; text-align: center; margin-bottom: 14px; }
 .ergebnis.gut { background: var(--ja); color: var(--tinte); }
@@ -205,7 +220,8 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
   var SCHLUESSEL = 'quiz-' + CODE;
   var BU = ['A', 'B', 'C', 'D'], FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
   var PAARFARBE = ['#FFB38A', '#9FE0D4', '#C9B7F2', '#F2E58A', '#FFA3BE', '#A9D2FF', '#BCE39F', '#F0C48E'];
-  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1 };
+  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1, geo: 1 };
+  var WIKI = ['https://upload.wikimedia.org/wikipedia/commons/thumb/', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/'];
   var inhalt = document.getElementById('inhalt'), kopfEl = document.getElementById('kopf'), fehlerEl = document.getElementById('fehler');
   var z = null, letzterSchluessel = '', versatz = 0, sendet = false, umbenennen = false, warDabei = false, vorigerPlatz = null, standPlatz = null;
 
@@ -294,6 +310,7 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
       text = v.length ? versucheHtml(v) : '';
     }
     else if (f.art === 'tippen') titel = m + '-mal gepumpt';
+    else if (f.art === 'geo') titel = 'Tipp gespeichert';
     else titel = 'Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m]));
     return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
       '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
@@ -326,6 +343,7 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
     else if (art === 'paare') malePaare(feld);
     else if (art === 'reaktion') maleReakt(feld);
     else if (art === 'tippen') malePumpe(feld);
+    else if (art === 'geo') maleGeo(feld);
   }
   function maleUrteil(feld) {
     var f = z.frage, e = entwurfFuer(), u = labels(), n = f.karten.length, k = Math.min(e.pos, n - 1), p = f.karten[k];
@@ -456,6 +474,160 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
     if (navigator.vibrate) navigator.vibrate(6);
   }
 
+  /* ---------- Wo bin ich?: Weltkarte zum Zoomen und Antippen ---------- */
+  var weltText = null;
+  function ladeWelt(fertig) {
+    if (weltText) { fertig(weltText); return; }
+    fetch('/quiz/welt.svg').then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+      .then(function (t) { weltText = t; fertig(t); }).catch(function () { fehler('Die Karte lädt nicht. Bitte die Seite neu laden.'); });
+  }
+  function weltRechnung(svg) {
+    var k = Number(svg.getAttribute('data-k')) || 318.3099, ty = Number(svg.getAttribute('data-ty')) || 775.4812;
+    return {
+      hin: function (lat, lon) { return [1000 + k * lon * Math.PI / 180, ty - k * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))]; },
+      zurueck: function (x, y) { return [(2 * Math.atan(Math.exp((ty - y) / k)) - Math.PI / 2) * 180 / Math.PI, (x - 1000) / k * 180 / Math.PI]; }
+    };
+  }
+  function grenze(v, x, y) { return Math.min(Math.max(v, x), y); }
+  function maleGeo(feld) {
+    var e = entwurfFuer();
+    feld.innerHTML = '<p class="leise klein" style="margin-bottom:10px">Schauen Sie auf das Foto am Beamer. Tippen Sie dann auf die Karte, wo es sein könnte.</p>' +
+      '<div class="handykarte" id="handykarte"><div class="kartenhinweis" id="kartenhinweis">Zoomen: zwei Finger oder +</div>' +
+      '<div class="zoomknoepfe"><button type="button" data-zoom="2" aria-label="Hineinzoomen">+</button><button type="button" data-zoom="0.5" aria-label="Herauszoomen">−</button>' +
+      '<button type="button" class="welt" data-zoom="welt" aria-label="Ganze Welt zeigen">Welt</button></div></div>' +
+      '<div class="unten"><button class="senden" type="button" id="geoSenden" disabled>Erst auf die Karte tippen</button></div>';
+    ladeWelt(function (text) {
+      var box = document.getElementById('handykarte');
+      if (!box) return;
+      box.insertAdjacentHTML('afterbegin', text);
+      var svg = box.querySelector('svg'), R = weltRechnung(svg);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      var pin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      svg.appendChild(pin);
+      var rect = function () { return box.getBoundingClientRect(); };
+      var hoehe = function (w) { var r = rect(); return w * r.height / Math.max(r.width, 1); };
+      function begrenze(v) {
+        v.w = grenze(v.w, 60, 2000);
+        var h = hoehe(v.w);
+        v.x = grenze(v.x, -v.w * 0.35, 2000 - v.w * 0.65);
+        v.y = h >= 1173 ? (1173 - h) / 2 : grenze(v.y, -h * 0.35, 1173 - h * 0.65);
+        return v;
+      }
+      function zeige() {
+        var v = begrenze(e.geoView), h = hoehe(v.w);
+        svg.setAttribute('viewBox', v.x.toFixed(2) + ' ' + v.y.toFixed(2) + ' ' + v.w.toFixed(2) + ' ' + h.toFixed(2));
+        svg.setAttribute('class', v.w < 380 ? 'z3' : v.w < 900 ? 'z2' : 'z1');
+        svg.style.fontSize = (v.w / 24).toFixed(2) + 'px';
+        svg.querySelector('.land').style.strokeWidth = (v.w / 800).toFixed(3);
+        if (e.geoPin) {
+          var p = R.hin(e.geoPin[0], e.geoPin[1]), r = v.w / 38;
+          pin.innerHTML = '<line x1="' + p[0] + '" y1="' + (p[1] - r * 2.6) + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#22101C" stroke-width="' + (r / 2.4) + '" stroke-linecap="round"/>' +
+            '<circle cx="' + p[0] + '" cy="' + (p[1] - r * 2.6) + '" r="' + r + '" fill="#FFC24B" stroke="#22101C" stroke-width="' + (r / 3) + '"/>' +
+            '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (r / 3) + '" fill="#FFC24B"/>';
+        } else pin.innerHTML = '';
+      }
+      if (!e.geoView) e.geoView = { x: 0, y: 0, w: 2000 };
+      zeige();
+      var zeiger = {}, start = null, bewegt = false, pinch = null;
+      function punkt(cx, cy, v) { var r = rect(), upp = v.w / r.width; return [v.x + (cx - r.left) * upp, v.y + (cy - r.top) * upp]; }
+      function zoomUm(faktor, cx, cy) {
+        var v = e.geoView, r = rect();
+        if (cx == null) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+        var q = punkt(cx, cy, v), w = grenze(v.w / faktor, 60, 2000), upp = w / r.width;
+        e.geoView = { x: q[0] - (cx - r.left) * upp, y: q[1] - (cy - r.top) * upp, w: w };
+        zeige();
+      }
+      box.addEventListener('pointerdown', function (ev) {
+        if (ev.target.closest('button')) return;
+        ev.preventDefault();
+        try { box.setPointerCapture(ev.pointerId); } catch (x) { /* egal */ }
+        zeiger[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var ids = Object.keys(zeiger);
+        if (ids.length === 1) { start = { x: ev.clientX, y: ev.clientY, v: Object.assign({}, e.geoView), t: Date.now() }; bewegt = false; pinch = null; }
+        else if (ids.length === 2) {
+          var a = zeiger[ids[0]], b = zeiger[ids[1]];
+          pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: [(a.x + b.x) / 2, (a.y + b.y) / 2], v: Object.assign({}, e.geoView) };
+          bewegt = true;
+        }
+      });
+      box.addEventListener('pointermove', function (ev) {
+        if (!zeiger[ev.pointerId]) return;
+        zeiger[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var ids = Object.keys(zeiger), r = rect();
+        if (pinch && ids.length >= 2) {
+          var a = zeiger[ids[0]], b = zeiger[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, m = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+          var q = punkt(pinch.m[0], pinch.m[1], pinch.v), w = grenze(pinch.v.w * pinch.d / d, 60, 2000), upp = w / r.width;
+          e.geoView = { x: q[0] - (m[0] - r.left) * upp, y: q[1] - (m[1] - r.top) * upp, w: w };
+          zeige();
+        } else if (start && ids.length === 1) {
+          var dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+          if (Math.abs(dx) + Math.abs(dy) > 8) bewegt = true;
+          if (bewegt) { var u = start.v.w / r.width; e.geoView = { x: start.v.x - dx * u, y: start.v.y - dy * u, w: start.v.w }; zeige(); }
+        }
+      });
+      function los(ev) {
+        if (!zeiger[ev.pointerId]) return;
+        delete zeiger[ev.pointerId];
+        var rest = Object.keys(zeiger);
+        if (rest.length === 1) { var z = zeiger[rest[0]]; start = { x: z.x, y: z.y, v: Object.assign({}, e.geoView), t: 0 }; pinch = null; return; }
+        if (rest.length) return;
+        if (ev.type === 'pointerup' && start && !bewegt && Date.now() - start.t < 800 && !hatGeantwortet() && !sendet) {
+          var q = punkt(ev.clientX, ev.clientY, e.geoView);
+          if (q[1] >= 0 && q[1] <= 1173) {
+            var ll = R.zurueck(q[0], q[1]);
+            e.geoPin = [Math.round(ll[0] * 1e4) / 1e4, Math.round(((ll[1] + 540) % 360 - 180) * 1e4) / 1e4];
+            if (navigator.vibrate) navigator.vibrate(15);
+            zeige();
+            var k = document.getElementById('geoSenden'); if (k) { k.disabled = false; k.textContent = 'Tipp abgeben'; }
+            var hw = document.getElementById('kartenhinweis'); if (hw) hw.textContent = 'Nadel gesetzt. Noch einmal tippen verschiebt sie.';
+          }
+        }
+        start = null; pinch = null;
+      }
+      box.addEventListener('pointerup', los);
+      box.addEventListener('pointercancel', los);
+      box.addEventListener('wheel', function (ev) { ev.preventDefault(); zoomUm(ev.deltaY < 0 ? 1.25 : 0.8, ev.clientX, ev.clientY); }, { passive: false });
+      box.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-zoom]'); if (!b) return;
+        if (b.dataset.zoom === 'welt') { e.geoView = { x: 0, y: 0, w: 2000 }; zeige(); return; }
+        var f = Number(b.dataset.zoom), r = rect();
+        if (f > 1 && e.geoPin) { var p = R.hin(e.geoPin[0], e.geoPin[1]), v = e.geoView, upp = v.w / r.width; zoomUm(f, r.left + (p[0] - v.x) / upp, r.top + (p[1] - v.y) / upp); }
+        else zoomUm(f);
+      });
+      if (e.geoPin) { var k2 = document.getElementById('geoSenden'); if (k2) { k2.disabled = false; k2.textContent = 'Tipp abgeben'; } }
+    });
+  }
+  /* Auflösung am Handy: eigener Tipp, Ziel und die Linie dazwischen */
+  function zeichneGeoLoesung() {
+    var box = document.getElementById('geoloes');
+    if (!box || !z.frage || z.frage.lat == null) return;
+    ladeWelt(function (text) {
+      if (!document.body.contains(box)) return;
+      box.innerHTML = text;
+      var svg = box.querySelector('svg'), R = weltRechnung(svg), ziel = R.hin(z.frage.lat, z.frage.lon);
+      var ich = Array.isArray(z.meine) ? R.hin(z.meine[0], z.meine[1]) : null;
+      var x0 = ziel[0], x1 = ziel[0], y0 = ziel[1], y1 = ziel[1];
+      if (ich) { x0 = Math.min(x0, ich[0]); x1 = Math.max(x1, ich[0]); y0 = Math.min(y0, ich[1]); y1 = Math.max(y1, ich[1]); }
+      var r0 = box.getBoundingClientRect(), seiten = r0.width / Math.max(r0.height, 1);
+      var w = Math.max((x1 - x0) * 1.5, 160), h = Math.max((y1 - y0) * 1.5, 160 / seiten);
+      if (w / h < seiten) w = h * seiten; else h = w / seiten;
+      w = Math.min(w, 2000); h = w / seiten;
+      var vx = grenze((x0 + x1) / 2 - w / 2, 0, 2000 - w), vy = h >= 1173 ? (1173 - h) / 2 : grenze((y0 + y1) / 2 - h / 2, 0, 1173 - h);
+      svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1));
+      svg.setAttribute('class', w < 380 ? 'z3' : w < 900 ? 'z2' : 'z1');
+      svg.style.fontSize = (w / 22).toFixed(1) + 'px';
+      svg.querySelector('.land').style.strokeWidth = (w / 700).toFixed(2);
+      var r = w / 40, marken = '';
+      if (ich) marken += '<line x1="' + ich[0] + '" y1="' + ich[1] + '" x2="' + ziel[0] + '" y2="' + ziel[1] + '" stroke="#F6F0DC" stroke-width="' + (r / 3) + '" stroke-dasharray="' + r + ' ' + (r * 0.7) + '"/>' +
+        '<circle cx="' + ich[0] + '" cy="' + ich[1] + '" r="' + r + '" fill="' + (z.ich ? z.ich.c : '#9FE0D4') + '" stroke="#22101C" stroke-width="' + (r / 3) + '"/>';
+      marken += '<circle cx="' + ziel[0] + '" cy="' + ziel[1] + '" r="' + (r * 1.5) + '" fill="#FFC24B" stroke="#22101C" stroke-width="' + (r / 3) + '"/><circle cx="' + ziel[0] + '" cy="' + ziel[1] + '" r="' + (r * .5) + '" fill="#22101C"/>';
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = marken; svg.appendChild(g);
+    });
+    [].forEach.call(inhalt.querySelectorAll('img[data-pfad]'), function (img) {
+      img.addEventListener('error', function () { if (img.src.indexOf(WIKI[0]) === 0) img.src = WIKI[1] + img.dataset.pfad; else img.remove(); });
+    });
+  }
+
   /* Kurz vor Zeitende schickt das Handy ab, was schon getippt ist. Fehlendes zählt als falsch. */
   function teilAbgabe() {
     if (!z || z.phase !== 'frage' || !z.frage || !MINI[z.frage.art] || hatGeantwortet() || sendet) return;
@@ -467,6 +639,7 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
     else if (f.art === 'paare' && e.paare.some(function (x) { return x >= 0; })) w = e.paare.slice();
     else if (f.art === 'reaktion' && e.reakt.versuche.length) { clearTimeout(e.reakt.timer); w = besteZeit(e.reakt.versuche); }
     else if (f.art === 'tippen' && e.tipps > 0) w = e.tipps;
+    else if (f.art === 'geo' && e.geoPin) w = e.geoPin.slice();
     if (w !== null) abschicken(w);
   }
 
@@ -497,6 +670,12 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
       titel = hatte ? z.meine + '-mal gepumpt' : 'Nicht mitgemacht.';
       zeile = top ? '<p>Am meisten: ' + esc(top.name) + ' mit ' + top.wert + '-mal.</p>' : '';
       klasse = m && m.anteil >= .8 ? 'gut' : m && m.anteil >= .5 ? 'mittel' : 'schlecht'; gross = '💨';
+    } else if (f.art === 'geo') {
+      var naechster = info.bestwerte && info.bestwerte[0];
+      titel = hatte && m ? 'Sie lagen ' + zahl(m.wert, 0) + '\u00a0km daneben' : 'Kein Tipp abgegeben.';
+      zeile = '<p>Richtig: <b>' + esc(f.ort || '') + '</b></p>' + (naechster ? '<p>Am nächsten: ' + esc(naechster.name) + ' mit ' + zahl(naechster.wert, 0) + '\u00a0km.</p>' : '');
+      klasse = m && m.anteil >= .8 ? 'gut' : m && m.anteil >= .4 ? 'mittel' : 'schlecht'; gross = m && m.anteil >= .8 ? '🎯' : '📍';
+      liste = '<div class="loeskarte" id="geoloes"></div>';
     } else if (MINI[f.art]) {
       if (f.art === 'urteil') {
         var u = labels();
@@ -526,7 +705,8 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
     }
     return kopfzeile() + '<div class="ergebnis ' + klasse + '"><div class="gross">' + gross + '</div><b class="titel">' + titel + '</b>' + zeile + team + plus(e.punkte) + '</div>' +
       platzzeile() + liste + infoBlock(f) +
-      (f.bild ? '<div class="zoombox" style="margin-top:14px"><img alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '"></div>' : '');
+      (f.bild ? '<div class="zoombox" style="margin-top:14px"><img alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '"></div>' : '') +
+      (f.foto ? '<img class="geofoto" alt="Foto zur Frage" src="' + WIKI[0] + esc(f.foto) + '" data-pfad="' + esc(f.foto) + '">' : '');
   }
   function rangliste() {
     var top = z.top || [], ich = z.ich, html = '<div class="rang">';
@@ -568,6 +748,7 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
       if (!hatGeantwortet()) spielZeichnen();
     } else if (z.phase === 'aufloesung') {
       inhalt.innerHTML = aufloesung();
+      if (z.frage && z.frage.art === 'geo') zeichneGeoLoesung();
     } else if (z.phase === 'stand') {
       if (standPlatz !== null && letzterStand !== z.runde.nr) vorigerPlatz = standPlatz;
       letzterStand = z.runde.nr;
@@ -709,7 +890,8 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
       malePaare(feld);
       return;
     }
-    if (e.target.closest('#paareSenden')) { var eg = entwurfFuer(); if (eg.paare.every(function (x) { return x >= 0; })) abschicken(eg.paare.slice()); }
+    if (e.target.closest('#paareSenden')) { var eg = entwurfFuer(); if (eg.paare.every(function (x) { return x >= 0; })) abschicken(eg.paare.slice()); return; }
+    if (e.target.closest('#geoSenden')) { var eo = entwurfFuer(); if (eo.geoPin) abschicken(eo.geoPin.slice()); }
   });
 
   if (!CODE) { inhalt.innerHTML = '<h1>Kein Code</h1><p>Bitte den QR-Code am Beamer scannen.</p>'; return; }

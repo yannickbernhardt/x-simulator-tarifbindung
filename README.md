@@ -169,13 +169,21 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 Quiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Standard: jede und jeder spielt für
 sich mit selbst gewähltem Spitznamen (2 bis 16 Zeichen, jeder Name nur einmal, umbenennen nur vor dem Start); die
 Lehrkraft nimmt unpassende Namen in der Lobby mit dem × am Namen heraus, das Handy fragt dann nach einem neuen. Wahlweise
-in 2 bis 6 Teams. Elf Runden, zusammen etwa 45 Minuten: Stimmt das?, Emoji-Kino, Vollbremsung! (Reaktionstest: Handy wird
-rot, dann grün, drei Versuche, die beste Zeit zählt; Art `reaktion`), Echt oder Fake? (Art `urteil`), Wie geht das Lied
+in 2 bis 6 Teams. Zwölf Runden, zusammen etwa 45 bis 50 Minuten: Stimmt das?, Wo bin ich? (wie GeoGuessr, siehe unten),
+Vollbremsung! (Reaktionstest: Handy wird rot, dann grün, drei Versuche, die beste Zeit zählt; Art `reaktion`), Echt oder
+Fake? (Art `urteil`), Wie geht das Lied
 weiter? (gemeinfreie Lieder vor 1900), Was ist das? (Bild zoomt am Beamer und am Handy heraus, Noto Emoji, Apache 2.0),
 Frohe Weihnachten weltweit (Grüße und Sprachen zuordnen, Art `paare`), Was kommt zuerst? (Art `reihenfolge`), Reifen
-aufpumpen! (nach 3-2-1 zehn Sekunden lang tippen, das Zeitfenster kommt vom Server; Art `tippen`), Werkstatt im Winter und
-Schätzen als Finale. Die Reihe Spritpreise ist abgeschlossen und hat keine eigene Runde. Die Handys bekommen Lösungen erst
-bei der Auflösung; bei Zuordnen und Zeitstrahl antworten sie mit Positionen in der gemischten Anzeige.
+aufpumpen! (nach 3-2-1 zehn Sekunden lang tippen, das Zeitfenster kommt vom Server; Art `tippen`), Werkstatt im Winter,
+Wo bin ich? Teil 2 und Schätzen als Finale. Die Reihe Spritpreise ist abgeschlossen und hat keine eigene Runde. Die Handys
+bekommen Lösungen erst bei der Auflösung; bei Zuordnen und Zeitstrahl antworten sie mit Positionen in der gemischten Anzeige.
+
+„Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
+Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.
+Die Auflösung zeigt alle Tipps als Punkte mit Linien zum Ziel und die fünf Nächsten. Die Fotos lädt nur der Beamer direkt
+von Wikimedia Commons (zwei Server, sonst ein Hinweis), weil der Dateiname den Ort verrät; Bildnachweise am Beamer und in
+`public/quiz/bilder/LIZENZ.txt`. Weltkarte aus Natural Earth (gemeinfrei): `public/quiz/welt.svg` (grob, für die Handys) und
+`welt-fein.svg` (Beamer), beide Mercator mit gleichen Zahlen, damit Tipp und Karte zusammenpassen.
 
 Punkte: Jede Frage bringt bis zu 10 Punkte, anteilig (Minispiele: Anteil richtig; Reaktion: 10 Punkte bis 250 ms, dann
 weniger, für jede gültige Zeit mindestens 1, nur Fehlstarts 0; Pumpen im Verhältnis zum Besten). Schätzen: 15 Punkte für den nächsten Tipp, dann gleichmäßig
