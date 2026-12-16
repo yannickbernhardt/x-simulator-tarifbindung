@@ -138,7 +138,7 @@ button { font: inherit; color: inherit; }
 .rangliste .zeile .tipp { color: var(--nebel); }
 .rangliste .zeile .p { font-weight: 900; color: var(--licht); text-align: right; font-size: 1.3em; }
 
-/* Minispiel Argumente-TÜV: vier Posts, bei der Auflösung Plakette oder Mängel */
+/* Minispiel Urteil (z. B. echt oder Fake): vier Karten, bei der Auflösung ein Stempel auf jeder Karte */
 .posts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3vw; align-content: center; }
 .post { position: relative; background: var(--platte); color: var(--tinte); border-radius: 18px; padding: .65em 1em .75em; box-shadow: 0 8px 0 rgba(0,0,0,.28);
   font-size: clamp(17px, 1.35vw, 28px); line-height: 1.25; }
@@ -151,8 +151,8 @@ button { font: inherit; color: inherit; }
 .post .urteil { margin-top: .45em; padding-top: .4em; border-top: 2px solid #DCE2E9; font-size: .78em; color: #33435A; }
 .post .urteil b { color: var(--tinte); }
 .post .urteil .quote { float: right; margin-left: 1em; font-weight: 800; color: #5A6B80; }
-.post.ok .urteil b { color: #1F7A4A; }
-.post.mangel .urteil b { color: #B3242E; }
+.post.ja .urteil b { color: #1F7A4A; }
+.post.nein .urteil b { color: #B3242E; }
 .aufgeloest .post .siegel { animation: aufkleben .55s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(var(--i) * .35s); }
 @keyframes aufkleben { from { transform: scale(1.9) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 .regelzeile { text-align: center; color: var(--nebel); font-size: clamp(17px, 1.45vw, 30px); margin-top: 1.6vh; }
@@ -403,37 +403,29 @@ button { font: inherit; color: inherit; }
   function erkl(f) {
     return '<div class="erklaerung">' + esc(f.info || '') + (f.quelle ? '<span class="quelle">Quelle: ' + esc(f.quelle) + '</span>' : '') + '</div>';
   }
-  /* Prüfsiegel: offen, Plakette (wie die HU-Plakette, mit Monatsstrichen) oder Mängel-Stempel */
-  function siegel(art) {
+  /* Stempel: offen (?), grün für das erste Urteil (z. B. ECHT), rot für das zweite (z. B. FAKE) */
+  function stempel(art, wort) {
     if (art === 'offen') return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#fff" stroke="#A9B6C6" stroke-width="5" stroke-dasharray="11 8"/>' +
       '<text x="50" y="66" font-size="46" font-weight="900" text-anchor="middle" fill="#A9B6C6" font-family="Archivo W, Arial">?</text></svg>';
-    if (art === 'ok') {
-      var striche = '';
-      for (var i = 0; i < 12; i++) {
-        var w = i * Math.PI / 6;
-        striche += '<line x1="' + (50 + Math.sin(w) * 36).toFixed(1) + '" y1="' + (50 - Math.cos(w) * 36).toFixed(1) + '" x2="' + (50 + Math.sin(w) * 42).toFixed(1) +
-          '" y2="' + (50 - Math.cos(w) * 42).toFixed(1) + '" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>';
-      }
-      return '<svg viewBox="0 0 100 100" aria-label="Plakette"><circle cx="50" cy="50" r="47" fill="#23A060" stroke="#fff" stroke-width="3"/>' + striche +
-        '<path d="M31 51 L44 64 L70 37" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
-    return '<svg viewBox="0 0 132 60" aria-label="Mängel"><g transform="rotate(-7 66 30)"><rect x="4" y="6" width="124" height="48" rx="7" fill="#fff" stroke="#D8343F" stroke-width="6"/>' +
-      '<text x="66" y="41" font-size="27" font-weight="900" text-anchor="middle" fill="#D8343F" font-family="Archivo W, Arial" letter-spacing="1">MÄNGEL</text></g></svg>';
+    var farbe = art === 'ja' ? '#1F8F55' : '#D8343F', text = String(wort || '').toUpperCase();
+    return '<svg viewBox="0 0 132 60" aria-label="' + esc(wort) + '"><g transform="rotate(' + (art === 'ja' ? 6 : -7) + ' 66 30)"><rect x="4" y="6" width="124" height="48" rx="7" fill="#fff" stroke="' + farbe + '" stroke-width="6"/>' +
+      '<text x="66" y="41" font-size="' + Math.min(30, Math.round(150 / Math.max(text.length, 1))) + '" font-weight="900" text-anchor="middle" fill="' + farbe +
+      '" font-family="Archivo W, Arial" letter-spacing="1">' + esc(text) + '</text></g></svg>';
   }
   var AVATAR = ['#C8283A', '#2F6FDB', '#A8612A', '#2C8A57', '#7A4FC4', '#C9920E', '#1E8C9C'];
   function avatarFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; return AVATAR[h % AVATAR.length]; }
-  function tuevAnsicht(s, aufg) {
-    var f = s.frage, e = s.ergebnis || {};
-    var posts = f.posts.map(function (p, i) {
-      var st = e.posts && e.posts[i], beurteilt = st ? st.plakette + st.maengel : 0;
-      var urteil = aufg ? '<div class="urteil">' + (beurteilt ? '<span class="quote">' + st.richtig + ' von ' + beurteilt + ' richtig</span>' : '') +
-        '<b>' + (p.ok ? 'Plakette' : 'Mängel') + ':</b> ' + esc(p.warum) + '</div>' : '';
-      return '<div class="post' + (aufg ? (p.ok ? ' ok' : ' mangel') : '') + '" style="--farbe:' + avatarFarbe(p.wer) + ';--i:' + i + '">' +
+  function urteilAnsicht(s, aufg) {
+    var f = s.frage, e = s.ergebnis || {}, u = s.runde.urteil || { ja: 'Ja', nein: 'Nein' };
+    var karten = f.karten.map(function (p, i) {
+      var st = e.karten && e.karten[i], beurteilt = st ? st.ja + st.nein : 0;
+      var zeile = aufg ? '<div class="urteil">' + (beurteilt ? '<span class="quote">' + st.richtig + ' von ' + beurteilt + ' richtig</span>' : '') +
+        '<b>' + esc(p.ok ? u.ja : u.nein) + ':</b> ' + esc(p.warum) + '</div>' : '';
+      return '<div class="post' + (aufg ? (p.ok ? ' ja' : ' nein') : '') + '" style="--farbe:' + avatarFarbe(p.wer) + ';--i:' + i + '">' +
         '<div class="pk"><span class="av">' + esc(p.wer.charAt(0)) + '</span><span class="wer">' + esc(p.wer) + '</span></div>' +
-        '<p>' + esc(p.text) + '</p>' + urteil + '<div class="siegel">' + siegel(aufg ? (p.ok ? 'ok' : 'mangel') : 'offen') + '</div></div>';
+        '<p>' + esc(p.text) + '</p>' + zeile + '<div class="siegel">' + stempel(aufg ? (p.ok ? 'ja' : 'nein') : 'offen', p.ok ? u.ja : u.nein) + '</div></div>';
     }).join('');
-    return '<div class="inhalt mini"><div class="posts">' + posts + '</div>' + (aufg ? erkl(f)
-      : '<div class="regelzeile">Plakette nur mit <b>Behauptung</b> + <b>Begründung</b> + <b>Beleg</b>. Fehlt etwas: Mängel.</div>') + '</div>';
+    return '<div class="inhalt mini"><div class="posts">' + karten + '</div>' + (aufg ? erkl(f)
+      : '<div class="regelzeile">Am Handy jede Karte prüfen: <b>' + esc(u.ja) + '</b> oder <b>' + esc(u.nein) + '</b>?</div>') + '</div>';
   }
   function reiheAnsicht(s, aufg) {
     var f = s.frage, e = s.ergebnis || {};
@@ -458,8 +450,8 @@ button { font: inherit; color: inherit; }
           (klasse ? '<div class="sp klasse"><i data-w="' + (100 * klasse[i] / summe).toFixed(1) + '"></i></div><div class="wert">' + klasse[i] + ' ct<small>Klasse</small></div>' : '');
       return '<div class="topfz" style="--f:' + t.farbe + '"><div class="tn"><b>' + esc(t.name) + '</b><small>' + esc(t.sub) + '</small></div><div class="spuren">' + spuren + '</div></div>';
     }).join('');
-    var saeule = '<div class="saeule"><div class="sorte">1 Liter Super E10</div><div class="preis">' + euro(summe) + '<small>€</small></div></div>';
-    var unten = !aufg ? '<div class="regelzeile">Am Handy die Regler für <b>Staat</b> und <b>Einkauf</b> schieben. Der Rest ergibt sich.</div>'
+    var saeule = '<div class="saeule"><div class="sorte">Insgesamt</div><div class="preis">' + euro(summe) + '<small>€</small></div></div>';
+    var unten = !aufg ? '<div class="regelzeile">Am Handy die Regler schieben. Der letzte Topf ergibt sich.</div>'
       : '<div class="bilanz">' + (e.bester != null ? 'Bestes Handy: nur <b>' + zahl(e.bester) + ' Cent</b> falsch verteilt.' : 'Keine Antworten.') + '</div>' + erkl(f);
     return '<div class="inhalt mini"><div class="zapf">' + saeule + '<div class="topfreihen">' + zeilen + '</div></div>' + unten + '</div>';
   }
@@ -475,7 +467,7 @@ button { font: inherit; color: inherit; }
     var kopf = '<div class="kopf"><div><div class="ort">' + ort + '</div><h2>' + esc(f.text) + '</h2></div>' +
       (aufg ? '' : '<div class="tank" id="tank">' + tankSvg() + '<div class="sek" id="sek"></div><div class="wort">TANKZEIT</div></div>') + '</div>';
     var hulle = function (x) { return '<div class="frage' + (aufg ? ' aufgeloest' : '') + '">' + kopf + x + '</div>'; };
-    if (f.art === 'plakette') return hulle(tuevAnsicht(s, aufg));
+    if (f.art === 'urteil') return hulle(urteilAnsicht(s, aufg));
     if (f.art === 'reihenfolge') return hulle(reiheAnsicht(s, aufg));
     if (f.art === 'toepfe') return hulle(toepfeAnsicht(s, aufg));
     var inhalt = '';

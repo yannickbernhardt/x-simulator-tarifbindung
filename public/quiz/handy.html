@@ -64,7 +64,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
 .zoombox { width: min(48vw, 200px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: #fff; position: relative; }
 .zoombox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .25s linear; }
 .zoombox.klein { width: 120px; margin: 12px 0 0; }
-/* Argumente-TÜV: ein Post nach dem anderen */
+/* Urteil-Spiel (z. B. echt oder Fake): eine Karte nach der anderen */
 .fort { display: flex; gap: 6px; margin: 0 0 6px; }
 .fort i { flex: 1; height: 7px; border-radius: 4px; background: #2E4566; }
 .fort i.an { background: var(--licht); }
@@ -172,10 +172,12 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       return '<button class="teamknopf" type="button" data-team="' + t.id + '">' + kugel(t) + '<b>' + esc(t.name) + '</b></button>';
     }).join('') + '</div>';
   }
-  var MINI = { plakette: 1, reihenfolge: 1, toepfe: 1 };
+  var MINI = { urteil: 1, reihenfolge: 1, toepfe: 1 };
+  function labels() { return (z && z.runde && z.runde.urteil) || { ja: 'Ja', nein: 'Nein' }; }
   var AVATAR = ['#C8283A', '#2F6FDB', '#A8612A', '#2C8A57', '#7A4FC4', '#C9920E', '#1E8C9C'];
   function avatarFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; return AVATAR[h % AVATAR.length]; }
   function euro(ct) { return (ct / 100).toFixed(2).replace('.', ','); }
+  function kurz(t, n) { if (t.length <= n) return t; var k = t.lastIndexOf(' ', n); return t.slice(0, k > 10 ? k : n) + ' …'; }
   function hatGeantwortet() { return z && z.meine !== null && z.meine !== undefined; }
   function ortZeile() {
     var f = z.frage, r = z.runde;
@@ -188,13 +190,14 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     var f = z.frage, key = z.runde.nr + '|' + f.nr;
     if (!entwurf || entwurf.key !== key) {
       entwurf = { key: key, pos: 0, teil: false, bewegt: false, reihe: [], toepfe: [70, 70],
-        plakette: (f.posts || []).map(function () { return -1; }) };
+        urteil: (f.karten || []).map(function () { return -1; }) };
     }
     return entwurf;
   }
   function gespeichertAnsicht() {
     var f = z.frage, m = z.meine, text;
-    if (f.art === 'plakette') text = f.posts.map(function (p, i) { return '<div class="gz"><span>' + esc(p.wer) + '</span><b>' + (m[i] === 1 ? 'Plakette' : m[i] === 0 ? 'Mängel' : '–') + '</b></div>'; }).join('');
+    var u = labels();
+    if (f.art === 'urteil') text = f.karten.map(function (p, i) { return '<div class="gz"><span>' + esc(p.wer) + ': ' + esc(kurz(p.text, 34)) + '</span><b>' + (m[i] === 1 ? esc(u.ja) : m[i] === 0 ? esc(u.nein) : '–') + '</b></div>'; }).join('');
     else if (f.art === 'reihenfolge') text = '<ol class="gl">' + m.map(function (i) { return '<li>' + esc(f.schritte[i]) + '</li>'; }).join('') + '</ol>';
     else if (f.art === 'toepfe') text = f.toepfe.map(function (t, i) { return '<div class="gz"><span>' + esc(t.name) + '</span><b>' + m[i] + ' ct</b></div>'; }).join('');
     else return '<div class="karte"><div class="gross">✓</div><b>Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m])) +
@@ -224,20 +227,19 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     var feld = document.getElementById('spiel');
     if (!feld) return;
     var art = z.frage.art;
-    if (art === 'plakette') malePlakette(feld);
+    if (art === 'urteil') maleUrteil(feld);
     else if (art === 'reihenfolge') maleReihe(feld);
     else if (art === 'toepfe') maleToepfe(feld);
   }
-  function malePlakette(feld) {
-    var f = z.frage, e = entwurfFuer(), n = f.posts.length, k = Math.min(e.pos, n - 1), p = f.posts[k];
-    feld.innerHTML = '<div class="fort" aria-hidden="true">' + f.posts.map(function (_, i) {
-        return '<i class="' + (e.plakette[i] !== -1 ? 'an' : '') + (i === k ? ' jetzt' : '') + '"></i>';
-      }).join('') + '</div><div class="leise klein">Post ' + (k + 1) + ' von ' + n + '</div>' +
+  function maleUrteil(feld) {
+    var f = z.frage, e = entwurfFuer(), u = labels(), n = f.karten.length, k = Math.min(e.pos, n - 1), p = f.karten[k];
+    feld.innerHTML = '<div class="fort" aria-hidden="true">' + f.karten.map(function (_, i) {
+        return '<i class="' + (e.urteil[i] !== -1 ? 'an' : '') + (i === k ? ' jetzt' : '') + '"></i>';
+      }).join('') + '</div><div class="leise klein">Karte ' + (k + 1) + ' von ' + n + '</div>' +
       '<div class="post" style="--farbe:' + avatarFarbe(p.wer) + '"><div class="pk"><span class="av">' + esc(p.wer.charAt(0)) + '</span>' + esc(p.wer) + '</div><p>' + esc(p.text) + '</p></div>' +
-      '<div class="urteilknoepfe"><button class="uk ja' + (e.plakette[k] === 1 ? ' gewaehlt' : '') + '" type="button" data-u="1"><span>✓</span>Plakette</button>' +
-      '<button class="uk nein' + (e.plakette[k] === 0 ? ' gewaehlt' : '') + '" type="button" data-u="0"><span>✗</span>Mängel</button></div>' +
-      (k > 0 ? '<button class="wechsel" type="button" data-zurueck="1">← voriger Post</button>' : '') +
-      '<p class="leise klein">Plakette nur mit Behauptung + Begründung + Beleg.</p>';
+      '<div class="urteilknoepfe"><button class="uk ja' + (e.urteil[k] === 1 ? ' gewaehlt' : '') + '" type="button" data-u="1"><span>✓</span>' + esc(u.ja) + '</button>' +
+      '<button class="uk nein' + (e.urteil[k] === 0 ? ' gewaehlt' : '') + '" type="button" data-u="0"><span>✗</span>' + esc(u.nein) + '</button></div>' +
+      (k > 0 ? '<button class="wechsel" type="button" data-zurueck="1">← vorige Karte</button>' : '');
   }
   function maleReihe(feld) {
     var f = z.frage, e = entwurfFuer(), n = f.schritte.length, fehlt = n - e.reihe.length;
@@ -250,7 +252,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
   }
   function maleToepfe(feld) {
     var f = z.frage;
-    feld.innerHTML = '<div class="saeule"><span>1 Liter Super E10</span><b>' + euro(f.summe) + ' €</b></div>' +
+    feld.innerHTML = '<div class="saeule"><span>Insgesamt</span><b>' + euro(f.summe) + ' €</b></div>' +
       '<div class="stapel" aria-hidden="true">' + f.toepfe.map(function (t, i) { return '<div id="st' + i + '" style="background:' + t.farbe + '"></div>'; }).join('') + '</div>' +
       f.toepfe.map(function (t, i) {
         var regler = i < 2 ? '<div class="regler"><button type="button" data-schritt="-1" data-t="' + i + '" aria-label="' + esc(t.name) + ' einen Cent weniger">−</button>' +
@@ -273,7 +275,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     if (knopf) knopf.disabled = !e.bewegt;
     if (tipp) tipp.hidden = e.bewegt;
   }
-  /* Staat und Einkauf nehmen sich erst den Rest. Ist der leer, geht es vom anderen Topf ab. */
+  /* Die ersten beiden Töpfe nehmen sich erst den Rest. Ist der leer, geht es vom anderen Topf ab. */
   function setzeTopf(i, v) {
     var e = entwurfFuer(), S = z.frage.summe, j = 1 - i;
     e.toepfe[i] = Math.max(0, Math.min(S, Math.round(v)));
@@ -288,7 +290,7 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     var e = entwurfFuer(), f = z.frage, w = null;
     if (e.teil) return;
     e.teil = true;
-    if (f.art === 'plakette' && e.plakette.some(function (x) { return x !== -1; })) w = e.plakette.slice();
+    if (f.art === 'urteil' && e.urteil.some(function (x) { return x !== -1; })) w = e.urteil.slice();
     else if (f.art === 'reihenfolge' && e.reihe.length >= 2) w = e.reihe.slice();
     else if (f.art === 'toepfe' && e.bewegt) w = toepfeAntwort(e);
     if (w) abschicken(w);
@@ -297,11 +299,12 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
   function aufloesungMini() {
     var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet() && m;
     var zeile, liste;
-    if (f.art === 'plakette') {
-      zeile = hatte ? m.richtig + ' von ' + m.von + ' Posts richtig geprüft' : 'Keine Antwort.';
-      liste = '<div class="pliste">' + f.posts.map(function (p, i) {
+    if (f.art === 'urteil') {
+      var u = labels();
+      zeile = hatte ? m.richtig + ' von ' + m.von + ' Karten richtig' : 'Keine Antwort.';
+      liste = '<div class="pliste">' + f.karten.map(function (p, i) {
         var meins = hatte ? z.meine[i] : -1, passt = meins === (p.ok ? 1 : 0);
-        return '<div class="pz"><div class="pzk"><b>' + esc(p.wer) + '</b><span class="tag ' + (p.ok ? 'ok' : 'nein') + '">' + (p.ok ? 'Plakette' : 'Mängel') + '</span>' +
+        return '<div class="pz"><div class="pzk"><b>' + esc(p.wer) + '</b><span class="tag ' + (p.ok ? 'ok' : 'nein') + '">' + esc(p.ok ? u.ja : u.nein) + '</span>' +
           '<span class="du' + (meins === -1 ? '' : passt ? ' ja' : ' nein') + '">Sie: ' + (meins === -1 ? '–' : passt ? '✓ richtig' : '✗ falsch') + '</span></div><p>' + esc(p.warum) + '</p></div>';
       }).join('') + '</div>';
     } else if (f.art === 'reihenfolge') {
@@ -427,19 +430,19 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     }
     if (!z || z.phase !== 'frage' || hatGeantwortet() || sendet) return;
     var feld = document.getElementById('spiel');
-    // Argumente-TÜV: Urteil für den aktuellen Post, dann der nächste; nach dem letzten wird abgeschickt
+    // Urteil-Spiel: Urteil für die aktuelle Karte, dann die nächste; nach der letzten wird abgeschickt
     var u = e.target.closest('.uk');
     if (u && feld) {
-      var en = entwurfFuer(), n = z.frage.posts.length, k = Math.min(en.pos, n - 1);
-      en.plakette[k] = Number(u.dataset.u);
+      var en = entwurfFuer(), n = z.frage.karten.length, k = Math.min(en.pos, n - 1);
+      en.urteil[k] = Number(u.dataset.u);
       if (navigator.vibrate) navigator.vibrate(20);
-      var offen = en.plakette.indexOf(-1);
-      if (offen === -1) { abschicken(en.plakette.slice()); return; }
+      var offen = en.urteil.indexOf(-1);
+      if (offen === -1) { abschicken(en.urteil.slice()); return; }
       en.pos = k + 1 < n ? k + 1 : offen;
-      malePlakette(feld);
+      maleUrteil(feld);
       return;
     }
-    if (e.target.closest('[data-zurueck]') && feld) { var ez = entwurfFuer(); ez.pos = Math.max(0, ez.pos - 1); malePlakette(feld); return; }
+    if (e.target.closest('[data-zurueck]') && feld) { var ez = entwurfFuer(); ez.pos = Math.max(0, ez.pos - 1); maleUrteil(feld); return; }
     // Zeitstrahl: antippen gibt die nächste Zahl, noch einmal antippen nimmt sie weg
     var rk = e.target.closest('.rk');
     if (rk && feld) {

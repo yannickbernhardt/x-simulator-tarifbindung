@@ -6,8 +6,8 @@
  * und den Zwischenstand, zum Schluss die Siegerehrung.
  *
  * Die Klasse öffnet /quiz/<code>, wählt ein Team und spielt alles am Handy: antippen, beim Schätzen eine Zahl eingeben,
- * dazu drei Minispiele aus der Reihe Spritpreise: Argumente-TÜV (Plakette oder Mängel), Zeitstrahl (antippen in der
- * richtigen Reihenfolge) und 2,11 Euro auf drei Töpfe. Es werden keine Namen erhoben. Punkte: Jede Frage bringt einem
+ * dazu Minispiele: Karten beurteilen (z. B. echt oder Fake), Karten in der richtigen Reihenfolge antippen, Cent auf
+ * Töpfe verteilen (derzeit ohne Runde). Es werden keine Namen erhoben. Punkte: Jede Frage bringt einem
  * Team bis zu 10 Punkte, anteilig danach, wie gut seine Mitglieder lagen. Beim Schätzen zählt der Median jedes Teams,
  * das nächste Team bekommt 15 Punkte. Alles läuft nach 12 Stunden ab.
  */
@@ -19,9 +19,9 @@ const KULANZ_MS = 1500;
 const SCHAETZ_PUNKTE = [15, 10, 6, 3, 1, 0];
 const FALSCH_ZU_VIEL = 60;        // Töpfe: Wer 60 Cent oder mehr falsch verteilt, bekommt nichts
 
-type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "plakette" | "reihenfolge" | "toepfe";
-const MINI: Art[] = ["plakette", "reihenfolge", "toepfe"];
-export type Post = { wer: string; text: string; ok: boolean; warum: string };
+type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "toepfe";
+const MINI: Art[] = ["urteil", "reihenfolge", "toepfe"];
+export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
 export type Schritt = { text: string; datum: string };
 export type Topf = { name: string; sub: string; wert: number; farbe: string };
 export type Frage = {
@@ -34,9 +34,9 @@ export type Frage = {
   einheit?: string;
   min?: number;
   max?: number;
-  posts?: Post[];                 // Argumente-TÜV: Plakette (ok) oder Mängel
+  karten?: Karte[];               // Urteil-Spiel: Karten nacheinander beurteilen
   schritte?: Schritt[];           // Zeitstrahl in richtiger Reihenfolge; die Handys bekommen die Karten gemischt
-  toepfe?: Topf[];                // 2,11 Euro: Töpfe mit richtigem Wert
+  toepfe?: Topf[];                // Töpfe-Spiel: Töpfe mit richtigem Wert
   summe?: number;                 // so viele Cent werden verteilt
   info?: string;                  // Erklärung bei der Auflösung
   quelle?: string;
@@ -46,6 +46,7 @@ export type Runde = {
   titel: string;
   regel: string;
   art: Art;
+  urteil?: { ja: string; nein: string }; // Urteil-Spiel: Beschriftung der beiden Knöpfe
   zeichen: string;
   dauer: number;                  // Sekunden je Frage
   fragen: Frage[];
@@ -61,10 +62,11 @@ export const TEAMS = [
 ];
 
 const STIMMT = ["Stimmt", "Stimmt nicht"];
-const ALLES_DA = "Behauptung, Begründung und Beleg: alles da.";
+const ECHT = { ja: "Echt", nein: "Fake" };
 
 /* Inhalte. Fakten geprüft am 16.12.2026, Quellen stehen bei der Frage. Einfache Sprache für Anlage A,
-   aber mit Fallen: Die falschen Antworten klingen bewusst plausibel. */
+   aber mit Fallen: Die falschen Antworten klingen bewusst plausibel. Die Reihe Spritpreise ist abgeschlossen
+   und kommt hier bewusst nicht als eigene Runde vor. */
 export const RUNDEN: Runde[] = [
   {
     id: "stimmt", titel: "Stimmt das?", zeichen: "👍👎", art: "wahr", dauer: 15,
@@ -76,8 +78,11 @@ export const RUNDEN: Runde[] = [
       { text: "Wer dem Weihnachtsmann einen Brief schreibt, kann eine Antwort bekommen.", optionen: STIMMT, richtig: 0,
         info: "Stimmt. Die Deutsche Post beantwortet Kinderbriefe, zum Beispiel in der Weihnachtspostfiliale Himmelpfort.",
         quelle: "Deutsche Post" },
+      { text: "Ein Liter Benzin ist leichter als ein Liter Wasser.", optionen: STIMMT, richtig: 0,
+        info: "Stimmt. Ein Liter Benzin wiegt nur rund drei Viertel Kilogramm. Darum schwimmt Benzin auf Wasser.",
+        quelle: "DIN EN 228: Dichte 0,720 bis 0,775 kg pro Liter" },
       { text: "Coca-Cola hat den Weihnachtsmann erfunden.", optionen: STIMMT, richtig: 1,
-        info: "Stimmt nicht. Den Weihnachtsmann gab es schon vorher. Coca-Cola wirbt seit 1931 mit ihm.",
+        info: "Stimmt nicht. Den Weihnachtsmann gab es schon vorher. Coca-Cola macht nur Werbung mit ihm.",
         quelle: "Coca-Cola, Fragen und Antworten" },
       { text: "Der 6. Januar (Heilige Drei Könige) ist in NRW ein gesetzlicher Feiertag.", optionen: STIMMT, richtig: 1,
         info: "Stimmt nicht. Feiertag ist er nur in Baden-Württemberg, Bayern und Sachsen-Anhalt.",
@@ -96,7 +101,7 @@ export const RUNDEN: Runde[] = [
         info: "Das Haus verrät es: Kevins Familie fliegt in den Urlaub und vergisst ihn zu Hause." },
       { emoji: "🕯️🌙🤫", text: "Welches Lied ist das?",
         optionen: ["Leise rieselt der Schnee", "O du fröhliche", "Stille Nacht", "Kling, Glöckchen, klingelingeling"], richtig: 2,
-        info: "Stille Nacht, heilige Nacht. Das Lied wurde 1818 zum ersten Mal gesungen." },
+        info: "Stille Nacht, heilige Nacht. Das Lied kommt aus Österreich." },
       { emoji: "👸🐴🌰🌰🌰", text: "Welcher Film ist das?",
         optionen: ["Drei Haselnüsse für Aschenbrödel", "Cinderella", "Schneewittchen", "Die Eiskönigin"], richtig: 0,
         info: "Drei Haselnüsse, drei Kleider. Der Märchenfilm läuft jedes Jahr zu Weihnachten im Fernsehen." },
@@ -106,31 +111,33 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
-    id: "tuev", titel: "Argumente-TÜV", zeichen: "📋", art: "plakette", dauer: 50,
-    regel: "Prüfen Sie jeden Post am Handy. Die Plakette gibt es nur mit Behauptung, Begründung und Beleg.",
+    id: "echt", titel: "Echt oder Fake?", zeichen: "🌍", art: "urteil", dauer: 50, urteil: ECHT,
+    regel: "Weihnachten in anderen Ländern. Prüfen Sie am Handy jede Karte: echt oder Fake?",
     fragen: [
-      { text: "Spritpreisdeckel: Plakette oder Mängel?", posts: [
-          { wer: "Mia", text: "Der Deckel ist gut, weil man vorher weiß, was ein Liter höchstens kostet. Laut Bundesregierung gibt es jeden Werktag einen neuen Höchstpreis.",
-            ok: true, warum: ALLES_DA },
-          { wer: "Kalle", text: "Alles Abzocke!!! Die da oben haben doch keine Ahnung.", ok: false,
-            warum: "Nur Wut. Kein Grund, kein Beleg." },
-          { wer: "Jonas", text: "Der Deckel ist schlecht, weil dann alle Tankstellen pleitegehen.", ok: false,
-            warum: "Ein Grund ist da, aber kein Beleg. Woher weiß Jonas das?" },
-          { wer: "Aylin", text: "Wer den Deckel will, hat keine Ahnung von Wirtschaft.", ok: false,
-            warum: "Ein Angriff auf Menschen. Das ist kein Argument." },
+      { text: "Weihnachten in Europa: echt oder Fake?", karten: [
+          { wer: "Schweden", text: "An Heiligabend um 15 Uhr schauen viele Familien Donald Duck im Fernsehen.", ok: true,
+            warum: "Das ist dort seit Jahrzehnten Tradition." },
+          { wer: "Spanien", text: "An Heiligabend bewerfen sich die Menschen auf der Straße mit Tomaten.", ok: false,
+            warum: "Die Tomatenschlacht gibt es wirklich, aber im August in Buñol." },
+          { wer: "Norwegen", text: "An Heiligabend verstecken Familien alle Besen, damit Hexen sie nicht finden.", ok: true,
+            warum: "Ein alter Brauch gegen Hexen und Geister." },
+          { wer: "Österreich", text: "An Heiligabend bringt der Krampus die Geschenke.", ok: false,
+            warum: "Der Krampus kommt Anfang Dezember mit dem Nikolaus. Die Geschenke bringt das Christkind." },
         ],
-        info: "Merke: Behauptung + Begründung + Beleg = Plakette. Ein „weil“ allein reicht nicht.",
-        quelle: "Bundesregierung, Spritpreisdeckel beschlossen, 11.12.2026" },
-      { text: "Tankrabatt und 12-Uhr-Regel: Plakette oder Mängel?", posts: [
-          { wer: "Deniz", text: "Der Tankrabatt bringt nichts.", ok: false, warum: "Nur eine Behauptung. Grund und Beleg fehlen." },
-          { wer: "Lea", text: "Der Tankrabatt hilft Pendlern, weil die Steuer auf jeden Liter sinkt. Laut AUTO BILD sind es 16,7 Cent.",
-            ok: true, warum: ALLES_DA },
-          { wer: "Kalle", text: "Ich finde Diesel einfach besser als Benzin.", ok: false, warum: "Eine Meinung ohne Grund und Beleg." },
-          { wer: "Tim", text: "Die 12-Uhr-Regel ist gut, weil man das Tanken besser planen kann. Laut ADAC dürfen die Preise nur einmal am Tag steigen.",
-            ok: true, warum: ALLES_DA },
+        info: "Was komisch klingt, kann trotzdem echt sein.",
+        quelle: "The Local Sweden; weg.de; spain.info; austria.info" },
+      { text: "Weihnachten weltweit: echt oder Fake?", karten: [
+          { wer: "Japan", text: "Viele Familien essen an Weihnachten Brathähnchen aus dem Fast-Food-Restaurant.", ok: true,
+            warum: "Seit einer Werbung von 1974 ist das dort Tradition." },
+          { wer: "Katalonien", text: "Kinder schlagen mit Stöcken auf einen Holzklotz, bis er Süßigkeiten herausgibt.", ok: true,
+            warum: "Der Holzklotz heißt Tió de Nadal." },
+          { wer: "Japan", text: "Der 25. Dezember ist ein gesetzlicher Feiertag.", ok: false,
+            warum: "In Japan ist Weihnachten ein normaler Arbeitstag." },
+          { wer: "Italien", text: "Am 6. Januar bringt eine Hexe namens Befana den Kindern Süßigkeiten.", ok: true,
+            warum: "Die Befana gehört in Italien fest zum 6. Januar." },
         ],
-        info: "Ein Beleg ist eine Zahl, ein Fakt oder eine Quelle, die man prüfen kann.",
-        quelle: "AUTO BILD, Energiesteuersenkung seit 1. Oktober 2026; ADAC" },
+        info: "In Japan feiern viele Weihnachten, aber es ist kein Feiertag.",
+        quelle: "Smithsonian Magazine; heidelberg24.de; timeanddate.com; italia.it" },
     ],
   },
   {
@@ -161,29 +168,16 @@ export const RUNDEN: Runde[] = [
         ],
         info: "Am 21. Dezember beginnt der Winter. Danach werden die Tage wieder länger.",
         quelle: "Wintersonnenwende am 21.12.2026 um 21:50 Uhr: Stuttgarter Zeitung" },
-      { text: "Spritpreise: Was ist zuerst passiert?", schritte: [
-          { text: "Die 12-Uhr-Regel startet.", datum: "April 2026" },
-          { text: "Der Tankrabatt startet.", datum: "1. Oktober 2026" },
-          { text: "Der Bundestag beschließt den Spritpreisdeckel.", datum: "11. Dezember 2026" },
-          { text: "Der Bundesrat entscheidet über den Deckel.", datum: "18. Dezember 2026 (geplant)" },
-          { text: "Der Tankrabatt endet.", datum: "31. Dezember 2026" },
-          { text: "Der Deckel kann frühestens starten.", datum: "6. Januar 2027" },
+      { text: "Was gab es zuerst?", schritte: [
+          { text: "„Stille Nacht“ wird zum ersten Mal gesungen.", datum: "1818" },
+          { text: "Carl Benz meldet sein Auto zum Patent an.", datum: "1886" },
+          { text: "Henry Ford lässt Autos am Fließband bauen.", datum: "1913" },
+          { text: "Die erste Mondlandung", datum: "1969" },
+          { text: "Die erste SMS der Welt: „Merry Christmas“", datum: "1992" },
+          { text: "WhatsApp startet.", datum: "2009" },
         ],
-        info: "Erst beschließt der Bundestag, dann muss der Bundesrat zustimmen. Erst danach kann der Deckel starten.",
-        quelle: "ADAC; AUTO BILD; Bundesregierung; autohaus.de, 11.12.2026" },
-    ],
-  },
-  {
-    id: "toepfe", titel: "Wohin gehen 2,11 Euro?", zeichen: "⛽", art: "toepfe", dauer: 45,
-    regel: "Ein Liter Super E10 kostet 2,11 Euro. Verteilen Sie die 211 Cent am Handy auf drei Töpfe.",
-    fragen: [
-      { text: "Wohin gehen die 211 Cent?", summe: 211, toepfe: [
-          { name: "Staat", sub: "Steuern", wert: 101, farbe: "#4F86F7" },
-          { name: "Einkauf", sub: "das Benzin selbst", wert: 80, farbe: "#E2A21B" },
-          { name: "Rest", sub: "Transport, Tankstelle, Gewinn", wert: 30, farbe: "#2FA38F" },
-        ],
-        info: "Fast die Hälfte geht an den Staat: Energiesteuer, CO₂-Preis und Mehrwertsteuer.",
-        quelle: "en2x, Realitätscheck Kraftstoffmarkt, Stand 26.10.2026, S. 9" },
+        info: "Die erste SMS war ein Weihnachtsgruß: Am 3. Dezember 1992 kam „Merry Christmas“ auf einem Handy in England an.",
+        quelle: "Salzburger Nachrichten; Mercedes-Benz Group; Ford; Vodafone; t3n" },
     ],
   },
   {
@@ -233,11 +227,11 @@ type Ergebnis = {
   teams: Record<string, TeamErgebnis>;
   verteilung?: number[];          // Auswahl: wie oft jede Antwort
   antworten: number;
-  posts?: { richtig: number; plakette: number; maengel: number }[]; // Argumente-TÜV je Post
+  karten?: { richtig: number; ja: number; nein: number }[]; // Urteil-Spiel je Karte
   perfekt?: number;               // Zeitstrahl: so viele Handys ganz richtig
   schnitt?: number;               // Minispiele: mittlerer Anteil richtig (0 bis 1)
-  toepfe?: number[];              // 2,11 Euro: Mittelwert der Klasse je Topf
-  bester?: number | null;         // 2,11 Euro: am wenigsten falsch verteilte Cent
+  toepfe?: number[];              // Töpfe-Spiel: Mittelwert der Klasse je Topf
+  bester?: number | null;         // Töpfe-Spiel: am wenigsten falsch verteilte Cent
 };
 type Spiel = {
   code: string;
@@ -343,10 +337,10 @@ const saat = (s: Spiel) => `${s.code}/${qKey(s)}`;
 /* Wie gut liegt eine einzelne Antwort? anteil zwischen 0 und 1 */
 function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[]): Wertung {
   const liste = Array.isArray(w) ? w : [];
-  if (rd.art === "plakette") {
-    const posts = fr.posts ?? [];
-    const richtig = posts.filter((p, i) => liste[i] === (p.ok ? 1 : 0)).length;
-    return { anteil: posts.length ? richtig / posts.length : 0, richtig, von: posts.length };
+  if (rd.art === "urteil") {
+    const karten = fr.karten ?? [];
+    const richtig = karten.filter((p, i) => liste[i] === (p.ok ? 1 : 0)).length;
+    return { anteil: karten.length ? richtig / karten.length : 0, richtig, von: karten.length };
   }
   if (rd.art === "reihenfolge") {
     const n = fr.schritte?.length ?? 0, a = mischung(n, saat(s));
@@ -384,7 +378,7 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
   const e: Ergebnis = { teams, antworten: antworten.length };
   const mini = MINI.includes(rd.art);
   if (!mini) e.verteilung = new Array((fr.optionen ?? []).length).fill(0);
-  if (rd.art === "plakette") e.posts = (fr.posts ?? []).map(() => ({ richtig: 0, plakette: 0, maengel: 0 }));
+  if (rd.art === "urteil") e.karten = (fr.karten ?? []).map(() => ({ richtig: 0, ja: 0, nein: 0 }));
   const topf = (fr.toepfe ?? []).map(() => 0);
   const beantwortet: Record<string, number> = {}, summe: Record<string, number> = {};
   let perfekt = 0, alle = 0, bester: number | null = null;
@@ -394,9 +388,9 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
     if (e.verteilung && typeof a.w === "number" && a.w >= 0 && a.w < e.verteilung.length) e.verteilung[a.w]++;
     if (Array.isArray(a.w)) {
       const liste = a.w;
-      if (e.posts) (fr.posts ?? []).forEach((p, i) => {
-        if (liste[i] === 1) e.posts![i].plakette++; else if (liste[i] === 0) e.posts![i].maengel++;
-        if (liste[i] === (p.ok ? 1 : 0)) e.posts![i].richtig++;
+      if (e.karten) (fr.karten ?? []).forEach((p, i) => {
+        if (liste[i] === 1) e.karten![i].ja++; else if (liste[i] === 0) e.karten![i].nein++;
+        if (liste[i] === (p.ok ? 1 : 0)) e.karten![i].richtig++;
       });
       if (rd.art === "reihenfolge" && liste.length === wt.von && wt.richtig === wt.von) perfekt++;
       if (rd.art === "toepfe") {
@@ -488,9 +482,9 @@ function rundeOeffentlich(s: Spiel) {
   const rd = runde(s);
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
-    zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art) };
+    zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null };
 }
-/* Die Handys bekommen die Lösung erst bei der Auflösung: keine Häkchen an den Posts, keine richtige Reihenfolge,
+/* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Cent. Beim Zeitstrahl kennen sie nur die gemischte Reihenfolge und antworten mit Positionen darin. */
 function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
   const fr = frage(s), rd = runde(s);
@@ -498,7 +492,7 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
   const o: Record<string, unknown> = { nr: s.f + 1, von: rd.fragen.length, text: fr.text, emoji: fr.emoji ?? null,
     optionen: fr.optionen ?? null, einheit: fr.einheit ?? null, art: rd.art, gesamt: frageNr(s) };
   if (rd.art === "zoom") o.bild = fr.bild;
-  if (rd.art === "plakette") o.posts = (fr.posts ?? []).map((p) => (mitLoesung ? { ...p } : { wer: p.wer, text: p.text }));
+  if (rd.art === "urteil") o.karten = (fr.karten ?? []).map((p) => (mitLoesung ? { ...p } : { wer: p.wer, text: p.text }));
   if (rd.art === "reihenfolge") {
     const liste = fr.schritte ?? [], a = mischung(liste.length, saat(s));
     o.schritte = a.map((i) => liste[i].text);
@@ -700,9 +694,9 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       // Minispiele: eine Liste ganzer Zahlen. Wer bei Zeitablauf nicht fertig ist, schickt den Teil, der fertig ist.
       const liste = Array.isArray(b.w) && b.w.length <= 12 && b.w.every((x) => Number.isInteger(x)) ? (b.w as number[]) : null;
       if (!liste) return h.fehler("Diese Antwort gibt es nicht.");
-      if (rd.art === "plakette") {
-        if (liste.length !== (fr.posts ?? []).length || liste.some((x) => x < -1 || x > 1) || liste.every((x) => x === -1)) {
-          return h.fehler("Bitte mindestens einen Post prüfen.");
+      if (rd.art === "urteil") {
+        if (liste.length !== (fr.karten ?? []).length || liste.some((x) => x < -1 || x > 1) || liste.every((x) => x === -1)) {
+          return h.fehler("Bitte mindestens eine Karte beurteilen.");
         }
       } else if (rd.art === "reihenfolge") {
         const n = (fr.schritte ?? []).length;
