@@ -160,25 +160,36 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 `rueckblick.ts`, Seiten in `public/rueckblick/`; Schrift, Songs und Cover kommen aus `public/steckbrief/` und
 `public/soundtrack/`.
 
-## Weihnachtsquiz (Teams am Handy, Fragen und Punkte am Beamer)
+## Weihnachtsquiz (alle am eigenen Handy, Fragen und Bestenliste am Beamer)
 | Wer | Adresse |
 |---|---|
-| Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Teams und Runden wählen, „Quiz anlegen“ |
-| Klasse (QR-Code) | `/quiz/<code>` am Handy, Team antippen, dann alles am Handy spielen |
+| Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Spielweise und Runden wählen, „Quiz anlegen“ |
+| Klasse (QR-Code) | `/quiz/<code>` am Handy, Spitznamen eingeben (oder im Teamspiel ein Team antippen), dann alles am Handy spielen |
 
-Teamquiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Sieben Runden: Stimmt das?,
-Emoji-Kino, Echt oder Fake? (Weihnachtsbräuche anderer Länder), Was ist das? (Bild zoomt am Beamer und am Handy heraus,
-Noto Emoji, Apache 2.0), Was kommt zuerst?, Werkstatt im Winter und Schätzen als Finale. Die falschen Antworten sind
-bewusst plausibel. Die Reihe Spritpreise ist abgeschlossen und hat keine eigene Runde. Zwei Runden sind Minispiele am
-Handy: Karten nacheinander beurteilen (Art `urteil`, Beschriftung der Knöpfe je Runde) und Karten der Reihe nach antippen
-(Art `reihenfolge`; die Handys bekommen die Karten gemischt und keine Lösung). Die Engine kann außerdem Cent mit Reglern
-auf Töpfe verteilen (Art `toepfe`), derzeit ohne Runde. Jede Frage bringt einem Team bis zu 10 Punkte, anteilig danach,
-wie gut seine Mitglieder lagen (Minispiele: Anteil richtig beurteilter Karten, Karten in richtiger Reihenfolge); beim
-Schätzen zählt der Median des Teams, das nächste Team bekommt 15 Punkte. Wer bei einem Minispiel nicht fertig wird,
-dessen Handy schickt kurz vor Zeitende ab, was schon getippt ist. Die Zeit läuft als Tankanzeige, der Beamer löst auf, sobald alle geantwortet haben oder die Zeit um ist.
-Tasten am Beamer: → oder Leertaste weiter, A auflösen, Z zehn Sekunden mehr, B schwarz, F Vollbild; Punkte lassen sich im
-Zwischenstand von Hand korrigieren. Fragen, Erklärungen und Quellen stehen in `quiz.ts` (`RUNDEN`). Keine Namen, alles
-läuft nach 12 Stunden ab.
+Quiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Standard: jede und jeder spielt für
+sich mit selbst gewähltem Spitznamen (2 bis 16 Zeichen, jeder Name nur einmal, umbenennen nur vor dem Start); die
+Lehrkraft nimmt unpassende Namen in der Lobby mit dem × am Namen heraus, das Handy fragt dann nach einem neuen. Wahlweise
+in 2 bis 6 Teams. Elf Runden, zusammen etwa 45 Minuten: Stimmt das?, Emoji-Kino, Vollbremsung! (Reaktionstest: Handy wird
+rot, dann grün, drei Versuche, die beste Zeit zählt; Art `reaktion`), Echt oder Fake? (Art `urteil`), Wie geht das Lied
+weiter? (gemeinfreie Lieder vor 1900), Was ist das? (Bild zoomt am Beamer und am Handy heraus, Noto Emoji, Apache 2.0),
+Frohe Weihnachten weltweit (Grüße und Sprachen zuordnen, Art `paare`), Was kommt zuerst? (Art `reihenfolge`), Reifen
+aufpumpen! (nach 3-2-1 zehn Sekunden lang tippen, das Zeitfenster kommt vom Server; Art `tippen`), Werkstatt im Winter und
+Schätzen als Finale. Die Reihe Spritpreise ist abgeschlossen und hat keine eigene Runde. Die Handys bekommen Lösungen erst
+bei der Auflösung; bei Zuordnen und Zeitstrahl antworten sie mit Positionen in der gemischten Anzeige.
+
+Punkte: Jede Frage bringt bis zu 10 Punkte, anteilig (Minispiele: Anteil richtig; Reaktion: 10 Punkte bis 250 ms, dann
+weniger, für jede gültige Zeit mindestens 1, nur Fehlstarts 0; Pumpen im Verhältnis zum Besten). Schätzen: 15 Punkte für den nächsten Tipp, dann gleichmäßig
+weniger (im Teamspiel zählt der Median des Teams, 15, 10, 6, 3, 1). Im Teamspiel zählt der Schnitt aller Handys im Team.
+Wer bei einem Minispiel nicht fertig wird, dessen Handy schickt kurz vor Zeitende ab, was schon getippt ist.
+„Zur Siegerehrung“ (Knopf oder Taste S) geht jederzeit; eine laufende Frage wird dabei noch gewertet, „Zurück zum Quiz“
+macht es rückgängig. Tasten am Beamer: → oder Leertaste weiter, ← zurück, A auflösen, Z zehn Sekunden mehr, S
+Siegerehrung, B schwarz, F Vollbild; Punkte lassen sich im Zwischenstand von Hand korrigieren. Der Zwischenstand zeigt
+mit Pfeilen, wer seit dem letzten Stand auf- oder abgestiegen ist.
+
+Technik: `quiz.ts`. Das Spiel ist ein KV-Eintrag, jede Antwort, jeder Name und jedes Ergebnis ein eigener. Zwei
+Versionszähler (Spieler, Antworten) und Zwischenspeicher von 0,5 Sekunden je Instanz halten die Lesezugriffe klein; die
+Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt. Gestaltung: dunkles Pflaume, Creme, Pastellkacheln,
+Schrift DM Sans (SIL Open Font License, liegt in `public/quiz/fonts/`). Alles läuft nach 12 Stunden ab.
 
 ## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
 | Wer | Adresse |

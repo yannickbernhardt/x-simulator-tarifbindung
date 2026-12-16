@@ -1,29 +1,37 @@
 /*
- * Weihnachtsquiz – Teamquiz mit acht Runden, Beamer und Handys (gebaut für die KFZ-Klassen, Dezember 2026, Anlage A)
+ * Weihnachtsquiz – Quiz mit Beamer und Handys (gebaut für die KFZ-Klassen, Dezember 2026, Anlage A)
  *
- * Die Lehrkraft legt unter /quiz?lehrer=<TOKEN> ein Quiz an (Zahl der Teams, Runden). Der Beamer zeigt unter
- * /quiz/<code>?lehrer=<TOKEN> den QR-Code, dann Runde für Runde die Fragen, die Zeit als Tankanzeige, die Auflösung
- * und den Zwischenstand, zum Schluss die Siegerehrung.
+ * Die Lehrkraft legt unter /quiz?lehrer=<TOKEN> ein Quiz an: jeder für sich (Standard) oder in Teams, dazu die
+ * Runden. Der Beamer zeigt unter /quiz/<code>?lehrer=<TOKEN> den QR-Code, dann Runde für Runde die Fragen mit Zeitring,
+ * die Auflösung und die Bestenliste, zum Schluss die Siegerehrung. „Zur Siegerehrung“ geht jederzeit.
  *
- * Die Klasse öffnet /quiz/<code>, wählt ein Team und spielt alles am Handy: antippen, beim Schätzen eine Zahl eingeben,
- * dazu Minispiele: Karten beurteilen (z. B. echt oder Fake), Karten in der richtigen Reihenfolge antippen, Cent auf
- * Töpfe verteilen (derzeit ohne Runde). Es werden keine Namen erhoben. Punkte: Jede Frage bringt einem
- * Team bis zu 10 Punkte, anteilig danach, wie gut seine Mitglieder lagen. Beim Schätzen zählt der Median jedes Teams,
- * das nächste Team bekommt 15 Punkte. Alles läuft nach 12 Stunden ab.
+ * Die Klasse öffnet /quiz/<code>. Jede und jeder gibt sich einen Spitznamen (die Lehrkraft kann Namen am Beamer
+ * entfernen) oder wählt im Teammodus ein Team. Gespielt wird alles am Handy: antippen, schätzen, Karten beurteilen,
+ * Karten der Reihe nach antippen, Paare zuordnen, Reaktionstest und Reifen aufpumpen. Jede Frage bringt bis zu
+ * 10 Punkte, beim Schätzen bis zu 15. Alles läuft nach 12 Stunden ab.
+ *
+ * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
+ * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
+ * auch wenn 30 Handys jede Sekunde nachfragen. Die Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt.
  */
 
 const ABLAUF = 12 * 60 * 60 * 1000;
-const SPIEL_CACHE_MS = 600;
+const CACHE_MS = 500;
 const MAX_SPIELER = 80;
 const KULANZ_MS = 1500;
 const SCHAETZ_PUNKTE = [15, 10, 6, 3, 1, 0];
 const FALSCH_ZU_VIEL = 60;        // Töpfe: Wer 60 Cent oder mehr falsch verteilt, bekommt nichts
+const REAKT = { schnell: 250, langsam: 700, min: 100, max: 3000 }; // Reaktionstest in Millisekunden
+const TIPP_MAX = 150;             // Reifen aufpumpen: mehr als 15 Tipps pro Sekunde schafft niemand
+const NAME_MIN = 2, NAME_MAX = 16;
 
-type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "toepfe";
-const MINI: Art[] = ["urteil", "reihenfolge", "toepfe"];
+type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe";
+const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
+type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
 export type Schritt = { text: string; datum: string };
 export type Topf = { name: string; sub: string; wert: number; farbe: string };
+export type Paar = { links: string; rechts: string };
 export type Frage = {
   text: string;
   emoji?: string;                 // Emoji-Rätsel, groß am Beamer und am Handy
@@ -36,6 +44,7 @@ export type Frage = {
   max?: number;
   karten?: Karte[];               // Urteil-Spiel: Karten nacheinander beurteilen
   schritte?: Schritt[];           // Zeitstrahl in richtiger Reihenfolge; die Handys bekommen die Karten gemischt
+  paare?: Paar[];                 // Paare-Spiel: rechte Seite wird gemischt
   toepfe?: Topf[];                // Töpfe-Spiel: Töpfe mit richtigem Wert
   summe?: number;                 // so viele Cent werden verteilt
   info?: string;                  // Erklärung bei der Auflösung
@@ -53,23 +62,24 @@ export type Runde = {
 };
 
 export const TEAMS = [
-  { id: "rentiere", name: "Rentiere", e: "🦌", c: "#C8283A" },
-  { id: "schneemaenner", name: "Schneemänner", e: "⛄", c: "#2F6FDB" },
-  { id: "lebkuchen", name: "Lebkuchen", e: "🍪", c: "#A8612A" },
-  { id: "tannen", name: "Tannen", e: "🎄", c: "#2C8A57" },
-  { id: "sterne", name: "Sterne", e: "⭐", c: "#C9920E" },
-  { id: "glocken", name: "Glocken", e: "🔔", c: "#7A4FC4" },
+  { id: "rentiere", name: "Rentiere", e: "🦌", c: "#FFB38A" },
+  { id: "schneemaenner", name: "Schneemänner", e: "⛄", c: "#9FE0D4" },
+  { id: "lebkuchen", name: "Lebkuchen", e: "🍪", c: "#F0C48E" },
+  { id: "tannen", name: "Tannen", e: "🎄", c: "#BCE39F" },
+  { id: "sterne", name: "Sterne", e: "⭐", c: "#F2E58A" },
+  { id: "glocken", name: "Glocken", e: "🔔", c: "#C9B7F2" },
 ];
+const FARBEN = ["#FFB38A", "#9FE0D4", "#C9B7F2", "#F2E58A", "#FFA3BE", "#A9D2FF", "#BCE39F", "#F0C48E"];
 
 const STIMMT = ["Stimmt", "Stimmt nicht"];
 const ECHT = { ja: "Echt", nein: "Fake" };
 
 /* Inhalte. Fakten geprüft am 16.12.2026, Quellen stehen bei der Frage. Einfache Sprache für Anlage A,
    aber mit Fallen: Die falschen Antworten klingen bewusst plausibel. Die Reihe Spritpreise ist abgeschlossen
-   und kommt hier bewusst nicht als eigene Runde vor. */
+   und kommt hier bewusst nicht als eigene Runde vor. Liedzeilen nur aus gemeinfreien Liedern (vor 1900). */
 export const RUNDEN: Runde[] = [
   {
-    id: "stimmt", titel: "Stimmt das?", zeichen: "👍👎", art: "wahr", dauer: 15,
+    id: "stimmt", titel: "Stimmt das?", zeichen: "👍", art: "wahr", dauer: 15,
     regel: "Tippen Sie: Stimmt oder stimmt nicht. Vorsicht, hier stecken Fallen drin.",
     fragen: [
       { text: "Den Adventskranz gibt es schon seit über 500 Jahren.", optionen: STIMMT, richtig: 1,
@@ -111,6 +121,15 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
+    id: "bremsen", titel: "Vollbremsung!", zeichen: "🚦", art: "reaktion", dauer: 35,
+    regel: "Ihr Handy wird rot. Sobald es grün wird: sofort tippen! Zu früh getippt heißt Fehlstart. Drei Versuche, der beste zählt.",
+    fragen: [
+      { text: "Wie schnell reagieren Sie?",
+        info: "Im Straßenverkehr rechnet man mit etwa 1 Sekunde, bis der Fuß auf der Bremse ist. Bei 50 km/h sind das 15 Meter, bevor das Auto überhaupt bremst.",
+        quelle: "ADAC: Reaktionsweg berechnen, Faustformel (km/h ÷ 10) × 3" },
+    ],
+  },
+  {
     id: "echt", titel: "Echt oder Fake?", zeichen: "🌍", art: "urteil", dauer: 50, urteil: ECHT,
     regel: "Weihnachten in anderen Ländern. Prüfen Sie am Handy jede Karte: echt oder Fake?",
     fragen: [
@@ -141,6 +160,25 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
+    id: "lied", titel: "Wie geht das Lied weiter?", zeichen: "🎵", art: "wahl", dauer: 20,
+    regel: "Alte Weihnachtslieder: Welche Worte fehlen? Achten Sie auf den Reim.",
+    fragen: [
+      { text: "„O Tannenbaum, o Tannenbaum, wie treu sind …“",
+        optionen: ["deine Nadeln", "deine Blätter", "deine Zweige", "deine Kerzen"], richtig: 1,
+        info: "„… wie treu sind deine Blätter!“ Ein Tannenbaum hat Nadeln, im Lied heißen sie aber Blätter.",
+        quelle: "Ernst Anschütz, 1824" },
+      { text: "„Leise rieselt der Schnee, still und starr ruht …“",
+        optionen: ["der Klee", "der See", "die Fee", "der Tee"], richtig: 1,
+        info: "„… still und starr ruht der See.“ Der See ist zugefroren.", quelle: "Eduard Ebel, 1895" },
+      { text: "„Alle Jahre wieder kommt …“",
+        optionen: ["der Weihnachtsmann", "der Nikolaus", "das Christuskind", "das Rentier"], richtig: 2,
+        info: "„… kommt das Christuskind auf die Erde nieder, wo wir Menschen sind.“", quelle: "Wilhelm Hey (1789–1854)" },
+      { text: "„Kling, Glöckchen, klingelingeling … Lasst mich ein, ihr Kinder, ist so kalt …“",
+        optionen: ["die Straße", "der Winter", "mein Schlitten", "die Nacht"], richtig: 1,
+        info: "„… ist so kalt der Winter.“ Das Christkind möchte ins Warme.", quelle: "Karl Enslin (1819–1875)" },
+    ],
+  },
+  {
     id: "zoom", titel: "Was ist das?", zeichen: "🔍", art: "zoom", dauer: 20,
     regel: "Das Bild zoomt langsam heraus, am Beamer und am Handy. Wer früh tippt, ist mutig.",
     fragen: [
@@ -152,6 +190,22 @@ export const RUNDEN: Runde[] = [
         optionen: ["Gartenzwerg", "Weihnachtsmann", "Koch", "Schneemann"], richtig: 1 },
       { text: "Was ist das?", bild: { datei: "batterie.svg", x: 52, y: 44, zoom: 6 },
         optionen: ["Getränkedose", "Thermoskanne", "Batterie", "Zündkerze"], richtig: 2 },
+    ],
+  },
+  {
+    id: "gruesse", titel: "Frohe Weihnachten weltweit", zeichen: "💬", art: "paare", dauer: 55,
+    regel: "Welcher Gruß gehört zu welcher Sprache? Erst den Gruß antippen, dann die Sprache.",
+    fragen: [
+      { text: "Welcher Gruß gehört zu welcher Sprache?", paare: [
+          { links: "Feliz Navidad", rechts: "Spanisch" },
+          { links: "Feliz Natal", rechts: "Portugiesisch" },
+          { links: "Joyeux Noël", rechts: "Französisch" },
+          { links: "Wesołych Świąt", rechts: "Polnisch" },
+          { links: "Mutlu Noeller", rechts: "Türkisch" },
+          { links: "Gëzuar Krishtlindjet", rechts: "Albanisch" },
+        ],
+        info: "Falle: „Feliz Navidad“ ist Spanisch, „Feliz Natal“ Portugiesisch. Wer spricht eine dieser Sprachen?",
+        quelle: "Stuttgarter Zeitung; jakubmarian.com" },
     ],
   },
   {
@@ -181,6 +235,15 @@ export const RUNDEN: Runde[] = [
     ],
   },
   {
+    id: "pumpen", titel: "Reifen aufpumpen!", zeichen: "💨", art: "tippen", dauer: 18,
+    regel: "Tippen Sie 10 Sekunden lang so schnell wie möglich auf den Reifen. Jeder Tipp pumpt Luft hinein.",
+    fragen: [
+      { text: "Wer pumpt am schnellsten?",
+        info: "Den richtigen Reifendruck für Ihr Auto finden Sie zum Beispiel innen im Tankdeckel, an der Fahrertür oder in der Bedienungsanleitung.",
+        quelle: "ADAC: Der richtige Reifendruck" },
+    ],
+  },
+  {
     id: "werkstatt", titel: "Werkstatt im Winter", zeichen: "🔧", art: "wahl", dauer: 20,
     regel: "Jetzt sind Sie die Profis. Aber Vorsicht: Die falschen Antworten klingen richtig.",
     fragen: [
@@ -206,7 +269,7 @@ export const RUNDEN: Runde[] = [
   },
   {
     id: "schaetzen", titel: "Finale: Schätzen", zeichen: "🎯", art: "schaetzen", dauer: 30,
-    regel: "Tippen Sie eine Zahl ein. Das Team, das am nächsten dran ist, bekommt 15 Punkte.",
+    regel: "Tippen Sie eine Zahl ein. Wer am nächsten dran ist, bekommt 15 Punkte.",
     fragen: [
       { text: "Wie viele Pkw gibt es in Deutschland? (in Millionen)", wert: 49.5, einheit: "Millionen", min: 0, max: 100,
         info: "49,5 Millionen Pkw am 1. Januar 2026.", quelle: "Kraftfahrt-Bundesamt, Bestand am 1.1.2026" },
@@ -223,19 +286,27 @@ const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
 
 type Phase = "lobby" | "runde" | "frage" | "aufloesung" | "stand" | "ende";
 type TeamErgebnis = { n: number; richtig: number; punkte: number; anteil?: number; tipp?: number | null; platz?: number };
+type Bestwert = { id: string; pid: string; wert: number };
 type Ergebnis = {
-  teams: Record<string, TeamErgebnis>;
-  verteilung?: number[];          // Auswahl: wie oft jede Antwort
+  teams: Record<string, TeamErgebnis>; // je Einheit: Team oder Spieler
   antworten: number;
+  verteilung?: number[];          // Auswahl: wie oft jede Antwort
   karten?: { richtig: number; ja: number; nein: number }[]; // Urteil-Spiel je Karte
-  perfekt?: number;               // Zeitstrahl: so viele Handys ganz richtig
+  paare?: { richtig: number; gesamt: number }[];             // Paare-Spiel je Paar
+  perfekt?: number;               // Zeitstrahl und Paare: so viele Handys ganz richtig
   schnitt?: number;               // Minispiele: mittlerer Anteil richtig (0 bis 1)
   toepfe?: number[];              // Töpfe-Spiel: Mittelwert der Klasse je Topf
   bester?: number | null;         // Töpfe-Spiel: am wenigsten falsch verteilte Cent
+  bestzeit?: number | null;       // Reaktionstest: schnellste Zeit in ms
+  schnittMs?: number | null;      // Reaktionstest: Mittelwert der gültigen Zeiten
+  maxTipps?: number;              // Reifen aufpumpen: meiste Tipps
+  schnittTipps?: number;
+  top?: Bestwert[];               // Reaktionstest und Pumpen: die fünf Besten
 };
 type Spiel = {
   code: string;
   erstellt: number;
+  modus: Modus;
   teams: string[];
   runden: string[];
   phase: Phase;
@@ -243,12 +314,14 @@ type Spiel = {
   f: number;
   start: number;
   zusatz: number;
-  korrektur: Record<string, number>;
-  ergebnisse: Record<string, Ergebnis>;
+  punkte: Record<string, number>;     // Summe je Einheit (Team oder Spieler-ID)
+  korrektur: Record<string, number>;  // von Hand im Zwischenstand
+  geloest: string[];                  // schon ausgewertete Fragen
+  lauf: number;                       // zählt „Neu starten“ mit
 };
-type Spieler = { pid: string; team: string; ts: number };
+type Spieler = { pid: string; team: string; name?: string; ts: number }; // team: Team-ID oder im Einzelmodus die eigene ID
 type Antwort = { pid: string; team: string; w: number | number[]; ts: number };
-type Wertung = { anteil: number; richtig: number; von: number; falsch?: number };
+type Wertung = { anteil: number; richtig: number; von: number; falsch?: number; wert?: number };
 
 type Helfer = {
   statisch: (rel: string) => Promise<Response>;
@@ -258,6 +331,7 @@ type Helfer = {
   kvFehlt: () => Response;
 };
 
+const TIPP_FENSTER = { ab: 3000, bis: 13000 }; // Pumpen: 3-2-1, dann 10 Sekunden tippen (ab Fragestart)
 const ZEICHEN = "abcdefghjkmnpqrstuvwxyz23456789";
 function zufall(n: number): string {
   const b = crypto.getRandomValues(new Uint8Array(n));
@@ -267,11 +341,14 @@ const codeOk = (c: string) => /^[a-z0-9]{4}$/.test(c);
 const pidOk = (p: unknown): p is string => typeof p === "string" && /^[a-z0-9]{12}$/.test(p);
 const k = {
   spiel: (c: string) => ["quiz", c],
-  version: (c: string) => ["quiz", c, "v"],
+  vSpieler: (c: string) => ["quiz", c, "vs"],
+  vAntworten: (c: string) => ["quiz", c, "va"],
   spieler: (c: string, pid: string) => ["quiz", c, "s", pid],
+  name: (c: string, n: string) => ["quiz", c, "n", n],
   antwort: (c: string, q: string, pid: string) => ["quiz", c, "a", q, pid],
+  ergebnis: (c: string, q: string) => ["quiz", c, "e", q],
 };
-const versionHoch = (code: string) => [k.version(code), Date.now(), { expireIn: ABLAUF }] as const;
+const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as const;
 
 /* ---------- Hilfen zum Ablauf ---------- */
 const runde = (s: Spiel): Runde | null => RUNDE.get(s.runden[s.r]) ?? null;
@@ -292,19 +369,29 @@ function median(z: number[]): number | null {
   const s = [...z].sort((a, b) => a - b), m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
-function punkteGesamt(s: Spiel): Record<string, number> {
-  const p: Record<string, number> = {};
-  for (const t of s.teams) p[t] = s.korrektur[t] ?? 0;
-  for (const e of Object.values(s.ergebnisse)) for (const [t, x] of Object.entries(e.teams)) if (t in p) p[t] += x.punkte;
-  return p;
+/* Spiele aus der ersten Fassung (ohne Modus und Punktesumme) laufen als Teamspiel weiter */
+function normalisiere(s: Spiel): Spiel {
+  s.modus ??= "teams";
+  s.teams ??= [];
+  s.punkte ??= {};
+  s.korrektur ??= {};
+  s.geloest ??= [];
+  s.lauf ??= 0;
+  return s;
 }
-function plaetze(s: Spiel): Record<string, number> {
-  const p = punkteGesamt(s);
-  const sortiert = [...s.teams].sort((a, b) => p[b] - p[a]);
-  const platz: Record<string, number> = {};
-  sortiert.forEach((t, i) => (platz[t] = i > 0 && p[t] === p[sortiert[i - 1]] ? platz[sortiert[i - 1]] : i + 1));
-  return platz;
+const einheiten = (s: Spiel, spieler: Spieler[]) => (s.modus === "teams" ? s.teams : spieler.map((x) => x.pid));
+function farbeVon(id: string): string {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  return FARBEN[h % FARBEN.length];
 }
+/* Spitznamen: Steuerzeichen und spitze Klammern raus, Leerraum zusammenziehen, höchstens 16 Zeichen */
+function bereinigeName(x: unknown): string {
+  if (typeof x !== "string") return "";
+  const roh = x.normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, " ").replace(/\s+/g, " ").trim();
+  return Array.from(roh).slice(0, NAME_MAX).join("").trim();
+}
+const nameSchluessel = (n: string) => n.toLocaleLowerCase("de-DE").replace(/\s+/g, " ");
 
 /* Längste Folge, die schon richtig herum steht (Zeitstrahl): 1 2 4 3 5 6 hat fünf in richtiger Reihenfolge */
 function laengsteFolge(z: number[]): number {
@@ -329,61 +416,88 @@ function mischung(n: number, saat: string): number[] {
       [a[i], a[j]] = [a[j], a[i]];
     }
     const umgekehrt = a.every((x, i) => x === n - 1 - i);
-    if (n < 3 || versuch > 60 || (!umgekehrt && laengsteFolge(a) <= Math.ceil(n / 2))) return a;
+    const fest = a.filter((x, i) => x === i).length;
+    if (n < 3 || versuch > 60 || (!umgekehrt && laengsteFolge(a) <= Math.ceil(n / 2) && fest <= 1)) return a;
   }
 }
 const saat = (s: Spiel) => `${s.code}/${qKey(s)}`;
 
 /* Wie gut liegt eine einzelne Antwort? anteil zwischen 0 und 1 */
-function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[]): Wertung {
+function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps = 0): Wertung {
   const liste = Array.isArray(w) ? w : [];
-  if (rd.art === "urteil") {
-    const karten = fr.karten ?? [];
-    const richtig = karten.filter((p, i) => liste[i] === (p.ok ? 1 : 0)).length;
-    return { anteil: karten.length ? richtig / karten.length : 0, richtig, von: karten.length };
+  switch (rd.art) {
+    case "urteil": {
+      const karten = fr.karten ?? [];
+      const richtig = karten.filter((p, i) => liste[i] === (p.ok ? 1 : 0)).length;
+      return { anteil: karten.length ? richtig / karten.length : 0, richtig, von: karten.length };
+    }
+    case "reihenfolge": {
+      const n = fr.schritte?.length ?? 0, a = mischung(n, saat(s));
+      const folge = liste.length ? laengsteFolge(liste.map((j) => a[j])) : 0;
+      return { anteil: n > 1 ? Math.max(0, folge - 1) / (n - 1) : 0, richtig: folge, von: n };
+    }
+    case "paare": {
+      const n = fr.paare?.length ?? 0, a = mischung(n, saat(s));
+      const richtig = liste.filter((j, i) => j >= 0 && a[j] === i).length;
+      return { anteil: n ? richtig / n : 0, richtig, von: n };
+    }
+    case "toepfe": {
+      const falsch = (fr.toepfe ?? []).reduce((sum, t, i) => sum + Math.abs((liste[i] ?? 0) - t.wert), 0) / 2;
+      return { anteil: Math.max(0, 1 - falsch / FALSCH_ZU_VIEL), richtig: 0, von: 0, falsch };
+    }
+    case "reaktion": {
+      const ms = typeof w === "number" ? w : 0;
+      const anteil = ms > 0 ? Math.min(1, Math.max(0.1, (REAKT.langsam - ms) / (REAKT.langsam - REAKT.schnell))) : 0;
+      return { anteil, richtig: 0, von: 0, wert: ms };
+    }
+    case "tippen": {
+      const n = typeof w === "number" ? w : 0;
+      return { anteil: maxTipps > 0 ? n / maxTipps : 0, richtig: 0, von: 0, wert: n };
+    }
+    default: {
+      const ok = w === fr.richtig;
+      return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
+    }
   }
-  if (rd.art === "reihenfolge") {
-    const n = fr.schritte?.length ?? 0, a = mischung(n, saat(s));
-    const folge = liste.length ? laengsteFolge(liste.map((j) => a[j])) : 0;
-    return { anteil: n > 1 ? Math.max(0, folge - 1) / (n - 1) : 0, richtig: folge, von: n };
-  }
-  if (rd.art === "toepfe") {
-    const falsch = (fr.toepfe ?? []).reduce((sum, t, i) => sum + Math.abs((liste[i] ?? 0) - t.wert), 0) / 2;
-    return { anteil: Math.max(0, 1 - falsch / FALSCH_ZU_VIEL), richtig: 0, von: 0, falsch };
-  }
-  const ok = w === fr.richtig;
-  return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
 }
 
-/* Auswertung einer Frage: anteilig danach, wie gut die Mitglieder lagen, beim Schätzen nach Nähe des Team-Medians */
+/* Auswertung einer Frage je Einheit (Team oder Spieler): anteilig danach, wie gut die Mitglieder lagen.
+   Beim Schätzen zählt der Median jeder Einheit: Teams bekommen 15, 10, 6, 3, 1 Punkte, einzeln gibt es
+   15 Punkte für den nächsten Tipp und dann gleichmäßig weniger bis 1 Punkt. */
 function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler: Spieler[]): Ergebnis {
+  const ids = einheiten(s, spieler);
   const teams: Record<string, TeamErgebnis> = {};
-  for (const t of s.teams) teams[t] = { n: 0, richtig: 0, punkte: 0 };
+  for (const id of ids) teams[id] = { n: 0, richtig: 0, punkte: 0 };
   for (const sp of spieler) if (teams[sp.team]) teams[sp.team].n++;
+  const e: Ergebnis = { teams, antworten: antworten.length };
   if (rd.art === "schaetzen") {
     const tipps: Record<string, number[]> = {};
     for (const a of antworten) if (teams[a.team] && typeof a.w === "number") (tipps[a.team] ??= []).push(a.w);
-    for (const t of s.teams) teams[t].tipp = median(tipps[t] ?? []);
-    const mitTipp = s.teams.filter((t) => teams[t].tipp !== null);
-    const abstand = (t: string) => Math.abs((teams[t].tipp as number) - (fr.wert ?? 0));
+    for (const id of ids) teams[id].tipp = median(tipps[id] ?? []);
+    const mitTipp = ids.filter((id) => teams[id].tipp !== null);
+    const abstand = (id: string) => Math.abs((teams[id].tipp as number) - (fr.wert ?? 0));
     mitTipp.sort((a, b) => abstand(a) - abstand(b));
-    mitTipp.forEach((t, i) => {
-      const platz = i > 0 && abstand(t) === abstand(mitTipp[i - 1]) ? teams[mitTipp[i - 1]].platz! : i + 1;
-      teams[t].platz = platz;
-      teams[t].punkte = SCHAETZ_PUNKTE[platz - 1] ?? 0;
+    mitTipp.forEach((id, i) => {
+      const platz = i > 0 && abstand(id) === abstand(mitTipp[i - 1]) ? teams[mitTipp[i - 1]].platz! : i + 1;
+      teams[id].platz = platz;
+      teams[id].punkte = s.modus === "teams" ? SCHAETZ_PUNKTE[platz - 1] ?? 0
+        : Math.max(1, Math.round(15 * (1 - (platz - 1) / mitTipp.length)));
     });
-    for (const t of s.teams) teams[t].richtig = teams[t].platz === 1 ? 1 : 0;
-    return { teams, antworten: antworten.length };
+    for (const id of ids) teams[id].richtig = teams[id].platz === 1 ? 1 : 0;
+    return e;
   }
-  const e: Ergebnis = { teams, antworten: antworten.length };
   const mini = MINI.includes(rd.art);
   if (!mini) e.verteilung = new Array((fr.optionen ?? []).length).fill(0);
   if (rd.art === "urteil") e.karten = (fr.karten ?? []).map(() => ({ richtig: 0, ja: 0, nein: 0 }));
+  if (rd.art === "paare") e.paare = (fr.paare ?? []).map(() => ({ richtig: 0, gesamt: 0 }));
+  const maxTipps = rd.art === "tippen" ? Math.max(0, ...antworten.map((a) => (typeof a.w === "number" ? a.w : 0))) : 0;
   const topf = (fr.toepfe ?? []).map(() => 0);
   const beantwortet: Record<string, number> = {}, summe: Record<string, number> = {};
+  const werte: Bestwert[] = [];
   let perfekt = 0, alle = 0, bester: number | null = null;
+  const nPaare = fr.paare?.length ?? 0, mPaare = rd.art === "paare" ? mischung(nPaare, saat(s)) : [];
   for (const a of antworten) {
-    const wt = bewerte(s, rd, fr, a.w);
+    const wt = bewerte(s, rd, fr, a.w, maxTipps);
     alle += wt.anteil;
     if (e.verteilung && typeof a.w === "number" && a.w >= 0 && a.w < e.verteilung.length) e.verteilung[a.w]++;
     if (Array.isArray(a.w)) {
@@ -392,27 +506,47 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
         if (liste[i] === 1) e.karten![i].ja++; else if (liste[i] === 0) e.karten![i].nein++;
         if (liste[i] === (p.ok ? 1 : 0)) e.karten![i].richtig++;
       });
-      if (rd.art === "reihenfolge" && liste.length === wt.von && wt.richtig === wt.von) perfekt++;
+      if (e.paare) liste.forEach((j, i) => {
+        if (i >= nPaare || j < 0) return;
+        e.paare![i].gesamt++;
+        if (mPaare[j] === i) e.paare![i].richtig++;
+      });
+      if ((rd.art === "reihenfolge" || rd.art === "paare") && wt.richtig === wt.von && wt.von > 0) perfekt++;
       if (rd.art === "toepfe") {
         liste.forEach((x, i) => { if (i < topf.length) topf[i] += x; });
         bester = bester === null ? wt.falsch! : Math.min(bester, wt.falsch!);
       }
+    } else if ((rd.art === "reaktion" || rd.art === "tippen") && typeof a.w === "number" && a.w > 0) {
+      werte.push({ id: a.team, pid: a.pid, wert: a.w });
     }
     if (!teams[a.team]) continue;
     beantwortet[a.team] = (beantwortet[a.team] ?? 0) + 1;
     summe[a.team] = (summe[a.team] ?? 0) + wt.anteil;
     if (wt.anteil === 1) teams[a.team].richtig++;
   }
-  for (const t of s.teams) {
-    const n = Math.max(teams[t].n, beantwortet[t] ?? 0);
-    teams[t].n = n;
-    teams[t].anteil = n ? (summe[t] ?? 0) / n : 0;
-    teams[t].punkte = n ? Math.round((10 * (summe[t] ?? 0)) / n) : 0;
+  for (const id of ids) {
+    const n = Math.max(teams[id].n, beantwortet[id] ?? 0);
+    teams[id].n = n;
+    teams[id].anteil = n ? (summe[id] ?? 0) / n : 0;
+    teams[id].punkte = n ? Math.round((10 * (summe[id] ?? 0)) / n) : 0;
   }
   if (mini) e.schnitt = antworten.length ? alle / antworten.length : 0;
-  if (rd.art === "reihenfolge") e.perfekt = perfekt;
+  if (rd.art === "reihenfolge" || rd.art === "paare") e.perfekt = perfekt;
+  // Im Teamspiel steht jedes Team nur einmal in der Bestenliste (mit seinem besten Handy)
+  const einmalJeTeam = (l: Bestwert[]) => (s.modus === "teams" ? l.filter((w, i) => l.findIndex((x) => x.id === w.id) === i) : l);
+  if (rd.art === "reaktion") {
+    werte.sort((a, b) => a.wert - b.wert);
+    e.bestzeit = werte.length ? werte[0].wert : null;
+    e.schnittMs = werte.length ? Math.round(werte.reduce((x, y) => x + y.wert, 0) / werte.length) : null;
+    e.top = einmalJeTeam(werte).slice(0, 5);
+  }
+  if (rd.art === "tippen") {
+    werte.sort((a, b) => b.wert - a.wert);
+    e.maxTipps = maxTipps;
+    e.schnittTipps = werte.length ? Math.round(werte.reduce((x, y) => x + y.wert, 0) / werte.length) : 0;
+    e.top = einmalJeTeam(werte).slice(0, 5);
+  }
   if (rd.art === "toepfe") {
-    // Mittelwert je Topf; der letzte Topf ergibt sich, damit die Summe genau stimmt
     const mittel = topf.map((x) => (antworten.length ? Math.round(x / antworten.length) : 0));
     if (mittel.length && antworten.length) mittel[mittel.length - 1] = (fr.summe ?? 0) - mittel.slice(0, -1).reduce((a, b) => a + b, 0);
     e.toepfe = antworten.length ? mittel : [];
@@ -422,62 +556,97 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
 }
 
 /* ---------- Zwischenspeicher dieser Instanz ---------- */
-const spielCache = new Map<string, { zeit: number; spiel: Spiel | null }>();
+type Zeitwert<T> = { zeit: number; wert: T };
+const spielCache = new Map<string, Zeitwert<Spiel | null>>();
+const versionCache = new Map<string, Zeitwert<{ vs: string | null; va: string | null }>>();
 const spielerCache = new Map<string, { vs: string | null; liste: Spieler[]; zeit: number }>();
-const antwortCache = new Map<string, { vs: string | null; liste: Antwort[]; zeit: number }>();
+const antwortCache = new Map<string, { va: string | null; liste: Antwort[]; zeit: number }>();
+const ergebnisCache = new Map<string, { zeit: number; wert: Ergebnis }>();
 function aufraeumen() {
   const grenze = Date.now() - ABLAUF;
-  for (const [c, x] of spielCache) if (x.zeit < grenze) spielCache.delete(c);
-  for (const [c, x] of spielerCache) if (x.zeit < grenze) spielerCache.delete(c);
-  for (const [c, x] of antwortCache) if (x.zeit < grenze) antwortCache.delete(c);
+  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache] as Map<string, { zeit: number }>[]) {
+    for (const [c, x] of m) if (x.zeit < grenze) m.delete(c);
+  }
 }
 async function holeSpiel(kv: Deno.Kv, code: string): Promise<Spiel | null> {
   if (!codeOk(code)) return null;
-  const s = (await kv.get<Spiel>(k.spiel(code))).value;
-  spielCache.set(code, { zeit: Date.now(), spiel: s });
+  const roh = (await kv.get<Spiel>(k.spiel(code))).value;
+  const s = roh ? normalisiere(roh) : null;
+  spielCache.set(code, { zeit: Date.now(), wert: s });
   return s;
 }
 async function spielGecacht(kv: Deno.Kv, code: string): Promise<Spiel | null> {
   const c = spielCache.get(code);
-  if (c && Date.now() - c.zeit < SPIEL_CACHE_MS) return c.spiel;
+  if (c && Date.now() - c.zeit < CACHE_MS) return c.wert;
   return await holeSpiel(kv, code);
 }
-async function speichereSpiel(kv: Deno.Kv, s: Spiel) {
-  await kv.atomic().set(k.spiel(s.code), s, { expireIn: ABLAUF }).set(...versionHoch(s.code)).commit();
-  spielCache.set(s.code, { zeit: Date.now(), spiel: s });
+async function versionen(kv: Deno.Kv, code: string, frisch = false) {
+  const c = versionCache.get(code);
+  if (!frisch && c && Date.now() - c.zeit < CACHE_MS) return c.wert;
+  const [vs, va] = await kv.getMany([k.vSpieler(code), k.vAntworten(code)]);
+  const wert = { vs: vs.versionstamp, va: va.versionstamp };
+  versionCache.set(code, { zeit: Date.now(), wert });
+  return wert;
 }
-async function alleSpieler(kv: Deno.Kv, code: string): Promise<Spieler[]> {
-  const vs = (await kv.get(k.version(code))).versionstamp;
+async function alleSpieler(kv: Deno.Kv, code: string, frisch = false): Promise<Spieler[]> {
+  const { vs } = await versionen(kv, code, frisch);
   const c = spielerCache.get(code);
   if (c && c.vs === vs) return c.liste;
   const liste: Spieler[] = [];
   for await (const e of kv.list<Spieler>({ prefix: ["quiz", code, "s"] })) liste.push(e.value);
+  liste.sort((a, b) => a.ts - b.ts);
   spielerCache.set(code, { vs, liste, zeit: Date.now() });
   return liste;
 }
-async function alleAntworten(kv: Deno.Kv, code: string, q: string): Promise<Antwort[]> {
-  const vs = (await kv.get(k.version(code))).versionstamp;
+async function alleAntworten(kv: Deno.Kv, code: string, q: string, frisch = false): Promise<Antwort[]> {
+  const { va } = await versionen(kv, code, frisch);
   const schluessel = `${code}/${q}`;
   const c = antwortCache.get(schluessel);
-  if (c && c.vs === vs) return c.liste;
+  if (c && c.va === va) return c.liste;
   const liste: Antwort[] = [];
   for await (const e of kv.list<Antwort>({ prefix: ["quiz", code, "a", q] })) liste.push(e.value);
-  antwortCache.set(schluessel, { vs, liste, zeit: Date.now() });
+  antwortCache.set(schluessel, { va, liste, zeit: Date.now() });
   return liste;
 }
+async function holeErgebnis(kv: Deno.Kv, s: Spiel, q: string): Promise<Ergebnis | null> {
+  const schluessel = `${s.code}/${s.lauf}/${q}`;
+  const c = ergebnisCache.get(schluessel);
+  if (c) return c.wert;
+  const e = (await kv.get<Ergebnis>(k.ergebnis(s.code, q))).value;
+  if (e) ergebnisCache.set(schluessel, { zeit: Date.now(), wert: e });
+  return e;
+}
 async function loescheAlles(kv: Deno.Kv, code: string, mitSpielern: boolean) {
-  for await (const e of kv.list({ prefix: ["quiz", code, "a"] })) await kv.delete(e.key);
-  if (mitSpielern) for await (const e of kv.list({ prefix: ["quiz", code, "s"] })) await kv.delete(e.key);
+  for (const prefix of mitSpielern ? ["a", "e", "s", "n"] : ["a", "e"]) {
+    for await (const e of kv.list({ prefix: ["quiz", code, prefix] })) await kv.delete(e.key);
+  }
+  for (const [kk] of ergebnisCache) if (kk.startsWith(`${code}/`)) ergebnisCache.delete(kk);
 }
 
-/* ---------- Antworten an Beamer und Handys ---------- */
-function teamListe(s: Spiel, mitPunkten: boolean) {
-  const p = punkteGesamt(s);
-  return s.teams.map((id) => {
-    const t = TEAMS.find((x) => x.id === id)!;
-    return mitPunkten ? { ...t, punkte: p[id] } : { ...t };
+/* ---------- Bestenliste ---------- */
+type Zeile = { id: string; name: string; e: string; c: string; punkte: number; platz: number; mitglieder: number; beantwortet: number; korrektur: number };
+function rangliste(s: Spiel, spieler: Spieler[], antworten: Antwort[]): Zeile[] {
+  const ids = einheiten(s, spieler);
+  const zeilen: Zeile[] = ids.map((id) => {
+    const p = (s.punkte[id] ?? 0) + (s.korrektur[id] ?? 0);
+    const beantwortet = antworten.filter((a) => a.team === id).length;
+    if (s.modus === "teams") {
+      const t = TEAMS.find((x) => x.id === id)!;
+      return { id, name: t.name, e: t.e, c: t.c, punkte: p, platz: 0, mitglieder: spieler.filter((x) => x.team === id).length,
+        beantwortet, korrektur: s.korrektur[id] ?? 0 };
+    }
+    const sp = spieler.find((x) => x.pid === id);
+    const name = sp?.name ?? "?";
+    return { id, name, e: Array.from(name)[0]?.toLocaleUpperCase("de-DE") ?? "?", c: farbeVon(id), punkte: p, platz: 0, mitglieder: 1,
+      beantwortet, korrektur: s.korrektur[id] ?? 0 };
   });
+  zeilen.sort((a, b) => b.punkte - a.punkte || a.name.localeCompare(b.name, "de"));
+  zeilen.forEach((z, i) => (z.platz = i > 0 && z.punkte === zeilen[i - 1].punkte ? zeilen[i - 1].platz : i + 1));
+  return zeilen;
 }
+const kurzeZeile = ({ id, name, e, c, punkte, platz }: Zeile) => ({ id, name, e, c, punkte, platz });
+
+/* ---------- Antworten an Beamer und Handys ---------- */
 function rundeOeffentlich(s: Spiel) {
   const rd = runde(s);
   if (!rd) return null;
@@ -485,7 +654,8 @@ function rundeOeffentlich(s: Spiel) {
     zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null };
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
-   keine richtigen Cent. Beim Zeitstrahl kennen sie nur die gemischte Reihenfolge und antworten mit Positionen darin. */
+   keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
+   Positionen darin. */
 function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
   const fr = frage(s), rd = runde(s);
   if (!fr || !rd) return null;
@@ -498,6 +668,13 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     o.schritte = a.map((i) => liste[i].text);
     if (mitLoesung) Object.assign(o, { loesung: liste, rang: a });
   }
+  if (rd.art === "paare") {
+    const liste = fr.paare ?? [], a = mischung(liste.length, saat(s));
+    o.links = liste.map((p) => p.links);
+    o.rechts = a.map((i) => liste[i].rechts);
+    if (mitLoesung) Object.assign(o, { loesungPaare: liste, rang: a });
+  }
+  if (rd.art === "tippen") o.fenster = TIPP_FENSTER;
   if (rd.art === "toepfe") {
     o.toepfe = (fr.toepfe ?? []).map((t) => ({ name: t.name, sub: t.sub, farbe: t.farbe, ...(mitLoesung ? { wert: t.wert } : {}) }));
     o.summe = fr.summe ?? 0;
@@ -506,30 +683,26 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     quelle: fr.quelle ?? null, min: fr.min ?? null, max: fr.max ?? null });
   return o;
 }
+/* Namen zu den Bestwerten (Reaktionstest, Pumpen) und zur Schätzrangliste */
+function mitNamen(liste: Zeile[], top: Bestwert[] | undefined) {
+  return (top ?? []).map((t) => {
+    const z = liste.find((x) => x.id === t.id);
+    return { id: t.id, name: z?.name ?? "?", e: z?.e ?? "?", c: z?.c ?? FARBEN[0], wert: t.wert };
+  });
+}
 
 async function lehrerStand(kv: Deno.Kv, s: Spiel) {
   const spieler = await alleSpieler(kv, s.code);
   const imSpiel = s.phase === "frage" || s.phase === "aufloesung";
   const antworten = imSpiel ? await alleAntworten(kv, s.code, qKey(s)) : [];
-  const p = punkteGesamt(s);
-  const teams = s.teams.map((id) => ({
-    ...TEAMS.find((x) => x.id === id)!,
-    mitglieder: spieler.filter((x) => x.team === id).length,
-    beantwortet: antworten.filter((a) => a.team === id).length,
-    punkte: p[id],
-    korrektur: s.korrektur[id] ?? 0,
-  }));
+  const liste = rangliste(s, spieler, antworten);
+  const ergebnis = s.phase === "aufloesung" ? await holeErgebnis(kv, s, qKey(s)) : null;
   return {
-    code: s.code, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(),
+    code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(),
     runden: s.runden.map((id) => ({ id, titel: RUNDE.get(id)!.titel, zeichen: RUNDE.get(id)!.zeichen })),
-    runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), teams, spieler: spieler.length,
-    antworten: antworten.length, ergebnis: s.phase === "aufloesung" ? s.ergebnisse[qKey(s)] ?? null : null,
-    plaetze: plaetze(s),
+    runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), spieler: spieler.length, antworten: antworten.length,
+    liste, ergebnis, bestwerte: ergebnis ? mitNamen(liste, ergebnis.top) : [],
   };
-}
-
-function einzeilig(x: unknown, max: number): string {
-  return typeof x === "string" ? x.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
 
 export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: boolean, kv: Deno.Kv | null, h: Helfer): Promise<Response | null> {
@@ -558,15 +731,17 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   if (pfad === "/api/quiz" && req.method === "POST") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
     const b = await h.leseBody(req);
+    const modus: Modus = b?.modus === "teams" ? "teams" : "einzeln";
     const anzahl = Number.isInteger(b?.teams) ? Math.min(6, Math.max(2, b!.teams as number)) : 5;
     const gewaehlt = Array.isArray(b?.runden) ? (b!.runden as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const runden = RUNDEN.map((r) => r.id).filter((id) => !gewaehlt.length || gewaehlt.includes(id));
     if (!runden.length) return h.fehler("Bitte mindestens eine Runde auswählen.");
     let code = "";
     do code = zufall(4); while (await holeSpiel(kv, code));
-    const s: Spiel = { code, erstellt: Date.now(), teams: TEAMS.slice(0, anzahl).map((t) => t.id), runden,
-      phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, korrektur: {}, ergebnisse: {} };
-    await speichereSpiel(kv, s);
+    const s: Spiel = { code, erstellt: Date.now(), modus, teams: modus === "teams" ? TEAMS.slice(0, anzahl).map((t) => t.id) : [],
+      runden, phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: 0 };
+    await kv.atomic().set(k.spiel(code), s, { expireIn: ABLAUF }).set(...zaehler(k.vSpieler(code))).set(...zaehler(k.vAntworten(code))).commit();
+    spielCache.set(code, { zeit: Date.now(), wert: s }); // die Prüfung oben hat „gibt es nicht“ zwischengespeichert
     return h.json({ code }, 201);
   }
 
@@ -581,23 +756,35 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   /* ---------- Lehrkraft: Stand ---------- */
   if (aktion === "lehrer" && req.method === "GET") return h.json(await lehrerStand(kv, s));
 
-  /* ---------- Lehrkraft: Steuerung. „von“ schützt vor doppeltem Weiterschalten (Klick und Zeitablauf) ---------- */
+  /* ---------- Lehrkraft: Steuerung. „von“ schützt vor doppeltem Weiterschalten (Klick und Zeitablauf),
+     die Versionsprüfung beim Speichern davor, dass zwei gleichzeitige Klicks doppelt Punkte vergeben. ---------- */
   if (aktion === "steuer" && req.method === "POST") {
     const b = await h.leseBody(req);
     if (!b || typeof b.aktion !== "string") return h.fehler("Konnte die Anfrage nicht lesen.");
+    const eintrag = await kv.get<Spiel>(k.spiel(code));
+    if (!eintrag.value) return h.fehler("Dieses Quiz gibt es nicht (mehr).", 404);
+    const alt = normalisiere(eintrag.value);
     const von = b.von as Record<string, unknown> | undefined;
-    const passt = !von || (von.phase === s.phase && von.r === s.r && von.f === s.f);
-    const neu: Spiel = structuredClone(s);
+    const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f);
+    const neu: Spiel = structuredClone(alt);
     const jetzt = Date.now();
+    const atomar = kv.atomic().check(eintrag);
+    let spielerGeaendert = false;
     const loesen = async () => {
       const rd = runde(neu), fr = frage(neu);
       if (!rd || !fr) return;
-      neu.ergebnisse[qKey(neu)] = auswerten(neu, rd, fr, await alleAntworten(kv, code, qKey(neu)), await alleSpieler(kv, code));
+      const q = qKey(neu);
+      if (!neu.geloest.includes(q)) {
+        const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true));
+        atomar.set(k.ergebnis(code, q), e, { expireIn: ABLAUF });
+        for (const [id, x] of Object.entries(e.teams)) neu.punkte[id] = (neu.punkte[id] ?? 0) + x.punkte;
+        neu.geloest.push(q);
+      }
       neu.phase = "aufloesung";
     };
     switch (b.aktion) {
       case "weiter":
-        if (!passt) return h.json(await lehrerStand(kv, s));
+        if (!passt) return h.json(await lehrerStand(kv, alt));
         if (neu.phase === "lobby") { neu.phase = "runde"; neu.r = 0; neu.f = 0; }
         else if (neu.phase === "runde") { neu.phase = "frage"; neu.f = 0; neu.start = jetzt; neu.zusatz = 0; }
         else if (neu.phase === "frage") await loesen();
@@ -610,7 +797,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         }
         break;
       case "aufloesen":
-        if (!passt || neu.phase !== "frage") return h.json(await lehrerStand(kv, s));
+        if (!passt || neu.phase !== "frage") return h.json(await lehrerStand(kv, alt));
         await loesen();
         break;
       case "zeit":
@@ -621,6 +808,12 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         if (!["runde", "frage", "aufloesung"].includes(neu.phase)) return h.fehler("Gerade läuft keine Runde.");
         neu.phase = "stand";
         break;
+      case "ende":
+        // Jederzeit zur Siegerehrung. Eine laufende Frage wird noch gewertet, damit keine Antwort verloren geht.
+        if (neu.phase === "lobby") return h.fehler("Das Quiz hat noch nicht angefangen.");
+        if (neu.phase === "frage") await loesen();
+        neu.phase = "ende";
+        break;
       case "zurueck":
         if (neu.phase === "runde" && neu.r > 0) { neu.r--; neu.phase = "stand"; }
         else if (neu.phase === "runde" && neu.r === 0) neu.phase = "lobby";
@@ -628,55 +821,112 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         else return h.fehler("Hier geht es nicht zurück.");
         break;
       case "punkte": {
-        const t = typeof b.team === "string" ? b.team : "";
+        const id = typeof b.id === "string" ? b.id : typeof b.team === "string" ? b.team : "";
         const d = Number.isInteger(b.delta) ? Math.max(-50, Math.min(50, b.delta as number)) : 0;
-        if (!neu.teams.includes(t) || !d) return h.fehler("Unbekanntes Team.");
-        neu.korrektur[t] = Math.max(-500, Math.min(500, (neu.korrektur[t] ?? 0) + d));
+        const gueltig = neu.modus === "teams" ? neu.teams.includes(id) : (await alleSpieler(kv, code, true)).some((x) => x.pid === id);
+        if (!gueltig || !d) return h.fehler("Unbekannter Eintrag.");
+        neu.korrektur[id] = Math.max(-500, Math.min(500, (neu.korrektur[id] ?? 0) + d));
+        break;
+      }
+      case "entfernen": {
+        // Unpassender Spitzname: Eintrag weg, das Handy fragt dann nach einem neuen Namen
+        const pid = typeof b.pid === "string" ? b.pid : "";
+        const sp = (await alleSpieler(kv, code, true)).find((x) => x.pid === pid);
+        if (!sp) return h.fehler("Diesen Eintrag gibt es nicht mehr.");
+        atomar.delete(k.spieler(code, pid));
+        if (sp.name) atomar.delete(k.name(code, nameSchluessel(sp.name)));
+        if (neu.modus === "einzeln") { delete neu.punkte[pid]; delete neu.korrektur[pid]; }
+        spielerGeaendert = true;
         break;
       }
       case "neu":
         await loescheAlles(kv, code, b.spieler === true);
-        Object.assign(neu, { phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, korrektur: {}, ergebnisse: {} });
+        Object.assign(neu, { phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: alt.lauf + 1 });
+        spielerGeaendert = true;
         break;
       default:
         return h.fehler("Unbekannte Steuerung.");
     }
-    await speichereSpiel(kv, neu);
-    return h.json(await lehrerStand(kv, neu));
+    atomar.set(k.spiel(code), neu, { expireIn: ABLAUF });
+    if (spielerGeaendert) atomar.set(...zaehler(k.vSpieler(code))).set(...zaehler(k.vAntworten(code)));
+    const res = await atomar.commit();
+    const aktuell = res.ok ? neu : (await holeSpiel(kv, code)) ?? alt;
+    spielCache.set(code, { zeit: Date.now(), wert: aktuell });
+    if (spielerGeaendert) versionCache.delete(code);
+    return h.json(await lehrerStand(kv, aktuell));
   }
 
   /* ---------- Handys ---------- */
   if (aktion === "zustand" && req.method === "GET") {
     const pid = url.searchParams.get("pid") ?? "";
-    const ich = pidOk(pid) ? (await kv.get<Spieler>(k.spieler(code, pid))).value : null;
+    const spieler = await alleSpieler(kv, code);
+    const ich = pidOk(pid) ? spieler.find((x) => x.pid === pid) ?? null : null;
     const imSpiel = s.phase === "frage" || s.phase === "aufloesung";
-    const meine = ich && imSpiel ? (await kv.get<Antwort>(k.antwort(code, qKey(s), pid))).value : null;
-    const zeigePunkte = s.phase === "stand" || s.phase === "ende" || s.phase === "aufloesung";
+    const antworten = imSpiel ? await alleAntworten(kv, code, qKey(s)) : [];
+    const meine = ich && imSpiel ? antworten.find((a) => a.pid === pid) ?? null : null;
     const out: Record<string, unknown> = {
-      phase: s.phase, jetzt: Date.now(), start: s.start, dauer: dauerMs(s), team: ich?.team ?? null,
-      teams: teamListe(s, zeigePunkte), runde: rundeOeffentlich(s),
-      frage: imSpiel ? frageOeffentlich(s, s.phase === "aufloesung") : null, meine: meine ? meine.w : null,
+      phase: s.phase, jetzt: Date.now(), start: s.start, dauer: dauerMs(s), modus: s.modus, code: s.code,
+      teams: s.modus === "teams" ? s.teams.map((id) => TEAMS.find((x) => x.id === id)!) : null,
+      runde: rundeOeffentlich(s), frage: imSpiel ? frageOeffentlich(s, s.phase === "aufloesung") : null,
+      meine: meine ? meine.w : null, ich: null,
     };
-    if (s.phase === "aufloesung" && ich) {
-      out.ergebnis = s.ergebnisse[qKey(s)]?.teams[ich.team] ?? null;
-      const rd = runde(s), fr = frage(s);
-      if (meine && rd && fr && rd.art !== "schaetzen") out.mein = bewerte(s, rd, fr, meine.w);
+    if (ich) {
+      const liste = rangliste(s, spieler, []);
+      const zeile = liste.find((x) => x.id === ich.team);
+      out.ich = zeile ? { ...kurzeZeile(zeile), pid } : null;
+      out.von = liste.length;
+      if (s.phase === "aufloesung" || s.phase === "stand" || s.phase === "ende") out.top = liste.slice(0, 5).map(kurzeZeile);
+      if (s.phase === "aufloesung") {
+        const e = await holeErgebnis(kv, s, qKey(s));
+        const rd = runde(s), fr = frage(s);
+        out.ergebnis = e?.teams[ich.team] ?? null;
+        if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
+          schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten };
+        if (meine && rd && fr && rd.art !== "schaetzen") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
+      }
     }
-    if (zeigePunkte) out.plaetze = plaetze(s);
     return h.json(out);
   }
 
+  /* Teammodus: Team wählen (wechseln nur vor dem Start) */
   if (aktion === "team" && req.method === "POST") {
     const b = await h.leseBody(req);
     if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
-    const team = einzeilig(b.team, 30);
+    if (s.modus !== "teams") return h.fehler("In diesem Quiz spielt jede und jeder für sich.", 409);
+    const team = typeof b.team === "string" ? b.team : "";
     if (!s.teams.includes(team)) return h.fehler("Dieses Team gibt es nicht.");
     const pid = b.pid as string;
     const alt = (await kv.get<Spieler>(k.spieler(code, pid))).value;
     if (alt && alt.team !== team && s.phase !== "lobby") return h.fehler("Das Team lässt sich nur vor dem Start wechseln.", 409);
-    if (!alt && (await alleSpieler(kv, code)).length >= MAX_SPIELER) return h.fehler("Das Quiz ist voll.", 409);
-    await kv.atomic().set(k.spieler(code, pid), { pid, team, ts: Date.now() }, { expireIn: ABLAUF }).set(...versionHoch(code)).commit();
+    if (!alt && (await alleSpieler(kv, code, true)).length >= MAX_SPIELER) return h.fehler("Das Quiz ist voll.", 409);
+    await kv.atomic().set(k.spieler(code, pid), { pid, team, ts: alt?.ts ?? Date.now() }, { expireIn: ABLAUF })
+      .set(...zaehler(k.vSpieler(code))).commit();
+    versionCache.delete(code);
     return h.json({ ok: true, team });
+  }
+
+  /* Einzelmodus: Spitzname. Jeder Name nur einmal; umbenennen nur vor dem Start. */
+  if (aktion === "name" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    if (s.modus !== "einzeln") return h.fehler("In diesem Quiz wird in Teams gespielt.", 409);
+    const pid = b.pid as string;
+    const name = bereinigeName(b.name);
+    if (Array.from(name).length < NAME_MIN) return h.fehler(`Bitte einen Spitznamen mit ${NAME_MIN} bis ${NAME_MAX} Zeichen eingeben.`);
+    const alt = (await kv.get<Spieler>(k.spieler(code, pid))).value;
+    if (alt?.name === name) return h.json({ ok: true, name });
+    if (alt && s.phase !== "lobby") return h.fehler("Den Namen können Sie nur vor dem Start ändern.", 409);
+    if (!alt && (await alleSpieler(kv, code, true)).length >= MAX_SPIELER) return h.fehler("Das Quiz ist voll.", 409);
+    const nk = k.name(code, nameSchluessel(name));
+    const gleich = !!alt?.name && nameSchluessel(alt.name) === nameSchluessel(name);
+    const a = (gleich ? kv.atomic() : kv.atomic().check({ key: nk, versionstamp: null })).set(nk, pid, { expireIn: ABLAUF })
+      .set(k.spieler(code, pid), { pid, team: pid, name, ts: alt?.ts ?? Date.now() }, { expireIn: ABLAUF })
+      .set(...zaehler(k.vSpieler(code)));
+    if (alt?.name && !gleich) a.delete(k.name(code, nameSchluessel(alt.name)));
+    const res = await a.commit();
+    if (!res.ok) return h.fehler("Diesen Namen gibt es schon. Bitte einen anderen wählen.", 409);
+    versionCache.delete(code);
+    return h.json({ ok: true, name });
   }
 
   if (aktion === "antwort" && req.method === "POST") {
@@ -684,13 +934,19 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
     const pid = b.pid as string;
     const ich = (await kv.get<Spieler>(k.spieler(code, pid))).value;
-    if (!ich) return h.fehler("Bitte zuerst ein Team wählen.", 409);
+    if (!ich) return h.fehler(s.modus === "teams" ? "Bitte zuerst ein Team wählen." : "Bitte zuerst einen Namen eingeben.", 409);
     const aktuell = await holeSpiel(kv, code);
     if (!aktuell || aktuell.phase !== "frage") return h.fehler("Gerade läuft keine Frage. Schauen Sie zum Beamer.", 409);
     if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
     const rd = runde(aktuell)!, fr = frage(aktuell)!;
     let w: number | number[];
-    if (MINI.includes(rd.art)) {
+    if (rd.art === "reaktion" || rd.art === "tippen") {
+      // Reaktionstest: beste Zeit in ms (0 = nur Fehlstarts), Pumpen: Zahl der Tipps
+      w = Number(b.w);
+      if (!Number.isInteger(w)) return h.fehler("Diese Antwort gibt es nicht.");
+      if (rd.art === "reaktion" && w !== 0 && (w < REAKT.min || w > REAKT.max)) return h.fehler("Diese Zeit kann nicht stimmen.");
+      if (rd.art === "tippen" && (w < 0 || w > TIPP_MAX)) return h.fehler("So schnell kann niemand tippen.");
+    } else if (MINI.includes(rd.art)) {
       // Minispiele: eine Liste ganzer Zahlen. Wer bei Zeitablauf nicht fertig ist, schickt den Teil, der fertig ist.
       const liste = Array.isArray(b.w) && b.w.length <= 12 && b.w.every((x) => Number.isInteger(x)) ? (b.w as number[]) : null;
       if (!liste) return h.fehler("Diese Antwort gibt es nicht.");
@@ -702,6 +958,11 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         const n = (fr.schritte ?? []).length;
         if (!liste.length || liste.length > n || liste.some((x) => x < 0 || x >= n) || new Set(liste).size !== liste.length) {
           return h.fehler("Bitte die Karten der Reihe nach antippen.");
+        }
+      } else if (rd.art === "paare") {
+        const n = (fr.paare ?? []).length, belegt = liste.filter((x) => x >= 0);
+        if (liste.length !== n || liste.some((x) => x < -1 || x >= n) || !belegt.length || new Set(belegt).size !== belegt.length) {
+          return h.fehler("Bitte mindestens ein Paar verbinden.");
         }
       } else {
         const summe = liste.reduce((a, x) => a + x, 0);
@@ -719,7 +980,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     }
     const schluessel = k.antwort(code, qKey(aktuell), pid);
     const res = await kv.atomic().check({ key: schluessel, versionstamp: null })
-      .set(schluessel, { pid, team: ich.team, w, ts: Date.now() }, { expireIn: ABLAUF }).set(...versionHoch(code)).commit();
+      .set(schluessel, { pid, team: ich.team, w, ts: Date.now() }, { expireIn: ABLAUF }).set(...zaehler(k.vAntworten(code))).commit();
     if (!res.ok) return h.fehler("Sie haben schon geantwortet.", 409);
     return h.json({ ok: true, w });
   }

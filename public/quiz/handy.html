@@ -4,286 +4,458 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0E1A2B">
+<meta name="theme-color" content="#22101C">
 <title>Weihnachtsquiz</title>
 <link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/quiz/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: "Archivo W"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
-  src: url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"), url("/steckbrief/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
-:root { --nacht: #0E1A2B; --nacht2: #15263D; --nacht3: #1D3150; --schnee: #F2F5F9; --nebel: #A3B3C6; --licht: #FFC65A;
-  --gut: #34B873; --schlecht: #E2525C; --platte: #F4F6F8; --tinte: #0E1A2B; --a: #D8343F; --b: #2F6FDB; --c: #DDA11B; --d: #2C9A5F; }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; min-height: 100%; background: var(--nacht); color: var(--schnee); }
-body { font-family: "Archivo W", -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.35;
-  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
-button { font: inherit; color: inherit; }
-.kopf { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 14px; }
-.kopf .k { width: 44px; flex: none; }
-.kopf .k svg { width: 100%; display: block; }
-.kopf .wer { font-weight: 800; font-size: 17px; }
-.kopf .wer small { display: block; font-weight: 500; color: var(--nebel); font-size: 13px; }
-.kopf .uhr { margin-left: auto; font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--licht); }
-.kopf .uhr.knapp { color: var(--schlecht); }
-h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; font-variation-settings: "wdth" 115; font-stretch: 115%; }
-.leise { color: var(--nebel); }
-.gross { font-size: 64px; line-height: 1; margin: 18px 0 8px; }
-.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.teamknopf { background: var(--nacht2); border: 2px solid #243B5C; border-radius: 18px; padding: 10px 8px 12px; cursor: pointer; text-align: center; }
-.teamknopf svg { width: 62%; display: block; margin: 0 auto 2px; }
-.teamknopf b { font-size: 18px; }
-.teamknopf:active { transform: scale(.97); }
-.frage { font-size: 21px; font-weight: 800; margin: 4px 0 14px; line-height: 1.2; }
-.ort { color: var(--licht); font-weight: 800; font-size: 14px; letter-spacing: .02em; }
-.optionen { display: grid; gap: 12px; }
-.opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; background: var(--platte); color: var(--tinte);
-  border: none; border-left: 10px solid var(--farbe); border-radius: 14px; padding: 10px 14px 10px 10px; font-size: 19px; font-weight: 800; cursor: pointer;
-  box-shadow: 0 5px 0 rgba(0,0,0,.3); }
-.opt .bu { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 900; }
-.opt:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
-.opt.gewaehlt { outline: 4px solid var(--licht); outline-offset: 3px; }
-.optionen.zwei .opt { min-height: 96px; font-size: 24px; }
-.zahlrein { display: grid; gap: 12px; }
-.zahlrein input { width: 100%; font: inherit; font-size: 34px; font-weight: 900; text-align: center; padding: 14px; border-radius: 14px; border: 3px solid #2E4566;
-  background: var(--platte); color: var(--tinte); }
-.zahlrein input:focus { outline: none; border-color: var(--licht); }
-.senden { width: 100%; min-height: 60px; border: none; border-radius: 14px; background: var(--licht); color: var(--tinte); font-size: 21px; font-weight: 900; cursor: pointer; }
-.senden:disabled { opacity: .5; }
-.karte { background: var(--nacht2); border: 1px solid #243B5C; border-radius: 18px; padding: 16px; margin-top: 12px; }
-.ergebnis { border-radius: 18px; padding: 18px 16px; margin-top: 6px; }
-.ergebnis.gut { background: rgba(52, 184, 115, .16); border: 2px solid var(--gut); }
-.ergebnis.schlecht { background: rgba(226, 82, 92, .14); border: 2px solid var(--schlecht); }
-.ergebnis .gross { margin: 0 0 6px; font-size: 46px; }
-.ergebnis b { font-size: 22px; }
-.liste { display: grid; gap: 8px; margin-top: 10px; }
-.liste .z { display: grid; grid-template-columns: 2em 1.6em 1fr auto; gap: 8px; align-items: center; background: var(--nacht2); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
-.liste .z.ich { outline: 2px solid var(--licht); }
-.fehler { background: var(--schlecht); color: #fff; border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-weight: 700; display: none; }
-.wechsel { background: none; border: none; color: var(--nebel); text-decoration: underline; margin-top: 14px; padding: 8px 0; cursor: pointer; font-size: 15px; }
-.klein { font-size: 15px; }
-/* Zoom-Rätsel auch am Handy */
-.zoombox { width: min(48vw, 200px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: #fff; position: relative; }
-.zoombox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .25s linear; }
-.zoombox.klein { width: 120px; margin: 12px 0 0; }
-/* Urteil-Spiel (z. B. echt oder Fake): eine Karte nach der anderen */
-.fort { display: flex; gap: 6px; margin: 0 0 6px; }
-.fort i { flex: 1; height: 7px; border-radius: 4px; background: #2E4566; }
-.fort i.an { background: var(--licht); }
-.fort i.jetzt { outline: 2px solid var(--schnee); outline-offset: 1px; }
-.post { background: var(--platte); color: var(--tinte); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 5px 0 rgba(0,0,0,.3); margin-top: 8px; }
-.post .pk { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 800; }
-.post .av { width: 34px; height: 34px; border-radius: 50%; background: var(--farbe); color: #fff; display: grid; place-items: center; font-weight: 900; }
-.post p { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
-.urteilknoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-.uk { min-height: 88px; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.3);
-  display: grid; place-items: center; align-content: center; gap: 2px; }
-.uk span { font-size: 30px; line-height: 1; }
-.uk.ja { background: #23A060; } .uk.nein { background: var(--schlecht); }
-.uk:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
-.uk.gewaehlt { outline: 4px solid var(--licht); outline-offset: 3px; }
-/* Zeitstrahl: der Reihe nach antippen */
-.reihe { display: grid; gap: 10px; margin-top: 8px; }
-.rk { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; text-align: left; background: var(--platte); color: var(--tinte); border: none;
-  border-radius: 14px; padding: 9px 14px 9px 10px; font-size: 18px; font-weight: 800; line-height: 1.2; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
-.rk .nrb { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px dashed #9AA8B8; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
-.rk.an { background: #FFF4DC; }
-.rk.an .nrb { border: none; background: var(--licht); color: var(--tinte); }
-.reihe + .senden { margin-top: 14px; }
-/* Der Sende-Knopf bleibt unten sichtbar, auch wenn die Karten länger sind als der Bildschirm */
-#spiel .senden { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 -10px 24px 4px var(--nacht); }
-#spiel .senden:disabled { opacity: 1; background: #34465F; color: #B7C4D4; }
-/* 2,11 Euro: Regler wie im Spiel „Wohin gehen 2,11 Euro?“ */
-.saeule { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; background: #08111D; border: 4px solid #2C4A60; border-radius: 14px; padding: 8px 14px; color: #CFE6F5; font-size: 15px; }
-.saeule b { font-size: 34px; color: var(--licht); font-variant-numeric: tabular-nums; }
-.stapel { display: flex; height: 40px; border-radius: 10px; overflow: hidden; background: #2E4566; margin: 12px 0; }
-.stapel div { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; min-width: 0; overflow: hidden; white-space: nowrap; flex: 1 1 0; }
-.topf { background: var(--nacht2); border: 1px solid #243B5C; border-left: 8px solid var(--f); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
-.topf .tk { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.topf .tk b { font-size: 19px; }
-.topf .tk small { display: block; color: var(--nebel); font-size: 13px; font-weight: 500; }
-.topf .tw { font-size: 26px; font-weight: 900; color: var(--f); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.regler { display: grid; grid-template-columns: 46px 1fr 46px; gap: 8px; align-items: center; margin-top: 6px; }
-.regler button { height: 46px; border-radius: 12px; border: 1px solid #2E4566; background: var(--nacht3); font-size: 24px; font-weight: 800; cursor: pointer; }
-.regler input { width: 100%; height: 34px; margin: 0; accent-color: var(--f); }
-/* Gespeichert und Auflösung der Minispiele */
-.gz { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #243B5C; }
-.gl { margin: 8px 0 0; padding-left: 1.4em; }
-.gl li { padding: 3px 0; }
-.pliste { display: grid; gap: 10px; margin-top: 12px; }
-.pz { background: var(--nacht2); border: 1px solid #243B5C; border-radius: 14px; padding: 10px 12px; }
-.pz .pzk { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pz p { margin: 6px 0 0; color: var(--nebel); font-size: 16px; }
-.tag { font-size: 14px; font-weight: 900; border-radius: 999px; padding: 2px 10px; color: #fff; }
-.tag.ok { background: #23A060; } .tag.nein { background: var(--schlecht); }
-.du { margin-left: auto; font-weight: 800; font-size: 15px; }
-.du.ja { color: var(--gut); } .du.nein { color: var(--schlecht); }
-.zliste { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: z; display: grid; gap: 8px; }
-.zliste li { counter-increment: z; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; background: var(--nacht2); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
-.zliste li::before { content: counter(z); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--licht); color: var(--tinte); display: grid; place-items: center; font-weight: 900; }
-.zliste .d { color: var(--licht); font-size: 14px; font-weight: 800; }
-.ttab { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 18px; }
-.ttab th { text-align: right; color: var(--nebel); font-weight: 600; font-size: 14px; padding: 4px 6px; }
-.ttab td { padding: 8px 6px; border-top: 1px solid #243B5C; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-.ttab td:first-child { text-align: left; }
+/* DM Sans (SIL Open Font License, siehe /quiz/fonts/OFL-DM-Sans.txt) */
+@font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("/quiz/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("/quiz/fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root {
+  --grund: #22101C; --flaeche: #301628; --flaeche2: #43223A; --rand: rgba(246, 240, 220, .16);
+  --text: #F6F0DC; --leise: rgba(246, 240, 220, .66); --gold: #FFC24B; --tinte: #2A1222;
+  --a: #FFB38A; --b: #9FE0D4; --c: #C9B7F2; --d: #F2E58A; --ja: #8EE3AE; --nein: #FF8F8F;
+  --druck: 0 4px 0 rgba(0, 0, 0, .32);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--text); font-family: "DM Sans Q", system-ui, sans-serif; font-size: 17px; line-height: 1.4; min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+.av { display: inline-grid; place-items: center; border-radius: 50%; background: var(--c, var(--b)); color: var(--tinte); font-weight: 900; flex: none; line-height: 1; overflow: hidden; }
+.leise { color: var(--leise); }
+.klein { font-size: 14.5px; }
+.zahl { font-variant-numeric: tabular-nums; }
+
+/* Kopf */
+.kopf { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+  background: rgba(34, 16, 28, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rand); min-height: 60px; }
+.kopf .av { width: 38px; height: 38px; font-size: 17px; }
+.kopf .wer { font-weight: 800; font-size: 16px; line-height: 1.15; min-width: 0; }
+.kopf .wer span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kopf .wer small { display: block; font-weight: 600; color: var(--leise); font-size: 12.5px; }
+.kopf .rechts { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.pille { background: var(--flaeche); border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.miniring { width: 42px; height: 42px; position: relative; }
+.miniring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.miniring circle { fill: none; stroke-width: 11; }
+.miniring .spur { stroke: var(--flaeche2); }
+.miniring .lauf { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 100 100; }
+.miniring.knapp .lauf { stroke: var(--nein); }
+.miniring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 8px; }
+.ort { font-size: 13.5px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+.ftext { font-size: 21px; font-weight: 800; line-height: 1.22; letter-spacing: -.01em; margin-bottom: 16px; }
+.mitte { text-align: center; }
+
+/* Name und Team */
+.marke { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; color: var(--gold); margin: 8px 0 22px; }
+.marke svg { width: 20px; height: 20px; }
+.feld { width: 100%; font: inherit; font-size: 22px; font-weight: 800; color: var(--tinte); background: var(--text); border: 3px solid transparent; border-radius: 16px; padding: 14px 16px; margin: 18px 0 8px; }
+.feld:focus { outline: none; border-color: var(--gold); }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.teamknopf { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--flaeche); border: 0; border-radius: 18px; padding: 16px 10px; font-weight: 800; font-size: 17px; cursor: pointer; }
+.teamknopf .av { width: 58px; height: 58px; font-size: 30px; }
+.link { background: none; border: 0; color: var(--gold); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
+
+/* Karten */
+.karte { background: var(--flaeche); border-radius: 22px; padding: 24px 18px; text-align: center; }
+.karte .gross { font-size: 54px; line-height: 1; margin-bottom: 10px; }
+.karte .av.riesig { width: 96px; height: 96px; font-size: 44px; margin-bottom: 14px; box-shadow: var(--druck); }
+.karte h1 { margin-bottom: 6px; }
+.karte .name { font-size: 22px; font-weight: 800; margin-bottom: 10px; overflow-wrap: anywhere; }
+.rundenscheibe { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; font-size: 52px; margin: 6px auto 14px; background: var(--f); box-shadow: var(--druck); }
+
+/* Antworten */
+.opts { display: grid; gap: 11px; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--f); color: var(--tinte); border: 0; border-radius: 18px; padding: 14px 16px; min-height: 66px;
+  font-size: 18px; font-weight: 750; line-height: 1.22; box-shadow: var(--druck); cursor: pointer; transition: transform .08s; }
+.opt:active, .opt.gewaehlt { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .32); }
+.opt .bu { width: 38px; height: 38px; border-radius: 11px; background: rgba(42, 18, 34, .13); display: grid; place-items: center; font-weight: 900; flex: none; }
+.opts.zwei { grid-template-columns: 1fr 1fr; }
+.opts.zwei .opt { flex-direction: column; justify-content: center; text-align: center; min-height: 160px; font-size: 20px; font-weight: 900; }
+.opts.zwei .opt .bu { background: none; width: auto; height: auto; font-size: 44px; }
+.emoji { font-size: 46px; text-align: center; letter-spacing: .06em; margin: -4px 0 14px; line-height: 1.25; }
+.zoombox { width: min(66vw, 230px); aspect-ratio: 1; margin: 0 auto 16px; border-radius: 22px; overflow: hidden; background: #FBF7EC; }
+.zoombox img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.senden { display: block; width: 100%; background: var(--gold); color: var(--tinte); border: 0; border-radius: 99px; padding: 17px; font-size: 18px; font-weight: 900; box-shadow: var(--druck); cursor: pointer; }
+.senden:disabled { background: var(--flaeche2); color: var(--leise); box-shadow: none; }
+.unten { position: sticky; bottom: 0; padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(34, 16, 28, 0), var(--grund) 35%); margin-top: 6px; z-index: 3; }
+.zahlrein .feld { text-align: center; font-size: 34px; }
+
+/* Echt oder Fake */
+.fort { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+.fort i { width: 28px; height: 6px; border-radius: 9px; background: var(--flaeche2); }
+.fort i.an { background: var(--gold); }
+.fort i.jetzt { outline: 2px solid var(--text); outline-offset: 2px; }
+.post { background: var(--text); color: var(--tinte); border-radius: 20px; padding: 16px; margin: 10px 0 14px; font-size: 18px; line-height: 1.35; box-shadow: var(--druck); }
+.post .pk { display: flex; align-items: center; gap: 9px; font-weight: 900; margin-bottom: 8px; }
+.post .pk .av { width: 32px; height: 32px; font-size: 15px; }
+.urteilknoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.uk { border: 0; border-radius: 18px; padding: 18px 8px; font-size: 20px; font-weight: 900; color: var(--tinte); box-shadow: var(--druck); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.uk span { font-size: 28px; line-height: 1; }
+.uk.ja { background: var(--ja); }
+.uk.nein { background: var(--nein); }
+.uk.gewaehlt { outline: 4px solid var(--text); outline-offset: 2px; }
+
+/* Was kommt zuerst */
+.reihe { display: grid; gap: 9px; }
+.rk { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--flaeche); border: 2px solid var(--flaeche2); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 16.5px; line-height: 1.25; cursor: pointer; min-height: 58px; }
+.rk .nrb { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--rand); display: grid; place-items: center; font-weight: 900; flex: none; }
+.rk.an { background: var(--flaeche2); border-color: var(--gold); }
+.rk.an .nrb { background: var(--gold); color: var(--tinte); border: 0; }
+
+/* Paare */
+.paarfeld { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.paarfeld .sp { display: grid; gap: 9px; align-content: start; }
+.pk2 { position: relative; border-radius: 15px; padding: 9px 8px; min-height: 52px; font-weight: 800; font-size: 15.5px; line-height: 1.2; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.pk2.l { background: var(--text); color: var(--tinte); border: 3px solid var(--text); }
+.pk2.r { background: transparent; border: 3px solid var(--rand); }
+.pk2.wahl { border-color: var(--gold); transform: scale(1.03); box-shadow: 0 0 0 3px rgba(255, 194, 75, .35); }
+.pk2.paar { background: var(--pf); border-color: var(--pf); color: var(--tinte); }
+.pk2 .nr { position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--tinte); color: var(--text); font-size: 13px; font-weight: 900; display: grid; place-items: center; }
+
+/* Vollbremsung */
+.reakt { height: min(54vh, 430px); border-radius: 26px; display: grid; place-items: center; text-align: center; padding: 20px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation; cursor: pointer; background: var(--flaeche2); border: 3px solid var(--gold); transition: background .06s; }
+.reakt b { display: block; font-size: 40px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+.reakt span { display: block; font-size: 17px; font-weight: 700; margin-top: 8px; }
+.reakt[data-z="rot"] { background: #E5484D; border-color: #E5484D; color: #fff; }
+.reakt[data-z="gruen"] { background: #2FCB7A; border-color: #2FCB7A; color: var(--tinte); }
+.reakt[data-z="fehl"], .reakt[data-z="langsam"] { background: var(--flaeche2); border-color: var(--nein); }
+.reakt[data-z="zeit"] { background: var(--flaeche2); border-color: var(--ja); }
+.reakt[data-z="fertig"] { background: var(--flaeche); border-color: var(--flaeche2); cursor: default; }
+.versuche { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.versuche span { background: var(--flaeche); border-radius: 12px; padding: 9px 4px; text-align: center; font-weight: 800; font-size: 15px; color: var(--leise); font-variant-numeric: tabular-nums; }
+.versuche span.gut { color: var(--text); background: var(--flaeche2); }
+.versuche span.best { background: var(--gold); color: var(--tinte); }
+
+/* Reifen aufpumpen */
+.pumpe { text-align: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pumpzahl { font-size: 64px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.pumptext { font-weight: 700; color: var(--leise); margin: 6px 0 14px; min-height: 1.4em; }
+.pumpe[data-z="los"] .pumpzahl { color: var(--gold); }
+.reifenknopf { display: block; margin: 0 auto; width: min(74vw, 300px); aspect-ratio: 1; border: 0; background: none; padding: 0; cursor: pointer; touch-action: none; }
+.reifenknopf svg { width: 100%; height: 100%; display: block; transform-origin: 50% 100%; transition: transform .15s; }
+.pumpe[data-z="warten"] .reifenknopf, .pumpe[data-z="fertig"] .reifenknopf { opacity: .55; }
+.druck { height: 12px; border-radius: 9px; background: var(--flaeche2); overflow: hidden; margin: 16px auto 0; max-width: 300px; }
+.druck i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 9px; transition: width .12s; }
+
+/* Ergebnis */
+.ergebnis { border-radius: 22px; padding: 22px 18px; text-align: center; margin-bottom: 14px; }
+.ergebnis.gut { background: var(--ja); color: var(--tinte); }
+.ergebnis.mittel { background: var(--d); color: var(--tinte); }
+.ergebnis.schlecht { background: var(--flaeche2); }
+.ergebnis .gross { font-size: 50px; line-height: 1; margin-bottom: 8px; }
+.ergebnis b.titel { display: block; font-size: 24px; font-weight: 900; line-height: 1.15; }
+.ergebnis p { margin-top: 6px; }
+.plus { display: inline-block; background: var(--tinte); color: var(--gold); padding: 7px 16px; border-radius: 99px; font-weight: 900; font-size: 20px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.platzzeile { text-align: center; font-weight: 700; color: var(--leise); margin: 4px 0 16px; }
+.platzzeile b { color: var(--text); }
+.infotext { background: var(--flaeche); border-radius: 16px; padding: 14px 16px; font-size: 15.5px; line-height: 1.42; }
+.infotext small { display: block; color: var(--leise); margin-top: 6px; font-size: 13px; }
+.liste2 { display: grid; gap: 7px; margin: 12px 0; }
+.lz { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; background: var(--flaeche); border-radius: 14px; padding: 10px 12px; font-size: 15.5px; }
+.lz b { font-weight: 800; }
+.lz .v-ok { color: var(--ja); font-weight: 900; }
+.lz .v-nein { color: var(--nein); font-weight: 900; }
+.tag { font-size: 13px; font-weight: 900; padding: 3px 9px; border-radius: 99px; color: var(--tinte); }
+.tag.ok { background: var(--ja); } .tag.nein { background: var(--nein); }
+.grund { grid-column: 1 / -1; color: var(--leise); font-size: 14.5px; line-height: 1.35; }
+
+/* Bestenliste */
+.platzgross { width: 124px; height: 124px; border-radius: 50%; background: var(--gold); color: var(--tinte); display: grid; place-items: center; margin: 8px auto 12px; box-shadow: var(--druck); }
+.platzgross > div { display: flex; flex-direction: column; align-items: center; }
+.platzgross b { font-size: 46px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.platzgross small { font-size: 13.5px; font-weight: 800; margin-top: 3px; }
+.trend { text-align: center; font-weight: 800; margin-bottom: 16px; }
+.trend.hoch { color: var(--ja); } .trend.runter { color: var(--nein); }
+.rang { display: grid; gap: 7px; margin-top: 14px; }
+.rz { display: grid; grid-template-columns: 30px auto 1fr auto; align-items: center; gap: 10px; background: var(--flaeche); border-radius: 14px; padding: 8px 12px 8px 8px; font-weight: 700; }
+.rz .p { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: var(--leise); font-variant-numeric: tabular-nums; font-size: 14.5px; }
+.rz.p1 .p { background: var(--gold); color: var(--tinte); }
+.rz.p2 .p { background: #DAD3E8; color: var(--tinte); }
+.rz.p3 .p { background: #E8A57D; color: var(--tinte); }
+.rz .av { width: 32px; height: 32px; font-size: 15px; }
+.rz .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rz .pk { font-weight: 900; font-variant-numeric: tabular-nums; }
+.rz.ich { background: var(--flaeche2); outline: 2px solid var(--gold); }
+.lucke { text-align: center; color: var(--leise); font-weight: 900; line-height: .6; }
+
+#fehler { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: var(--nein); color: var(--tinte); font-weight: 800; padding: 12px 16px; border-radius: 16px; display: none; text-align: center; max-width: 500px; margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div id="kopf" class="kopf"></div>
+<header class="kopf" id="kopf"></header>
 <main id="inhalt"><p class="leise">Lädt …</p></main>
-<div id="fehler" class="fehler" role="alert"></div>
+<div id="fehler" role="alert"></div>
 <script>
 (function () {
   'use strict';
   var CODE = (location.pathname.match(/^\/quiz\/([a-z0-9]{4})\/?$/) || [])[1] || '';
   var SCHLUESSEL = 'quiz-' + CODE;
   var BU = ['A', 'B', 'C', 'D'], FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
+  var PAARFARBE = ['#FFB38A', '#9FE0D4', '#C9B7F2', '#F2E58A', '#FFA3BE', '#A9D2FF', '#BCE39F', '#F0C48E'];
+  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1 };
   var inhalt = document.getElementById('inhalt'), kopfEl = document.getElementById('kopf'), fehlerEl = document.getElementById('fehler');
-  var z = null, letzterSchluessel = '', versatz = 0, sendet = false, wechseln = false;
+  var z = null, letzterSchluessel = '', versatz = 0, sendet = false, umbenennen = false, warDabei = false, vorigerPlatz = null, standPlatz = null;
 
-  function neuePid() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var b = crypto.getRandomValues(new Uint8Array(12)); for (var i = 0; i < 12; i++) s += a[b[i] % a.length]; return s; }
+  function neuePid() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = '', b = crypto.getRandomValues(new Uint8Array(12)); for (var i = 0; i < 12; i++) s += a[b[i] % a.length]; return s; }
   var daten = null;
   try { daten = JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { daten = null; }
   if (!daten || !/^[a-z0-9]{12}$/.test(daten.pid || '')) daten = { pid: neuePid() };
-  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); } catch (e) { /* ohne Speicher geht es auch, nur ohne Wiedererkennen */ }
+  function merken() { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); } catch (e) { /* ohne Speicher geht es auch, nur ohne Wiedererkennen */ } }
+  merken();
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function zahl(x) { return Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
-  function fehler(t) { fehlerEl.textContent = t; fehlerEl.style.display = t ? 'block' : 'none'; }
-  function kugel(t) {
-    return '<svg viewBox="0 0 100 118" aria-hidden="true"><rect x="40" y="4" width="20" height="13" rx="3" fill="#C9B37E"/>' +
-      '<circle cx="50" cy="64" r="46" fill="' + t.c + '"/><ellipse cx="33" cy="44" rx="9" ry="15" fill="#fff" opacity=".28" transform="rotate(-32 33 44)"/>' +
-      '<text x="50" y="78" font-size="40" text-anchor="middle">' + t.e + '</text></svg>';
-  }
+  function zahl(x, st) { return Number(x).toLocaleString('de-DE', { maximumFractionDigits: st == null ? 1 : st, minimumFractionDigits: st || 0 }); }
+  function sek(ms) { return zahl(ms / 1000, 2) + '\u00a0s'; }
+  function fehler(t) { fehlerEl.textContent = t; fehlerEl.style.display = t ? 'block' : 'none'; clearTimeout(fehler.t); if (t) fehler.t = setTimeout(function () { fehler(''); }, 6000); }
+  function av(x, klasse) { return '<span class="av' + (klasse ? ' ' + klasse : '') + '" style="--c:' + esc(x.c) + '">' + esc(x.e) + '</span>'; }
+  function jetzt() { return Date.now() + versatz; }
+  function teams() { return z && z.modus === 'teams'; }
   function post(aktion, body) {
     body.pid = daten.pid;
     return fetch('/api/quiz/' + CODE + '/' + aktion, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.'); return j; }); });
   }
-  function meinTeam() { return z && z.team ? z.teams.filter(function (t) { return t.id === z.team; })[0] : null; }
+  /* Der Bildschirm soll während des Quiz nicht ausgehen */
+  var sperre = null;
+  function wachHalten() { try { if (navigator.wakeLock && !sperre && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (s) { sperre = s; s.addEventListener('release', function () { sperre = null; }); }).catch(function () {}); } catch (e) { /* egal */ } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wachHalten(); abfragen(); } });
 
+  /* ---------- Kopf ---------- */
   function kopf() {
-    var t = meinTeam();
-    var uhr = z && z.phase === 'frage' ? '<span class="uhr" id="uhr"></span>' : '';
-    kopfEl.innerHTML = t ? '<span class="k">' + kugel(t) + '</span><span class="wer">Team ' + esc(t.name) + '<small>Weihnachtsquiz</small></span>' + uhr
-      : '<span class="wer">Weihnachtsquiz<small>Code ' + CODE.toUpperCase() + '</small></span>' + uhr;
+    var ich = z && z.ich, html;
+    var ring = z && z.phase === 'frage' ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
+    if (ich) {
+      html = av(ich) + '<div class="wer"><span>' + (teams() ? 'Team ' : '') + esc(ich.name) + '</span><small>Platz ' + ich.platz + (z.von ? ' von ' + z.von : '') + '</small></div>' +
+        '<div class="rechts"><span class="pille">' + ich.punkte + ' P.</span>' + ring + '</div>';
+    } else {
+      html = '<div class="wer"><span>Weihnachtsquiz</span><small>Code ' + esc(CODE.toUpperCase()) + '</small></div><div class="rechts">' + ring + '</div>';
+    }
+    if (kopfEl.dataset.html !== html) { kopfEl.innerHTML = html; kopfEl.dataset.html = html; uhr(); }
   }
 
+  /* ---------- Anmelden ---------- */
+  function namensform(hinweis) {
+    var alt = umbenennen && z.ich ? z.ich.name : (daten.name || '');
+    return '<div class="marke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 16.9l-6 3.3 1.3-6.7-5-4.7 6.8-.8z" fill="#FFC24B"/></svg>Weihnachtsquiz</div>' +
+      (hinweis ? '<p class="infotext" style="margin-bottom:16px">' + hinweis + '</p>' : '') +
+      '<h1>Wie wollen Sie im Quiz heißen?</h1><p class="leise">Ihr Spitzname steht am Beamer in der Bestenliste. Er muss nicht Ihr echter Name sein.</p>' +
+      '<form id="nameform"><input class="feld" id="name" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname" value="' + esc(alt) + '">' +
+      '<p class="leise klein">2 bis 16 Zeichen. Unpassende Namen nimmt die Lehrkraft heraus.</p><div class="unten"><button class="senden" type="submit">' + (umbenennen ? 'Namen speichern' : 'Mitspielen') + '</button></div></form>' +
+      (umbenennen ? '<button class="link" type="button" id="abbrechen">Abbrechen</button>' : '');
+  }
   function teamwahl() {
     return '<h1>Wählen Sie Ihr Team</h1><p class="leise">Ihr Tisch ist ein Team. Tippen Sie Ihr Team an.</p><div class="teams">' + z.teams.map(function (t) {
-      return '<button class="teamknopf" type="button" data-team="' + t.id + '">' + kugel(t) + '<b>' + esc(t.name) + '</b></button>';
-    }).join('') + '</div>';
+      return '<button class="teamknopf" type="button" data-team="' + esc(t.id) + '">' + av(t) + '<span>' + esc(t.name) + '</span></button>';
+    }).join('') + '</div>' + (umbenennen ? '<p class="mitte"><button class="link" type="button" id="abbrechen">Abbrechen</button></p>' : '');
   }
-  var MINI = { urteil: 1, reihenfolge: 1, toepfe: 1 };
+
+  /* ---------- Fragen ---------- */
   function labels() { return (z && z.runde && z.runde.urteil) || { ja: 'Ja', nein: 'Nein' }; }
-  var AVATAR = ['#C8283A', '#2F6FDB', '#A8612A', '#2C8A57', '#7A4FC4', '#C9920E', '#1E8C9C'];
-  function avatarFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; return AVATAR[h % AVATAR.length]; }
-  function euro(ct) { return (ct / 100).toFixed(2).replace('.', ','); }
-  function kurz(t, n) { if (t.length <= n) return t; var k = t.lastIndexOf(' ', n); return t.slice(0, k > 10 ? k : n) + ' …'; }
   function hatGeantwortet() { return z && z.meine !== null && z.meine !== undefined; }
   function ortZeile() {
     var f = z.frage, r = z.runde;
     if (r.mini) return esc(r.titel) + (f.von > 1 ? ', Durchgang ' + f.nr + ' von ' + f.von : '');
     return esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von;
   }
-  /* Was man bei einem Minispiel schon getippt hat, bevor es abgeschickt ist */
+  function kopfzeile() { return '<div class="ort">' + ortZeile() + '</div><h2 class="ftext">' + esc(z.frage.text) + '</h2>'; }
+  /* Was in einem Minispiel schon getippt ist, bevor es abgeschickt wird */
   var entwurf = null;
   function entwurfFuer() {
     var f = z.frage, key = z.runde.nr + '|' + f.nr;
     if (!entwurf || entwurf.key !== key) {
-      entwurf = { key: key, pos: 0, teil: false, bewegt: false, reihe: [], toepfe: [70, 70],
-        urteil: (f.karten || []).map(function () { return -1; }) };
+      entwurf = { key: key, pos: 0, teil: false, reihe: [], urteil: (f.karten || []).map(function () { return -1; }),
+        paare: (f.links || []).map(function () { return -1; }), wahlL: null, wahlR: null,
+        reakt: { z: 'bereit', versuche: [], t0: 0, timer: null, gesperrt: 0 }, tipps: 0, gesendet: false };
     }
     return entwurf;
   }
+  function kurz(t, n) { if (t.length <= n) return t; var k = t.lastIndexOf(' ', n); return t.slice(0, k > 10 ? k : n) + ' …'; }
   function gespeichertAnsicht() {
-    var f = z.frage, m = z.meine, text;
-    var u = labels();
-    if (f.art === 'urteil') text = f.karten.map(function (p, i) { return '<div class="gz"><span>' + esc(p.wer) + ': ' + esc(kurz(p.text, 34)) + '</span><b>' + (m[i] === 1 ? esc(u.ja) : m[i] === 0 ? esc(u.nein) : '–') + '</b></div>'; }).join('');
-    else if (f.art === 'reihenfolge') text = '<ol class="gl">' + m.map(function (i) { return '<li>' + esc(f.schritte[i]) + '</li>'; }).join('') + '</ol>';
-    else if (f.art === 'toepfe') text = f.toepfe.map(function (t, i) { return '<div class="gz"><span>' + esc(t.name) + '</span><b>' + m[i] + ' ct</b></div>'; }).join('');
-    else return '<div class="karte"><div class="gross">✓</div><b>Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m])) +
-      '</b><p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
-    return '<div class="karte"><div class="gross">✓</div><b>Gespeichert.</b>' + text + '<p class="leise">Warten Sie auf die Auflösung am Beamer.</p></div>';
+    var f = z.frage, m = z.meine, u = labels(), text = '', titel = 'Gespeichert';
+    if (f.art === 'urteil') text = '<div class="liste2">' + f.karten.map(function (p, i) { return '<div class="lz"><span>' + esc(p.wer) + '</span><span class="leise">' + esc(kurz(p.text, 30)) + '</span><b>' + (m[i] === 1 ? esc(u.ja) : m[i] === 0 ? esc(u.nein) : '–') + '</b></div>'; }).join('') + '</div>';
+    else if (f.art === 'reihenfolge') text = '<div class="liste2">' + m.map(function (i, k) { return '<div class="lz"><b>' + (k + 1) + '.</b><span>' + esc(f.schritte[i]) + '</span><span></span></div>'; }).join('') + '</div>';
+    else if (f.art === 'paare') text = '<div class="liste2">' + f.links.map(function (l, i) { return '<div class="lz"><b>' + esc(l) + '</b><span class="leise">→</span><span>' + (m[i] >= 0 ? esc(f.rechts[m[i]]) : '–') + '</span></div>'; }).join('') + '</div>';
+    else if (f.art === 'reaktion') {
+      titel = m > 0 ? 'Beste Zeit: ' + sek(m) : 'Leider nur Fehlstarts';
+      var v = entwurf && entwurf.key === z.runde.nr + '|' + f.nr ? entwurf.reakt.versuche : [];
+      text = v.length ? versucheHtml(v) : '';
+    }
+    else if (f.art === 'tippen') titel = m + '-mal gepumpt';
+    else titel = 'Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m]));
+    return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
+      '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
   }
   function frageAnsicht() {
     var f = z.frage;
-    var kopfzeile = '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>';
-    if (hatGeantwortet()) return kopfzeile + gespeichertAnsicht();
-    if (MINI[f.art]) return kopfzeile + '<div id="spiel"></div>';
+    if (hatGeantwortet()) return gespeichertAnsicht();
+    if (MINI[f.art]) return kopfzeile() + '<div id="spiel"></div>';
     if (f.art === 'schaetzen') {
-      return kopfzeile + '<form class="zahlrein" id="schaetzen"><input id="zahl" type="text" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Ihre Schätzung' + (f.einheit ? ' in ' + esc(f.einheit) : '') + '">' +
-        (f.einheit ? '<div class="leise" style="text-align:center">in ' + esc(f.einheit) + '</div>' : '') + '<button class="senden" type="submit">Schätzung senden</button></form>';
+      return kopfzeile() + '<form class="zahlrein" id="schaetzen"><input class="feld" id="zahl" type="text" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Ihre Schätzung' + (f.einheit ? ' in ' + esc(f.einheit) : '') + '">' +
+        (f.einheit ? '<p class="leise mitte">in ' + esc(f.einheit) + '</p>' : '') + '<div class="unten"><button class="senden" type="submit">Schätzung senden</button></div></form>';
     }
-    if (f.emoji) kopfzeile += '<div style="font-size:44px;text-align:center;margin:-4px 0 12px;letter-spacing:.06em">' + f.emoji + '</div>';
-    if (f.bild) kopfzeile += '<div class="zoombox"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '" style="transform-origin:' +
-      f.bild.x + '% ' + f.bild.y + '%;transform:scale(' + f.bild.zoom + ')"></div>';
-    return kopfzeile + '<div class="optionen' + (f.optionen.length === 2 ? ' zwei' : '') + '">' + f.optionen.map(function (o, i) {
-      var bu = f.art === 'wahr' ? (i === 0 ? '👍' : '👎') : BU[i];
-      var farbe = f.art === 'wahr' ? (i === 0 ? 'var(--d)' : 'var(--a)') : FARBE[i];
-      return '<button class="opt" type="button" data-w="' + i + '" style="--farbe:' + farbe + '"><span class="bu">' + bu + '</span><span>' + esc(o) + '</span></button>';
+    var oben = kopfzeile();
+    if (f.emoji) oben += '<div class="emoji">' + f.emoji + '</div>';
+    if (f.bild) oben += '<div class="zoombox"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '" style="transform-origin:' + f.bild.x + '% ' + f.bild.y + '%;transform:scale(' + f.bild.zoom + ')"></div>';
+    var wahr = f.art === 'wahr';
+    return oben + '<div class="opts' + (wahr ? ' zwei' : '') + '">' + f.optionen.map(function (o, i) {
+      var bu = wahr ? (i === 0 ? '👍' : '👎') : BU[i], farbe = wahr ? (i === 0 ? 'var(--b)' : 'var(--a)') : FARBE[i];
+      return '<button class="opt" type="button" data-w="' + i + '" style="--f:' + farbe + '"><span class="bu">' + bu + '</span><span>' + esc(o) + '</span></button>';
     }).join('') + '</div>';
   }
-  /* ---------- Minispiele zum Antippen ---------- */
+
+  /* ---------- Minispiele ---------- */
   function spielZeichnen() {
     var feld = document.getElementById('spiel');
     if (!feld) return;
     var art = z.frage.art;
     if (art === 'urteil') maleUrteil(feld);
     else if (art === 'reihenfolge') maleReihe(feld);
-    else if (art === 'toepfe') maleToepfe(feld);
+    else if (art === 'paare') malePaare(feld);
+    else if (art === 'reaktion') maleReakt(feld);
+    else if (art === 'tippen') malePumpe(feld);
   }
   function maleUrteil(feld) {
     var f = z.frage, e = entwurfFuer(), u = labels(), n = f.karten.length, k = Math.min(e.pos, n - 1), p = f.karten[k];
-    feld.innerHTML = '<div class="fort" aria-hidden="true">' + f.karten.map(function (_, i) {
-        return '<i class="' + (e.urteil[i] !== -1 ? 'an' : '') + (i === k ? ' jetzt' : '') + '"></i>';
-      }).join('') + '</div><div class="leise klein">Karte ' + (k + 1) + ' von ' + n + '</div>' +
-      '<div class="post" style="--farbe:' + avatarFarbe(p.wer) + '"><div class="pk"><span class="av">' + esc(p.wer.charAt(0)) + '</span>' + esc(p.wer) + '</div><p>' + esc(p.text) + '</p></div>' +
+    feld.innerHTML = '<div class="fort" aria-hidden="true">' + f.karten.map(function (_, i) { return '<i class="' + (e.urteil[i] !== -1 ? 'an' : '') + (i === k ? ' jetzt' : '') + '"></i>'; }).join('') + '</div>' +
+      '<p class="leise klein mitte">Karte ' + (k + 1) + ' von ' + n + '</p>' +
+      '<div class="post"><div class="pk">' + av({ e: p.wer.charAt(0), c: FARBE[k % 4] }) + esc(p.wer) + '</div><p>' + esc(p.text) + '</p></div>' +
       '<div class="urteilknoepfe"><button class="uk ja' + (e.urteil[k] === 1 ? ' gewaehlt' : '') + '" type="button" data-u="1"><span>✓</span>' + esc(u.ja) + '</button>' +
       '<button class="uk nein' + (e.urteil[k] === 0 ? ' gewaehlt' : '') + '" type="button" data-u="0"><span>✗</span>' + esc(u.nein) + '</button></div>' +
-      (k > 0 ? '<button class="wechsel" type="button" data-zurueck="1">← vorige Karte</button>' : '');
+      (k > 0 ? '<button class="link" type="button" data-zurueck="1">← vorige Karte</button>' : '');
   }
   function maleReihe(feld) {
     var f = z.frage, e = entwurfFuer(), n = f.schritte.length, fehlt = n - e.reihe.length;
-    feld.innerHTML = '<p class="leise klein">Das Früheste zuerst. Noch einmal tippen nimmt die Zahl weg.</p><div class="reihe">' +
+    feld.innerHTML = '<p class="leise klein" style="margin-bottom:10px">Das Früheste zuerst. Noch einmal tippen nimmt die Zahl weg.</p><div class="reihe">' +
       f.schritte.map(function (t, i) {
         var pos = e.reihe.indexOf(i);
         return '<button class="rk' + (pos >= 0 ? ' an' : '') + '" type="button" data-i="' + i + '"><span class="nrb">' + (pos >= 0 ? pos + 1 : '') + '</span><span>' + esc(t) + '</span></button>';
-      }).join('') + '</div><button class="senden" type="button" id="reiheSenden"' + (fehlt ? ' disabled' : '') + '>' +
-      (fehlt ? 'Noch ' + fehlt + ' antippen' : 'Reihenfolge senden') + '</button>';
+      }).join('') + '</div><div class="unten"><button class="senden" type="button" id="reiheSenden"' + (fehlt ? ' disabled' : '') + '>' + (fehlt ? 'Noch ' + fehlt + ' antippen' : 'Reihenfolge senden') + '</button></div>';
   }
-  function maleToepfe(feld) {
-    var f = z.frage;
-    feld.innerHTML = '<div class="saeule"><span>Insgesamt</span><b>' + euro(f.summe) + ' €</b></div>' +
-      '<div class="stapel" aria-hidden="true">' + f.toepfe.map(function (t, i) { return '<div id="st' + i + '" style="background:' + t.farbe + '"></div>'; }).join('') + '</div>' +
-      f.toepfe.map(function (t, i) {
-        var regler = i < 2 ? '<div class="regler"><button type="button" data-schritt="-1" data-t="' + i + '" aria-label="' + esc(t.name) + ' einen Cent weniger">−</button>' +
-          '<input type="range" min="0" max="' + f.summe + '" step="1" data-t="' + i + '" aria-label="' + esc(t.name) + ' in Cent">' +
-          '<button type="button" data-schritt="1" data-t="' + i + '" aria-label="' + esc(t.name) + ' einen Cent mehr">+</button></div>'
-          : '<div class="leise klein" style="margin-top:4px">Ergibt sich von selbst: Was übrig bleibt, landet hier.</div>';
-        return '<div class="topf" style="--f:' + t.farbe + '"><div class="tk"><span><b>' + esc(t.name) + '</b><small>' + esc(t.sub) + '</small></span>' +
-          '<span class="tw"><span id="tw' + i + '"></span> ct</span></div>' + regler + '</div>';
-      }).join('') + '<button class="senden" type="button" id="toepfeSenden">Verteilung senden</button><p class="leise klein" id="toepfeTipp">Schieben Sie zuerst die Regler.</p>';
-    toepfeWerte();
+  function malePaare(feld) {
+    var f = z.frage, e = entwurfFuer(), offen = e.paare.filter(function (x) { return x < 0; }).length;
+    var rechtsVon = {}; e.paare.forEach(function (j, i) { if (j >= 0) rechtsVon[j] = i; });
+    feld.innerHTML = '<p class="leise klein" style="margin-bottom:12px">Erst den Gruß antippen, dann die Sprache. Noch einmal antippen löst das Paar.</p><div class="paarfeld"><div class="sp">' +
+      f.links.map(function (t, i) {
+        var gepaart = e.paare[i] >= 0;
+        return '<button class="pk2 l' + (gepaart ? ' paar' : '') + (e.wahlL === i ? ' wahl' : '') + '" type="button" data-l="' + i + '" style="--pf:' + PAARFARBE[i % PAARFARBE.length] + '">' + esc(t) +
+          (gepaart ? '<span class="nr">' + (i + 1) + '</span>' : '') + '</button>';
+      }).join('') + '</div><div class="sp">' + f.rechts.map(function (t, j) {
+        var i = rechtsVon[j], gepaart = i !== undefined;
+        return '<button class="pk2 r' + (gepaart ? ' paar' : '') + (e.wahlR === j ? ' wahl' : '') + '" type="button" data-r="' + j + '"' + (gepaart ? ' style="--pf:' + PAARFARBE[i % PAARFARBE.length] + '"' : '') + '>' + esc(t) +
+          (gepaart ? '<span class="nr">' + (i + 1) + '</span>' : '') + '</button>';
+      }).join('') + '</div></div><div class="unten"><button class="senden" type="button" id="paareSenden"' + (offen ? ' disabled' : '') + '>' +
+      (offen ? 'Noch ' + offen + (offen === 1 ? ' Paar' : ' Paare') : 'Paare senden') + '</button></div>';
   }
-  function toepfeWerte() {
-    var f = z.frage, e = entwurfFuer(), w = [e.toepfe[0], e.toepfe[1], f.summe - e.toepfe[0] - e.toepfe[1]];
-    w.forEach(function (x, i) {
-      var el = document.getElementById('tw' + i); if (el) el.textContent = x;
-      var st = document.getElementById('st' + i); if (st) { st.style.flexGrow = x; st.textContent = x >= 26 ? x + ' ct' : ''; }
-    });
-    [].forEach.call(document.querySelectorAll('#spiel input[type=range]'), function (r) { r.value = e.toepfe[Number(r.dataset.t)]; });
-    var knopf = document.getElementById('toepfeSenden'), tipp = document.getElementById('toepfeTipp');
-    if (knopf) knopf.disabled = !e.bewegt;
-    if (tipp) tipp.hidden = e.bewegt;
+  function versucheHtml(v) {
+    var gueltig = v.filter(function (x) { return x; }), best = gueltig.length ? Math.min.apply(null, gueltig) : null;
+    return '<div class="versuche">' + [0, 1, 2].map(function (i) {
+      var x = v[i];
+      if (i >= v.length) return '<span>Versuch ' + (i + 1) + '</span>';
+      if (!x) return '<span>Fehlstart</span>';
+      return '<span class="gut' + (x === best ? ' best' : '') + '">' + sek(x) + '</span>';
+    }).join('') + '</div>';
   }
-  /* Die ersten beiden Töpfe nehmen sich erst den Rest. Ist der leer, geht es vom anderen Topf ab. */
-  function setzeTopf(i, v) {
-    var e = entwurfFuer(), S = z.frage.summe, j = 1 - i;
-    e.toepfe[i] = Math.max(0, Math.min(S, Math.round(v)));
-    if (e.toepfe[i] + e.toepfe[j] > S) e.toepfe[j] = S - e.toepfe[i];
-    e.bewegt = true;
-    toepfeWerte();
+  function maleReakt(feld) {
+    var R = entwurfFuer().reakt, t = '', u = '';
+    var nr = R.versuche.length + 1;
+    if (R.z === 'bereit') { t = 'Start'; u = 'Hier antippen. Dann warten, bis es grün wird.'; }
+    else if (R.z === 'rot') { t = 'Warten …'; u = 'Noch nicht tippen!'; }
+    else if (R.z === 'gruen') { t = 'Jetzt!'; u = 'Tippen!'; }
+    else if (R.z === 'zeit') { t = sek(R.versuche[R.versuche.length - 1]); u = nr <= 3 ? 'Antippen für Versuch ' + nr + '.' : ''; }
+    else if (R.z === 'fehl') { t = 'Zu früh!'; u = 'Fehlstart.' + (nr <= 3 ? ' Antippen für Versuch ' + nr + '.' : ''); }
+    else if (R.z === 'langsam') { t = 'Zu langsam!'; u = nr <= 3 ? 'Antippen für Versuch ' + nr + '.' : ''; }
+    else if (R.z === 'fertig') { t = 'Fertig!'; u = 'Ihre beste Zeit wird gesendet.'; }
+    var html = '<div class="reakt" id="reakt" role="button" tabindex="0" data-z="' + R.z + '"><div><b>' + t + '</b><span>' + u + '</span></div></div>' + versucheHtml(R.versuche);
+    if (!document.getElementById('reakt')) { feld.innerHTML = html; return; }
+    var el = document.getElementById('reakt');
+    el.dataset.z = R.z; el.innerHTML = '<div><b>' + t + '</b><span>' + u + '</span></div>';
+    feld.querySelector('.versuche').outerHTML = versucheHtml(R.versuche);
   }
-  function toepfeAntwort(e) { return [e.toepfe[0], e.toepfe[1], z.frage.summe - e.toepfe[0] - e.toepfe[1]]; }
+  function besteZeit(v) { var g = v.filter(function (x) { return x; }); return g.length ? Math.min.apply(null, g) : 0; }
+  function reaktTippen(ev) {
+    var e = entwurfFuer(), R = e.reakt, feld = document.getElementById('spiel');
+    if (!feld || hatGeantwortet() || sendet) return;
+    var t = performance.now();
+    if (R.z === 'bereit' || R.z === 'zeit' || R.z === 'fehl' || R.z === 'langsam') {
+      if (R.versuche.length >= 3 || t < R.gesperrt) return;
+      R.z = 'rot'; maleReakt(feld);
+      R.timer = setTimeout(function () {
+        R.z = 'gruen'; R.t0 = 0; maleReakt(feld);
+        requestAnimationFrame(function () { R.t0 = performance.now(); });
+        R.timer = setTimeout(function () { R.versuche.push(null); R.z = 'langsam'; nachVersuch(feld); }, 3000);
+      }, 1300 + Math.random() * 2700);
+      return;
+    }
+    if (R.z === 'rot') { clearTimeout(R.timer); R.versuche.push(null); R.z = 'fehl'; nachVersuch(feld); return; }
+    if (R.z === 'gruen') {
+      clearTimeout(R.timer);
+      var ms = R.t0 ? Math.round((ev && ev.timeStamp ? ev.timeStamp : t) - R.t0) : 0;
+      if (ms < 100) { R.versuche.push(null); R.z = 'fehl'; } else { R.versuche.push(Math.min(ms, 3000)); R.z = 'zeit'; }
+      if (navigator.vibrate) navigator.vibrate(20);
+      nachVersuch(feld);
+    }
+  }
+  function nachVersuch(feld) {
+    var R = entwurfFuer().reakt;
+    R.gesperrt = performance.now() + 700;
+    if (R.versuche.length >= 3) { R.z = 'fertig'; maleReakt(feld); setTimeout(function () { if (!hatGeantwortet()) abschicken(besteZeit(R.versuche)); }, 900); return; }
+    maleReakt(feld);
+  }
+  function reifenSvg() {
+    var profil = '';
+    for (var i = 0; i < 28; i++) profil += '<rect x="96" y="6" width="8" height="15" rx="2" fill="#3A2A33" transform="rotate(' + (i * 360 / 28) + ' 100 100)"/>';
+    return '<svg viewBox="0 0 200 200" aria-hidden="true" id="reifenbild"><circle cx="100" cy="100" r="94" fill="#1A0C15"/>' + profil +
+      '<circle cx="100" cy="100" r="60" fill="#E2DACB"/><circle cx="100" cy="100" r="50" fill="#CFC5B2"/>' +
+      [0, 72, 144, 216, 288].map(function (w) { return '<circle cx="100" cy="72" r="6" fill="#8E8473" transform="rotate(' + w + ' 100 100)"/>'; }).join('') +
+      '<circle cx="100" cy="100" r="15" fill="#8E8473"/></svg>';
+  }
+  function malePumpe(feld) {
+    feld.innerHTML = '<div class="pumpe" id="pumpe" data-z="warten"><div class="pumpzahl" id="pumpzahl"></div><div class="pumptext" id="pumptext"></div>' +
+      '<button class="reifenknopf" id="reifenknopf" type="button" aria-label="Reifen aufpumpen: hier tippen">' + reifenSvg() + '</button><div class="druck"><i id="druckbalken"></i></div></div>';
+    pumpTakt();
+  }
+  /* Pumpen: Countdown und Tippfenster nach der Uhr des Servers, damit alle gleichzeitig starten */
+  function pumpTakt() {
+    var p = document.getElementById('pumpe');
+    if (!p || !z || z.phase !== 'frage' || !z.frage || z.frage.art !== 'tippen') return;
+    var e = entwurfFuer(), fe = z.frage.fenster, t = jetzt() - z.start, zu, zahlT, text;
+    if (t < fe.ab) { zu = 'warten'; zahlT = Math.ceil((fe.ab - t) / 1000); text = 'Finger bereit!'; }
+    else if (t < fe.bis) { zu = 'los'; zahlT = e.tipps; text = 'Pumpen! Noch ' + Math.ceil((fe.bis - t) / 1000) + ' Sekunden'; }
+    else {
+      zu = 'fertig'; zahlT = e.tipps; text = e.tipps ? 'Fertig! Ihr Ergebnis wird gesendet.' : 'Leider verpasst.';
+      if (!e.gesendet && e.tipps > 0 && !hatGeantwortet()) { e.gesendet = true; abschicken(e.tipps); }
+    }
+    if (p.dataset.z !== zu) p.dataset.z = zu;
+    var zEl = document.getElementById('pumpzahl'), tEl = document.getElementById('pumptext');
+    if (zEl.textContent !== String(zahlT)) zEl.textContent = zahlT;
+    if (tEl.textContent !== text) tEl.textContent = text;
+    if (zu !== 'fertig') requestAnimationFrame(pumpTakt);
+  }
+  function pumpen(ev) {
+    var e = entwurfFuer(), fe = z.frage.fenster, t = jetzt() - z.start;
+    if (t < fe.ab || t >= fe.bis || hatGeantwortet()) return;
+    e.tipps = Math.min(150, e.tipps + 1);
+    var druck = Math.min(1, e.tipps / 80);
+    var rb = document.getElementById('reifenbild');
+    if (rb) rb.style.transform = 'scale(' + (1 + (1 - druck) * .12).toFixed(3) + ',' + (.82 + .18 * druck).toFixed(3) + ')';
+    var bal = document.getElementById('druckbalken'); if (bal) bal.style.width = (100 * druck).toFixed(1) + '%';
+    var zEl = document.getElementById('pumpzahl'); if (zEl) zEl.textContent = e.tipps;
+    if (navigator.vibrate) navigator.vibrate(6);
+  }
+
   /* Kurz vor Zeitende schickt das Handy ab, was schon getippt ist. Fehlendes zählt als falsch. */
   function teilAbgabe() {
     if (!z || z.phase !== 'frage' || !z.frage || !MINI[z.frage.art] || hatGeantwortet() || sendet) return;
@@ -292,101 +464,135 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     e.teil = true;
     if (f.art === 'urteil' && e.urteil.some(function (x) { return x !== -1; })) w = e.urteil.slice();
     else if (f.art === 'reihenfolge' && e.reihe.length >= 2) w = e.reihe.slice();
-    else if (f.art === 'toepfe' && e.bewegt) w = toepfeAntwort(e);
-    if (w) abschicken(w);
+    else if (f.art === 'paare' && e.paare.some(function (x) { return x >= 0; })) w = e.paare.slice();
+    else if (f.art === 'reaktion' && e.reakt.versuche.length) { clearTimeout(e.reakt.timer); w = besteZeit(e.reakt.versuche); }
+    else if (f.art === 'tippen' && e.tipps > 0) w = e.tipps;
+    if (w !== null) abschicken(w);
   }
 
-  function aufloesungMini() {
-    var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet() && m;
-    var zeile, liste;
-    if (f.art === 'urteil') {
-      var u = labels();
-      zeile = hatte ? m.richtig + ' von ' + m.von + ' Karten richtig' : 'Keine Antwort.';
-      liste = '<div class="pliste">' + f.karten.map(function (p, i) {
-        var meins = hatte ? z.meine[i] : -1, passt = meins === (p.ok ? 1 : 0);
-        return '<div class="pz"><div class="pzk"><b>' + esc(p.wer) + '</b><span class="tag ' + (p.ok ? 'ok' : 'nein') + '">' + esc(p.ok ? u.ja : u.nein) + '</span>' +
-          '<span class="du' + (meins === -1 ? '' : passt ? ' ja' : ' nein') + '">Sie: ' + (meins === -1 ? '–' : passt ? '✓ richtig' : '✗ falsch') + '</span></div><p>' + esc(p.warum) + '</p></div>';
-      }).join('') + '</div>';
-    } else if (f.art === 'reihenfolge') {
-      zeile = hatte ? m.richtig + ' von ' + m.von + ' Karten in der richtigen Reihenfolge' : 'Keine Antwort.';
-      liste = '<ol class="zliste">' + f.loesung.map(function (x) { return '<li><span class="d">' + esc(x.datum) + '</span><span>' + esc(x.text) + '</span></li>'; }).join('') + '</ol>';
-    } else {
-      zeile = hatte ? 'Falsch verteilt: ' + zahl(m.falsch) + ' Cent' : 'Keine Antwort.';
-      liste = '<table class="ttab"><tr><th></th><th>richtig</th><th>Sie</th></tr>' + f.toepfe.map(function (t, i) {
-        return '<tr><td><b style="color:' + t.farbe + '">' + esc(t.name) + '</b></td><td>' + t.wert + ' ct</td><td>' + (hatte ? z.meine[i] + ' ct' : '–') + '</td></tr>';
-      }).join('') + '</table>';
-    }
-    var gut = hatte && m.anteil >= 0.75;
-    return '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>' +
-      '<div class="ergebnis ' + (gut ? 'gut' : 'schlecht') + '"><div class="gross">' + (gut ? '🎉' : hatte ? '💪' : '⏰') + '</div><b>' + zeile + '</b>' +
-      '<p><b>+' + (e.punkte || 0) + ' Punkte</b> für Ihr Team</p></div>' + liste + (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '');
+  /* ---------- Auflösung ---------- */
+  function plus(p) { return '<span class="plus">+' + (p || 0) + ' Punkte</span>'; }
+  function platzzeile() {
+    if (!z.ich) return '';
+    return '<p class="platzzeile">' + (teams() ? 'Ihr Team ist' : 'Sie sind') + ' auf <b>Platz ' + z.ich.platz + '</b> von ' + z.von + ', insgesamt <b>' + z.ich.punkte + ' Punkte</b>.</p>';
   }
+  function infoBlock(f) { return f.info ? '<div class="infotext">' + esc(f.info) + (f.quelle ? '<small>Quelle: ' + esc(f.quelle) + '</small>' : '') + '</div>' : ''; }
   function aufloesung() {
-    var f = z.frage, e = z.ergebnis || {};
-    var team = meinTeam();
-    if (MINI[f.art]) return aufloesungMini();
+    var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet(), info = z.info || {};
+    var klasse = 'schlecht', gross = hatte ? '💪' : '⏰', titel = 'Keine Antwort.', zeile = '', liste = '';
+    var team = '';
+    if (teams() && e.n && { wahr: 1, wahl: 1, zoom: 1 }[f.art]) team = '<p>' + e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.</p>';
+    else if (teams() && e.n && { urteil: 1, reihenfolge: 1, paare: 1 }[f.art]) team = '<p>' + e.richtig + ' von ' + e.n + ' in Ihrem Team hatten alles richtig.</p>';
     if (f.art === 'schaetzen') {
-      var platz = e.platz ? 'Platz ' + e.platz + ' bei dieser Frage.' : 'Ihr Team hat nichts geschätzt.';
-      return '<div class="ort">' + esc(z.runde.titel) + '</div><div class="frage">' + esc(f.text) + '</div><div class="ergebnis ' + (e.platz === 1 ? 'gut' : 'schlecht') + '">' +
-        '<div class="gross">🎯</div><b>Richtig: ' + zahl(f.wert) + ' ' + esc(f.einheit || '') + '</b><p>Tipp von Team ' + esc(team ? team.name : '') + ': ' + (e.tipp != null ? zahl(e.tipp) : '–') + '. ' + platz + '</p>' +
-        '<p><b>+' + (e.punkte || 0) + ' Punkte</b> für Ihr Team</p></div>';
+      titel = 'Richtig: ' + zahl(f.wert) + ' ' + esc(f.einheit || '');
+      zeile = '<p>' + (teams() ? 'Tipp Ihres Teams' : 'Ihr Tipp') + ': ' + (e.tipp != null ? zahl(e.tipp) : '–') + (e.platz ? '. Platz ' + e.platz + ' bei dieser Frage.' : '') + '</p>';
+      klasse = e.platz === 1 ? 'gut' : e.platz && e.platz <= 3 ? 'mittel' : 'schlecht'; gross = '🎯';
+    } else if (f.art === 'reaktion') {
+      var best = info.bestwerte && info.bestwerte[0];
+      titel = hatte && z.meine > 0 ? 'Ihre beste Zeit: ' + sek(z.meine) : hatte ? 'Leider nur Fehlstarts.' : 'Nicht mitgemacht.';
+      zeile = best ? '<p>Am schnellsten: ' + esc(best.name) + ' mit ' + sek(best.wert) + '.</p>' : '';
+      klasse = m && m.anteil >= .75 ? 'gut' : m && m.anteil >= .4 ? 'mittel' : 'schlecht'; gross = '🚦';
+    } else if (f.art === 'tippen') {
+      var top = info.bestwerte && info.bestwerte[0];
+      titel = hatte ? z.meine + '-mal gepumpt' : 'Nicht mitgemacht.';
+      zeile = top ? '<p>Am meisten: ' + esc(top.name) + ' mit ' + top.wert + '-mal.</p>' : '';
+      klasse = m && m.anteil >= .8 ? 'gut' : m && m.anteil >= .5 ? 'mittel' : 'schlecht'; gross = '💨';
+    } else if (MINI[f.art]) {
+      if (f.art === 'urteil') {
+        var u = labels();
+        titel = hatte ? m.richtig + ' von ' + m.von + ' Karten richtig' : titel;
+        liste = '<div class="liste2">' + f.karten.map(function (p, i) {
+          var meins = hatte ? z.meine[i] : -1, passt = meins === (p.ok ? 1 : 0);
+          return '<div class="lz"><b>' + esc(p.wer) + '</b><span><span class="tag ' + (p.ok ? 'ok' : 'nein') + '">' + esc(p.ok ? u.ja : u.nein) + '</span></span>' +
+            '<span class="' + (meins === -1 ? 'leise' : passt ? 'v-ok' : 'v-nein') + '">' + (meins === -1 ? '–' : passt ? '✓' : '✗') + '</span><span class="grund">' + esc(p.warum) + '</span></div>';
+        }).join('') + '</div>';
+      } else if (f.art === 'reihenfolge') {
+        titel = hatte ? m.richtig + ' von ' + m.von + ' in der richtigen Reihenfolge' : titel;
+        liste = '<div class="liste2">' + f.loesung.map(function (x, i) { return '<div class="lz"><b>' + (i + 1) + '.</b><span>' + esc(x.text) + '</span><span class="leise">' + esc(x.datum) + '</span></div>'; }).join('') + '</div>';
+      } else if (f.art === 'paare') {
+        titel = hatte ? m.richtig + ' von ' + m.von + ' Paaren richtig' : titel;
+        liste = '<div class="liste2">' + f.loesungPaare.map(function (p, i) {
+          var j = hatte ? z.meine[i] : -1, passt = j >= 0 && f.rang[j] === i;
+          return '<div class="lz"><b>' + esc(p.links) + '</b><span>' + esc(p.rechts) + '</span><span class="' + (j < 0 ? 'leise' : passt ? 'v-ok' : 'v-nein') + '">' + (j < 0 ? '–' : passt ? '✓' : '✗') + '</span></div>';
+        }).join('') + '</div>';
+      }
+      klasse = hatte && m.anteil >= .99 ? 'gut' : hatte && m.anteil >= .5 ? 'mittel' : 'schlecht';
+      gross = hatte && m.anteil >= .99 ? '🎉' : gross;
+    } else {
+      var richtig = hatte && z.meine === f.richtig;
+      klasse = richtig ? 'gut' : 'schlecht'; gross = richtig ? '🎉' : hatte ? '🙈' : '⏰';
+      titel = richtig ? 'Richtig!' : hatte ? 'Leider falsch.' : 'Keine Antwort.';
+      zeile = richtig ? '' : '<p>Richtig ist: <b>' + esc(f.optionen[f.richtig]) + '</b></p>';
     }
-    var hatte = z.meine !== null && z.meine !== undefined;
-    var richtig = hatte && z.meine === f.richtig;
-    return '<div class="ort">' + ortZeile() + '</div><div class="frage">' + esc(f.text) + '</div>' +
-      '<div class="ergebnis ' + (richtig ? 'gut' : 'schlecht') + '"><div class="gross">' + (richtig ? '🎉' : (hatte ? '🙈' : '⏰')) + '</div>' +
-      '<b>' + (richtig ? 'Richtig!' : (hatte ? 'Leider falsch.' : 'Keine Antwort.')) + '</b>' +
-      (richtig ? '' : '<p>Richtig ist: <b>' + esc(f.optionen[f.richtig]) + '</b></p>') +
-      '<p>' + (e.n ? e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.' : '') + ' <b style="white-space:nowrap">+' + (e.punkte || 0) + ' Punkte</b></p></div>' +
-      (f.info ? '<p class="leise">' + esc(f.info) + '</p>' : '') +
-      (f.bild ? '<div class="zoombox klein"><img alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '"></div>' : '');
+    return kopfzeile() + '<div class="ergebnis ' + klasse + '"><div class="gross">' + gross + '</div><b class="titel">' + titel + '</b>' + zeile + team + plus(e.punkte) + '</div>' +
+      platzzeile() + liste + infoBlock(f) +
+      (f.bild ? '<div class="zoombox" style="margin-top:14px"><img alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '"></div>' : '');
   }
   function rangliste() {
-    var sortiert = z.teams.slice().sort(function (a, b) { return b.punkte - a.punkte; });
-    return '<div class="liste">' + sortiert.map(function (t) {
-      return '<div class="z' + (t.id === z.team ? ' ich' : '') + '"><span>' + z.plaetze[t.id] + '.</span><span>' + t.e + '</span><span>' + esc(t.name) + '</span><span>' + t.punkte + '</span></div>';
-    }).join('') + '</div>';
+    var top = z.top || [], ich = z.ich, html = '<div class="rang">';
+    html += top.map(function (r) { return '<div class="rz' + (r.platz <= 3 ? ' p' + r.platz : '') + (ich && r.id === ich.id ? ' ich' : '') + '"><span class="p">' + r.platz + '</span>' + av(r) + '<span class="n">' + esc(r.name) + '</span><span class="pk">' + r.punkte + '</span></div>'; }).join('');
+    if (ich && !top.some(function (r) { return r.id === ich.id; })) html += '<div class="lucke">⋮</div><div class="rz ich"><span class="p">' + ich.platz + '</span>' + av(ich) + '<span class="n">' + esc(ich.name) + '</span><span class="pk">' + ich.punkte + '</span></div>';
+    return html + '</div>';
   }
+  function platzKreis() { return '<div class="platzgross"><div><b>' + z.ich.platz + '.</b><small>von ' + z.von + '</small></div></div>'; }
 
+  /* ---------- Zeichnen ---------- */
   function zeichnen() {
     kopf();
     if (!z) return;
-    var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, z.team, z.meine, wechseln, z.phase === 'stand' || z.phase === 'ende' ? JSON.stringify(z.plaetze) : ''].join('|');
+    var ich = z.ich;
+    if (ich) warDabei = true;
+    var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', JSON.stringify(z.meine), umbenennen,
+      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : ''].join('|');
+    // Beim Tippen des Namens nicht neu zeichnen, sonst ist das Eingabefeld leer
+    if ((!ich || umbenennen) && z.phase !== 'ende') schluessel = 'anmelden|' + umbenennen + '|' + (ich ? ich.name : '');
     if (schluessel === letzterSchluessel) return;
     letzterSchluessel = schluessel;
-    var team = meinTeam();
-    if ((!z.team || wechseln) && z.phase !== 'ende') { inhalt.innerHTML = teamwahl(); return; }
+    var seite = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, !!ich].join('|');
+    if (seite !== letzteSeite) { letzteSeite = seite; window.scrollTo(0, 0); }
+    if ((!ich || umbenennen) && z.phase !== 'ende') {
+      inhalt.innerHTML = teams() ? teamwahl() : namensform(warDabei && !ich ? 'Ihr Name wurde entfernt. Bitte wählen Sie einen anderen.' : '');
+      var feld = document.getElementById('name'); if (feld && !('ontouchstart' in window)) feld.focus();
+      return;
+    }
     if (z.phase === 'lobby') {
-      inhalt.innerHTML = '<div class="gross">' + team.e + '</div><h1>Sie sind im Team ' + esc(team.name) + '.</h1><p class="leise">Gleich geht es los. Schauen Sie zum Beamer.</p>' +
-        '<button class="wechsel" type="button" id="wechsel">Falsches Team? Team wechseln</button>';
+      inhalt.innerHTML = '<div class="karte">' + av(ich, 'riesig') + '<h1>Sie sind dabei!</h1><p class="name">' + (teams() ? 'Team ' : '') + esc(ich.name) + '</p>' +
+        '<p class="leise">Schauen Sie zum Beamer. Gleich geht es los.</p></div>' +
+        '<p class="mitte"><button class="link" type="button" id="umbenennen">' + (teams() ? 'Falsches Team? Team wechseln' : 'Namen ändern') + '</button></p>';
     } else if (z.phase === 'runde') {
-      inhalt.innerHTML = '<div class="ort">Runde ' + z.runde.nr + ' von ' + z.runde.von + '</div><div class="gross">' + z.runde.zeichen + '</div><h1>' + esc(z.runde.titel) + '</h1><p>' + esc(z.runde.regel) + '</p><p class="leise">Gleich kommt die erste Frage.</p>';
+      var farben = ['var(--d)', 'var(--a)', 'var(--b)', 'var(--c)'];
+      inhalt.innerHTML = '<div class="mitte"><div class="ort">Runde ' + z.runde.nr + ' von ' + z.runde.von + '</div><div class="rundenscheibe" style="--f:' + farben[(z.runde.nr - 1) % 4] + '">' + z.runde.zeichen + '</div>' +
+        '<h1>' + esc(z.runde.titel) + '</h1><p style="margin-bottom:12px">' + esc(z.runde.regel) + '</p><p class="leise">Gleich geht es los.</p></div>';
     } else if (z.phase === 'frage') {
       inhalt.innerHTML = frageAnsicht();
-      spielZeichnen();
-      var feld = document.getElementById('zahl'); if (feld) feld.focus();
+      if (!hatGeantwortet()) spielZeichnen();
     } else if (z.phase === 'aufloesung') {
       inhalt.innerHTML = aufloesung();
     } else if (z.phase === 'stand') {
-      inhalt.innerHTML = '<h1>Ihr Team ist auf Platz ' + z.plaetze[z.team] + '.</h1><p class="leise">Zwischenstand nach Runde ' + z.runde.nr + '.' + (z.plaetze[z.team] > 1 ? ' Noch ist alles drin.' : ' Weiter so!') + '</p>' + rangliste();
+      if (standPlatz !== null && letzterStand !== z.runde.nr) vorigerPlatz = standPlatz;
+      letzterStand = z.runde.nr;
+      var d = vorigerPlatz ? vorigerPlatz - ich.platz : 0;
+      inhalt.innerHTML = '<div class="mitte"><div class="ort">Zwischenstand nach Runde ' + z.runde.nr + '</div></div>' + platzKreis() +
+        '<p class="trend' + (d > 0 ? ' hoch' : d < 0 ? ' runter' : '') + '">' + (d > 0 ? '▲ ' + d + (d === 1 ? ' Platz' : ' Plätze') + ' nach oben' : d < 0 ? '▼ ' + (-d) + (d === -1 ? ' Platz' : ' Plätze') + ' nach unten' : (ich.platz === 1 ? 'Ganz vorn. Weiter so!' : 'Noch ist alles drin.')) + '</p>' + rangliste();
+      standPlatz = ich.platz;
     } else if (z.phase === 'ende') {
-      var p = z.team ? z.plaetze[z.team] : null;
-      inhalt.innerHTML = '<div class="gross">' + (p === 1 ? '🏆' : '🎄') + '</div><h1>' + (p === 1 ? 'Ihr Team hat gewonnen!' : (p ? 'Ihr Team ist auf Platz ' + p + '.' : 'Das Quiz ist vorbei.')) + '</h1>' +
-        '<p>Frohe Weihnachten und einen guten Rutsch!</p>' + rangliste();
+      var p = ich ? ich.platz : null, medaille = { 1: '🏆', 2: '🥈', 3: '🥉' }[p] || '🎄';
+      inhalt.innerHTML = '<div class="karte"><div class="gross">' + medaille + '</div><h1>' + (p === 1 ? (teams() ? 'Ihr Team hat gewonnen!' : 'Sie haben gewonnen!') : p ? 'Platz ' + p + ' von ' + z.von : 'Das Quiz ist vorbei.') + '</h1>' +
+        (ich ? '<p class="leise">' + ich.punkte + ' Punkte</p>' : '') + '<p style="margin-top:12px;font-weight:800;color:var(--gold)">Frohe Weihnachten und einen guten Rutsch!</p></div>' + (z.top ? rangliste() : '');
     }
   }
+  var letzterStand = null, letzteSeite = '';
 
   function uhr() {
-    var el = document.getElementById('uhr');
     if (!z || z.phase !== 'frage') return;
-    var restMs = z.start + z.dauer - (Date.now() + versatz), rest = Math.max(0, Math.ceil(restMs / 1000));
-    if (el) { el.textContent = rest; el.classList.toggle('knapp', rest <= 5); }
+    var restMs = z.start + z.dauer - jetzt(), rest = Math.max(0, Math.ceil(restMs / 1000)), anteil = Math.max(0, Math.min(1, restMs / z.dauer));
+    var lauf = document.getElementById('miniringlauf'), s = document.getElementById('minisek'), ring = document.getElementById('miniring');
+    if (lauf) lauf.style.strokeDashoffset = (100 * (1 - anteil)).toFixed(2);
+    if (s) s.textContent = rest;
+    if (ring) ring.classList.toggle('knapp', rest <= 5);
     // Zoom-Rätsel: das Bild zoomt am Handy genauso heraus wie am Beamer
     var img = document.getElementById('zoombild');
-    if (img && z.frage && z.frage.bild) {
-      var anteil = Math.max(0, Math.min(1, restMs / z.dauer));
-      img.style.transform = 'scale(' + (1 + (z.frage.bild.zoom - 1) * Math.pow(anteil, 1.6)).toFixed(3) + ')';
-    }
+    if (img && z.frage && z.frage.bild) img.style.transform = 'scale(' + (1 + (z.frage.bild.zoom - 1) * Math.pow(anteil, 1.6)).toFixed(3) + ')';
     if (restMs <= 1200 && restMs > -1000) teilAbgabe();
   }
   function abschicken(w) {
@@ -395,15 +601,16 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     return post('antwort', { w: w }).then(function () { z.meine = w; }).catch(function (err) { fehler(err.message); })
       .then(function () { sendet = false; letzterSchluessel = ''; zeichnen(); abfragen(); });
   }
-
   function abfragen() {
     fetch('/api/quiz/' + CODE + '/zustand?pid=' + daten.pid, { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Fehler'); return j; }); })
       .then(function (j) {
         versatz = j.jetzt - Date.now();
         if (sendet) return;
+        var vorher = z;
         z = j;
-        if (z.phase !== 'frage') entwurf = null;
+        if (z.phase !== 'frage') { if (entwurf && entwurf.reakt) clearTimeout(entwurf.reakt.timer); entwurf = null; }
+        if (vorher && vorher.phase === 'frage' && z.phase === 'frage' && vorher.frage && z.frage && vorher.frage.nr === z.frage.nr && vorher.runde.nr === z.runde.nr) z.meine = z.meine != null ? z.meine : vorher.meine;
         zeichnen(); uhr();
         if (fehlerEl.textContent === 'Keine Verbindung. Die Seite versucht es weiter.') fehler('');
       })
@@ -413,16 +620,45 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       });
   }
 
+  /* ---------- Bedienung ---------- */
+  inhalt.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'nameform') {
+      var name = document.getElementById('name').value.trim();
+      if (name.length < 2) { fehler('Bitte mindestens 2 Zeichen eingeben.'); return; }
+      var knopf = e.target.querySelector('button[type=submit]'); knopf.disabled = true;
+      wachHalten();
+      post('name', { name: name }).then(function (j) {
+        daten.name = j.name; merken(); umbenennen = false; warDabei = true; letzterSchluessel = ''; abfragen();
+      }).catch(function (err) { fehler(err.message); knopf.disabled = false; });
+      return;
+    }
+    if (e.target.id === 'schaetzen') {
+      var roh = document.getElementById('zahl').value.trim().replace(/\s|\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+      var w = Number(roh);
+      if (!roh || !isFinite(w) || w < 0) { fehler('Bitte eine Zahl eingeben, zum Beispiel 25 oder 2,5.'); return; }
+      abschicken(w);
+    }
+  });
+  inhalt.addEventListener('pointerdown', function (e) {
+    if (!z || z.phase !== 'frage' || !z.frage) return;
+    if (z.frage.art === 'reaktion' && e.target.closest('#reakt')) { e.preventDefault(); reaktTippen(e); }
+    else if (z.frage.art === 'tippen' && e.target.closest('#reifenknopf')) { e.preventDefault(); pumpen(e); }
+  });
+  inhalt.addEventListener('keydown', function (e) {
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'reakt') { e.preventDefault(); reaktTippen(null); }
+  });
   inhalt.addEventListener('click', function (e) {
     var t = e.target.closest('.teamknopf');
     if (t) {
-      fehler('');
-      post('team', { team: t.dataset.team }).then(function () { wechseln = false; letzterSchluessel = ''; abfragen(); }).catch(function (err) { fehler(err.message); });
+      fehler(''); wachHalten();
+      post('team', { team: t.dataset.team }).then(function () { umbenennen = false; letzterSchluessel = ''; abfragen(); }).catch(function (err) { fehler(err.message); });
       return;
     }
-    if (e.target.closest('#wechsel')) { wechseln = true; letzterSchluessel = ''; zeichnen(); return; }
+    if (e.target.closest('#umbenennen')) { umbenennen = true; letzterSchluessel = ''; zeichnen(); return; }
+    if (e.target.closest('#abbrechen')) { umbenennen = false; letzterSchluessel = ''; zeichnen(); return; }
     var o = e.target.closest('.opt');
-    if (o && !sendet) {
+    if (o && !sendet && !hatGeantwortet()) {
       o.classList.add('gewaehlt');
       if (navigator.vibrate) navigator.vibrate(25);
       abschicken(Number(o.dataset.w));
@@ -430,9 +666,10 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
     }
     if (!z || z.phase !== 'frage' || hatGeantwortet() || sendet) return;
     var feld = document.getElementById('spiel');
-    // Urteil-Spiel: Urteil für die aktuelle Karte, dann die nächste; nach der letzten wird abgeschickt
+    if (!feld) return;
+    // Echt oder Fake: Urteil für die aktuelle Karte, dann die nächste; nach der letzten wird abgeschickt
     var u = e.target.closest('.uk');
-    if (u && feld) {
+    if (u) {
       var en = entwurfFuer(), n = z.frage.karten.length, k = Math.min(en.pos, n - 1);
       en.urteil[k] = Number(u.dataset.u);
       if (navigator.vibrate) navigator.vibrate(20);
@@ -442,10 +679,10 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       maleUrteil(feld);
       return;
     }
-    if (e.target.closest('[data-zurueck]') && feld) { var ez = entwurfFuer(); ez.pos = Math.max(0, ez.pos - 1); maleUrteil(feld); return; }
+    if (e.target.closest('[data-zurueck]')) { var ez = entwurfFuer(); ez.pos = Math.max(0, ez.pos - 1); maleUrteil(feld); return; }
     // Zeitstrahl: antippen gibt die nächste Zahl, noch einmal antippen nimmt sie weg
     var rk = e.target.closest('.rk');
-    if (rk && feld) {
+    if (rk) {
       var er = entwurfFuer(), i = Number(rk.dataset.i), pos = er.reihe.indexOf(i);
       if (pos >= 0) er.reihe.splice(pos, 1); else er.reihe.push(i);
       if (navigator.vibrate) navigator.vibrate(15);
@@ -453,21 +690,26 @@ h1 { font-size: 28px; line-height: 1.1; margin: 6px 0 10px; font-weight: 900; fo
       return;
     }
     if (e.target.closest('#reiheSenden')) { var es = entwurfFuer(); if (es.reihe.length === z.frage.schritte.length) abschicken(es.reihe.slice()); return; }
-    var schritt = e.target.closest('[data-schritt]');
-    if (schritt) { var et = entwurfFuer(), t = Number(schritt.dataset.t); setzeTopf(t, et.toepfe[t] + Number(schritt.dataset.schritt)); return; }
-    if (e.target.closest('#toepfeSenden')) { var eg = entwurfFuer(); if (eg.bewegt) abschicken(toepfeAntwort(eg)); }
-  });
-  inhalt.addEventListener('input', function (e) {
-    var r = e.target.closest('#spiel input[type=range]');
-    if (r) setzeTopf(Number(r.dataset.t), Number(r.value));
-  });
-  inhalt.addEventListener('submit', function (e) {
-    if (e.target.id !== 'schaetzen') return;
-    e.preventDefault();
-    var roh = document.getElementById('zahl').value.trim().replace(/\s|\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
-    var w = Number(roh);
-    if (!roh || !isFinite(w) || w < 0) { fehler('Bitte eine Zahl eingeben, zum Beispiel 25 oder 2,5.'); return; }
-    abschicken(w);
+    // Paare: Gruß und Sprache nacheinander antippen (in beliebiger Reihenfolge)
+    var l = e.target.closest('[data-l]'), r = e.target.closest('[data-r]');
+    if (l || r) {
+      var ep = entwurfFuer();
+      if (l) {
+        var li = Number(l.dataset.l);
+        if (ep.paare[li] >= 0) { ep.paare[li] = -1; ep.wahlL = null; }
+        else if (ep.wahlR !== null) { ep.paare[li] = ep.wahlR; ep.wahlR = null; }
+        else ep.wahlL = ep.wahlL === li ? null : li;
+      } else {
+        var rj = Number(r.dataset.r), bei = ep.paare.indexOf(rj);
+        if (bei >= 0) { ep.paare[bei] = -1; ep.wahlR = null; }
+        else if (ep.wahlL !== null) { ep.paare[ep.wahlL] = rj; ep.wahlL = null; }
+        else ep.wahlR = ep.wahlR === rj ? null : rj;
+      }
+      if (navigator.vibrate) navigator.vibrate(12);
+      malePaare(feld);
+      return;
+    }
+    if (e.target.closest('#paareSenden')) { var eg = entwurfFuer(); if (eg.paare.every(function (x) { return x >= 0; })) abschicken(eg.paare.slice()); }
   });
 
   if (!CODE) { inhalt.innerHTML = '<h1>Kein Code</h1><p>Bitte den QR-Code am Beamer scannen.</p>'; return; }
