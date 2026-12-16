@@ -394,6 +394,8 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
         info.offen = j.offen; info.soundtrack = !!j.soundtrack;
         $('#zumSound').hidden = !info.soundtrack;
         if (info.soundtrack && !war) soundZeigen();
+        /* Schließt die Lehrkraft die Songwahl (Ausblick am Beamer), zeigt das Handy wieder den eigenen Steckbrief */
+        if (!info.soundtrack && war && !$('#sound').hidden) return heimZeigen();
         if (!$('#sound').hidden) $('#sZu').hidden = info.soundtrack;
       })
       .catch(function () {});

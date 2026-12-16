@@ -119,6 +119,13 @@ die Stunde, dann deutsche Songs, aktuelle und frühere Hits, Weihnachten, Klassi
 internationalen Hits aus den Billboard-Hot-100-Daten, ohne Titel zu Sex, Drogen und Gewalt), am Handy mit „In Playlist
 suchen“. Die Cover sind eigene Muster aus `public/soundtrack/cover.js`, keine Plattencover. In der Freigabe lässt sich die
 Songwahl schließen. Den Soundtrack gibt es auch als eigene Anwendung für jede Stunde (nächster Abschnitt).
+Die ganze Stunde auf einer Seite (seit 16.12.2026): Auf der QR-Folie startet T einen Timer über drei Minuten fürs stille
+Ausfüllen (T hält an, nach Ablauf blendet T ihn aus). Nach der Glitzerkarte bzw. der Auflösung folgt eine schwarze Folie für
+die Arbeit am Whiteboard; damit ein einzelner Klick nicht mitten in der Arbeit den Soundtrack öffnet, geht es dort erst mit
+einem zweiten Weiter innerhalb von vier Sekunden weiter (S springt wie bisher direkt). Nach dem sortierten Soundtrack kommt
+der Ausblick: Der Beamer bittet um ein Bildschirmfoto vom Steckbrief, die Songwahl schließt, und die Handys springen zurück
+zum eigenen Steckbrief. Soundtrack und Ausblick zeigen klein den QR-Code für alle, deren Handy die Seite verloren hat. Auf der
+Startseite bleiben gespeicherte Antworten der Person verdeckt, bis jemand „Antworten zeigen“ klickt.
 Server in `steckbrief.ts`, Seiten in `public/steckbrief/`, Schrift Archivo mit Breitenachse (SIL OFL,
 `public/steckbrief/fonts/OFL.txt`).
 

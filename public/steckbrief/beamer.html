@@ -53,6 +53,11 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .pille.leise { background: transparent; color: var(--weiss); border: 1px solid #727272; }
 .pille:disabled { opacity: .45; cursor: default; }
 .meldung { color: #f3727f; font-size: 15px; min-height: 1em; }
+/* Antworten der Person bleiben verdeckt, bis sie jemand bewusst zeigt (die Startseite läuft oft schon am Beamer) */
+.echt-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.link { background: none; border: 0; padding: 0; color: var(--gruen); text-decoration: underline; text-underline-offset: 3px; font-size: 15px; font-weight: 700; }
+.echt-felder { display: grid; gap: 12px; }
+#start .echt-zu { color: var(--weiss); font-size: 16px; }
 
 /* ---------- Bühne 1600 × 900, skaliert ---------- */
 #buehne { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: var(--nacht);
@@ -87,7 +92,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 
 /* ---------- Mitmachen: QR-Code ---------- */
 #mitmachen { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 470px; gap: 80px; padding: 80px 110px 150px; align-items: center; }
-#mitmachen > div:not(.welle):not(.zaehler) { position: relative; z-index: 1; }
+#mitmachen > div:not(.welle):not(.zaehler):not(.uhr) { position: relative; z-index: 1; }
 .kicker { font-size: 28px; color: var(--violett); margin: 0 0 20px; }
 #titel { font-size: 96px; line-height: .98; font-weight: 900; color: #fff; margin: 0 0 40px; max-height: 300px; overflow: hidden; }
 .schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 30px; color: #c9c9cf; font-weight: 500; }
@@ -275,6 +280,25 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .fortschritt i { display: block; height: 100%; width: 0; border-radius: 2px; background: rgba(255, 255, 255, .9); transition: width .45s ease; }
 #schwarz { position: fixed; inset: 0; background: #000; z-index: 100; }
 
+/* ---------- Ganze Stunde auf einer Seite: Timer, schwarze Folie, Ausblick ---------- */
+/* Timer für das stille Ausfüllen (Taste T auf der QR-Folie) */
+.uhr { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 1; display: flex; align-items: baseline; gap: 16px; color: #fff; white-space: nowrap; }
+.uhr b { font-size: 76px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.uhr span { font-size: 26px; color: #c9c9cf; }
+.uhr.pause b { opacity: .5; }
+.uhr.um b { color: var(--koralle); }
+/* Schwarze Folie, solange am Whiteboard gearbeitet wird: erst ein zweites Weiter innerhalb von 4 s öffnet den Soundtrack */
+#f-pause { background: #000; cursor: none; }
+#f-pause .tipp { position: absolute; left: 0; right: 0; bottom: 44px; margin: 0; text-align: center; font-size: 24px; color: #6a6a72; opacity: 0; transition: opacity .25s ease; }
+#f-pause .tipp.an { opacity: 1; }
+/* Ausblick am Ende: Die Handys zeigen wieder den eigenen Steckbrief */
+#f-ausblick .a-text { position: absolute; left: 110px; top: 0; bottom: 0; width: 900px; z-index: 1; display: flex; flex-direction: column; justify-content: center; }
+#f-ausblick h2 { font-size: 92px; line-height: .98; font-weight: 900; color: var(--violett); margin: 0 0 40px; text-wrap: balance; }
+#f-ausblick .a-qr { position: absolute; right: 110px; top: 50%; transform: translateY(-50%); z-index: 1; width: 330px; display: grid; justify-items: center; gap: 18px; }
+#f-ausblick .a-qr .qr { width: 330px; height: 330px; padding: 20px; border-radius: 20px; }
+#f-ausblick .a-qr p { margin: 0; font-size: 22px; color: #c9c9cf; text-align: center; line-height: 1.4; }
+#f-ausblick .a-qr b { color: #fff; letter-spacing: .14em; }
+
 /* ---------- Soundtrack der Stunde: Desktop-Ansicht einer Musik-App (eigene Symbole und Cover, kein Logo) ---------- */
 #f-sound { background: #000; font-family: "Hanken Grotesk", var(--schrift); color: #fff; }
 #rueckblick.ohne-balken .fortschritt { display: none; }
@@ -295,6 +319,12 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .d-rollen { position: absolute; inset: 0; overflow: hidden; }
 .d-kopf { display: flex; align-items: flex-end; gap: 28px; padding: 28px 32px 24px; background: linear-gradient(180deg, #6a4ae0 0%, #3c2a91 100%); }
 .d-cover { width: 232px; height: 232px; flex-shrink: 0; box-shadow: 0 6px 60px rgba(0, 0, 0, .55); }
+/* QR-Code für alle, deren Handy die Seite verloren hat */
+.d-qr { margin-left: auto; align-self: center; display: grid; justify-items: center; gap: 10px; text-align: center; flex-shrink: 0; }
+.d-qr .q { width: 176px; height: 176px; background: #fff; border-radius: 12px; padding: 12px; }
+.d-qr .q svg { width: 100%; height: 100%; display: block; }
+.d-qr p { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .8); line-height: 1.35; }
+.d-qr b { color: #fff; letter-spacing: .12em; }
 .mosaik { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
 .mosaik span { display: block; overflow: hidden; }
 .mosaik svg, .d-c svg { display: block; width: 100%; height: 100%; }
@@ -388,12 +418,18 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
         <button type="button" data-p="er" aria-pressed="false">er</button>
       </div>
       <div class="echt-feld">
-        <p class="echt-titel">Antworten der Person <span>(optional)</span></p>
-        <p class="echt-hinweis">Erscheinen im Rückblick als letzte Karte, nach der Glitzerkarte. Stichworte reichen. Alle vier Zeilen auf einmal ins erste Feld einfügen geht auch. Dieses Gerät merkt sich die Eingaben eine Woche lang, im Raum stehen sie nur 12 Stunden.</p>
-        <label class="feld">Freizeit<input type="text" id="e0" maxlength="80" autocomplete="off"></label>
-        <label class="feld">Musik<input type="text" id="e1" maxlength="80" autocomplete="off"></label>
-        <label class="feld">Urlaub<input type="text" id="e2" maxlength="80" autocomplete="off"></label>
-        <label class="feld">Haustier<input type="text" id="e3" maxlength="80" autocomplete="off"></label>
+        <div class="echt-kopf">
+          <p class="echt-titel">Antworten der Person <span>(optional)</span></p>
+          <button type="button" class="link" id="echtUmschalten" hidden>Antworten zeigen</button>
+        </div>
+        <p class="echt-hinweis">Erscheinen im Rückblick als letzte Karte, nach der Glitzerkarte. Stichworte reichen. Alle vier Zeilen auf einmal ins erste Feld einfügen geht auch. Dieses Gerät merkt sich die Eingaben eine Woche lang und zeigt sie erst auf Klick, damit am Beamer nichts verraten wird. Im Raum stehen sie nur 12 Stunden.</p>
+        <p class="echt-zu" id="echtZu" hidden></p>
+        <div class="echt-felder" id="echtFelder">
+          <label class="feld">Freizeit<input type="text" id="e0" maxlength="80" autocomplete="off"></label>
+          <label class="feld">Musik<input type="text" id="e1" maxlength="80" autocomplete="off"></label>
+          <label class="feld">Urlaub<input type="text" id="e2" maxlength="80" autocomplete="off"></label>
+          <label class="feld">Haustier<input type="text" id="e3" maxlength="80" autocomplete="off"></label>
+        </div>
       </div>
       <button class="pille" id="neu" type="button" disabled>Steckbrief starten</button>
       <p class="meldung" id="startmeldung" role="alert"></p>
@@ -410,7 +446,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       </label>
       <button class="pille leise" id="zurFreigabe" type="button" disabled>Zur Freigabe</button>
     </div>
-    <p>Am Beamer: Pfeil rechts oder Klick für weiter, Pfeil links zurück, U dreht eine Karte um, B macht schwarz, F ist Vollbild, Esc führt zurück zum QR-Code. Nach der Glitzerkarte folgt die Auflösung mit den Antworten der Person, falls eingetragen, danach der „Soundtrack der Stunde“ (direkt mit S): Die Handys bekommen die Playlist, der nächste Klick sortiert nach Stimmen.</p>
+    <p>Die ganze Stunde läuft auf dieser einen Seite, mit Pfeiltasten oder Klicker: Pfeil rechts oder Klick für weiter, Pfeil links zurück, U dreht eine Karte um, B macht schwarz, F ist Vollbild, Esc führt zurück zum QR-Code. Auf der QR-Folie startet T einen Timer über drei Minuten (noch einmal T hält ihn an). Nach der Glitzerkarte folgt die Auflösung mit den Antworten der Person, falls eingetragen, danach eine schwarze Folie für die Arbeit am Whiteboard. Von dort öffnet erst ein zweites Weiter innerhalb von vier Sekunden den „Soundtrack der Stunde“ (direkt mit S): Die Handys bekommen die Playlist, der nächste Klick sortiert nach Stimmen. Zum Schluss kommt der Ausblick: Die Songwahl schließt, und die Handys zeigen wieder den eigenen Steckbrief für ein Bildschirmfoto.</p>
     <p>Keine Namen der Klasse, nur Vermutungen. Alles läuft nach 12 Stunden ab und lässt sich in der Freigabe sofort löschen.</p>
   </div>
 </section>
@@ -432,6 +468,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       <div class="adresse ext"><span id="host"></span><br>Code <b id="codeText"></b></div>
     </div>
     <div class="zaehler ext"><b id="anzahl">0</b><span>Steckbriefe</span></div>
+    <div class="uhr ext" id="uhr" hidden><b id="uhrZeit">3:00</b><span id="uhrText">still ausfüllen</span></div>
     <button class="losknopf ext" id="los" type="button">Rückblick starten</button>
   </section>
 
@@ -499,6 +536,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
               <p class="d-text">Welcher Song lief heute bei Ihnen? Wählen Sie am Handy.</p>
               <p class="d-meta"><span class="ava" aria-hidden="true">♪</span><b>Ihre Klasse</b><span class="g"><span class="punkt"></span><span id="dSongs">20</span> Songs<span class="punkt"></span><b id="dStimmen">0</b> <span id="dStimmenWort">Stimmen</span></span></p>
             </div>
+            <div class="d-qr"><div class="q" id="qrSound"></div><p>Seite weg? Code scannen<br>Code <b class="codeKopie"></b></p></div>
           </div>
           <div class="d-aktionen" aria-hidden="true">
             <span class="d-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
@@ -534,6 +572,22 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
           <span class="vol"><i></i></span>
         </div>
       </footer>
+    </section>
+    <section class="folie" id="f-pause" aria-label="Schwarze Folie für die Arbeit am Whiteboard">
+      <p class="tipp" id="pauseTipp">Noch einmal weiter: Soundtrack der Stunde</p>
+    </section>
+    <section class="folie" id="f-ausblick" aria-label="Ausblick">
+      <div class="welle unten" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="a-text">
+        <p class="kicker ext">Zum Schluss</p>
+        <h2 class="ext">Machen Sie ein Bildschirmfoto von Ihrem Steckbrief</h2>
+        <ol class="schritte">
+          <li><b>1</b>Ihr Handy zeigt ihn gleich wieder</li>
+          <li><b>2</b>Bildschirmfoto machen</li>
+          <li><b>3</b>In der nächsten Stunde brauchen Sie ihn</li>
+        </ol>
+      </div>
+      <div class="a-qr"><div class="qr" id="qrAusblick"></div><p>Seite weg? Code scannen<br>Code <b class="codeKopie"></b></p></div>
     </section>
     <div class="fortschritt" aria-hidden="true"><i id="balken"></i></div>
   </section>
@@ -604,7 +658,22 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       ev.preventDefault();
       zeilen.slice(0, 4).forEach(function (z, i) { $('#e' + i).value = z.replace(/^(Freizeit|Musik|Urlaub|Haustier)\s*:\s*/i, '').slice(0, 80); });
       vorlageSpeichern();
+      echtVerdecken(false);
     });
+    /* Gespeicherte Antworten bleiben verdeckt: Die Startseite steht oft schon am Beamer, bevor die Stunde beginnt */
+    function echtZahl() { return [0, 1, 2, 3].filter(function (i) { return $('#e' + i).value.trim(); }).length; }
+    function echtVerdecken(zu) {
+      var n = echtZahl();
+      if (!n) zu = false;
+      $('#echtFelder').hidden = zu;
+      $('#echtZu').hidden = !zu;
+      $('#echtZu').textContent = (n === 1 ? '1 Antwort ist' : n + ' Antworten sind') + ' eingetragen und verdeckt.';
+      $('#echtUmschalten').hidden = !n;
+      $('#echtUmschalten').textContent = zu ? 'Antworten zeigen' : 'Antworten verdecken';
+    }
+    ['#e0', '#e1', '#e2', '#e3'].forEach(function (sel) { $(sel).addEventListener('input', function () { echtVerdecken(false); }); });
+    $('#echtUmschalten').onclick = function () { echtVerdecken(!$('#echtFelder').hidden); };
+    echtVerdecken(echtZahl() > 0);
     $('#name').oninput = function () { $('#neu').disabled = !$('#name').value.trim(); vorlageSpeichern(); };
     $('#neu').onclick = function () {
       $('#neu').disabled = true; $('#startmeldung').textContent = '';
@@ -647,6 +716,9 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   $('#codeText').textContent = code.toUpperCase();
   /* Lange Adressen dürfen an Punkt und Schrägstrich umbrechen */
   $('#host').innerHTML = esc(location.host.replace(/^www\./, '') + '/steckbrief').replace(/\./g, '.<wbr>').replace(/\//g, '<wbr>/');
+  /* Derselbe Code beim Soundtrack und beim Ausblick, falls ein Handy die Seite verloren hat */
+  ['#qrSound', '#qrAusblick'].forEach(function (s) { $(s).innerHTML = qrSvg(location.origin + '/steckbrief/' + code); });
+  Array.prototype.forEach.call(document.querySelectorAll('.codeKopie'), function (b) { b.textContent = code.toUpperCase(); });
 
   /* Schrift so lange verkleinern, bis der Text in seinen Kasten passt */
   function einpassen(el, start, min, unten) {
@@ -716,7 +788,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     .map(function (p, i) { return STERN.replace('<svg ', '<svg style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:' + p[2] + 's;width:' + (i % 3 ? 54 : 84) + 'px;height:' + (i % 3 ? 54 : 84) + 'px" '); }).join('');
 
   /* ---------- Rückblick: Ablauf ---------- */
-  var GRUNDSCHRITTE = ['intro', 'zahl', 'pack', 'k0', 'k1', 'k2', 'k3', 'final', 'sound', 'sortiert'];
+  /* Die ganze Stunde in einer Folge: nach der Auflösung schwarz fürs Whiteboard, dann Soundtrack und Ausblick */
+  var GRUNDSCHRITTE = ['intro', 'zahl', 'pack', 'k0', 'k1', 'k2', 'k3', 'final', 'pause', 'sound', 'sortiert', 'ausblick'];
   var SCHRITTE = GRUNDSCHRITTE.slice();
   var KARTEN = 5; /* 6 mit Auflösung */
   var STREIFEN = [
@@ -1042,6 +1115,14 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     nr = ziel; fortschritt();
     if (neu === 'sound' || neu === 'sortiert') { soundZeigen(neu === 'sortiert'); return; }
     soundStopp();
+    pauseTipp(false);
+    if (neu === 'pause') { folieZeigen('f-pause'); $('#rueckblick').classList.add('ohne-balken'); return; }
+    if (neu === 'ausblick') {
+      /* Songwahl schließen: Die Handys springen zurück zum eigenen Steckbrief */
+      folieZeigen('f-ausblick'); $('#rueckblick').classList.add('ohne-balken');
+      if (stand && stand.soundtrack) api('/' + code + '/steuer', { soundtrack: false }).then(function (j) { stand = j; }).catch(function () {});
+      return;
+    }
     if (neu === 'intro') { folieZeigen('f-intro'); return; }
     if (neu === 'zahl') { folieZeigen('f-zahl'); hochzaehlen(); return; }
     folieZeigen('f-karten');
@@ -1118,6 +1199,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   function rueckblickStarten(ziel) {
     holen().catch(function () {}).then(function () {
       if (!stand) return;
+      uhrAus();
       $('#mitmachen').hidden = true; $('#rueckblick').hidden = false;
       $('#introKick').textContent = stand.n === 1 ? '1 Steckbrief ist da.' : zahlFormat.format(stand.n) + ' Steckbriefe sind da.';
       $('#introTitel').textContent = 'Wer ist ' + stand.raum.name + '?';
@@ -1138,7 +1220,43 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     $('#rueckblick').hidden = true; $('#mitmachen').hidden = false;
     folieZeigen('');
   }
-  function weiter() { if (!$('#mitmachen').hidden) return rueckblickStarten(); gehe(nr + 1); }
+  /* Schwarze Folie: Ein einzelnes Weiter (Klicker in der Tasche, Stoß ans Touchpad) startet nicht mitten in der
+     Arbeit den Soundtrack. Erst ein zweites Weiter innerhalb von 4 s geht weiter. */
+  var pauseBereit = 0, pauseTimer = null;
+  function pauseTipp(an) {
+    clearTimeout(pauseTimer);
+    $('#pauseTipp').classList.toggle('an', an);
+    if (an) pauseTimer = setTimeout(function () { $('#pauseTipp').classList.remove('an'); }, 4000);
+  }
+  function weiter() {
+    if (!$('#mitmachen').hidden) return rueckblickStarten();
+    if (SCHRITTE[nr] === 'pause' && Date.now() - pauseBereit > 4000) { pauseBereit = Date.now(); pauseTipp(true); return; }
+    pauseBereit = 0;
+    gehe(nr + 1);
+  }
+
+  /* Timer für das stille Ausfüllen: T startet drei Minuten, T hält an und läuft weiter, nach Ablauf blendet T ihn aus */
+  var uhrRest = 180, uhrLauf = null;
+  function uhrZeigen() { var m = Math.floor(uhrRest / 60), s = uhrRest % 60; $('#uhrZeit').textContent = m + ':' + (s < 10 ? '0' : '') + s; }
+  function uhrStart() {
+    clearInterval(uhrLauf);
+    uhrLauf = setInterval(function () {
+      uhrRest = Math.max(0, uhrRest - 1); uhrZeigen();
+      if (!uhrRest) { clearInterval(uhrLauf); uhrLauf = null; $('#uhr').classList.add('um'); $('#uhrText').textContent = 'Zeit ist um'; }
+    }, 1000);
+  }
+  function uhrAus() { clearInterval(uhrLauf); uhrLauf = null; $('#uhr').hidden = true; }
+  function uhrTaste() {
+    if ($('#mitmachen').hidden) return;
+    var uhr = $('#uhr');
+    if (uhr.hidden) {
+      uhrRest = 180; uhr.hidden = false; uhr.classList.remove('um', 'pause'); $('#uhrText').textContent = 'still ausfüllen';
+      uhrZeigen(); uhrStart(); return;
+    }
+    if (!uhrRest) return uhrAus();
+    if (uhrLauf) { clearInterval(uhrLauf); uhrLauf = null; uhr.classList.add('pause'); }
+    else { uhr.classList.remove('pause'); uhrStart(); }
+  }
   function zurueck() { if ($('#rueckblick').hidden) return; if (nr === 0) return zumQr(); gehe(nr - 1); }
   function umdrehen() {
     var s = SCHRITTE[nr];
@@ -1156,6 +1274,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') { e.preventDefault(); zurueck(); }
     else if (e.key === 'u' || e.key === 'U') umdrehen();
     else if (e.key === 's' || e.key === 'S') soundDirekt();
+    else if (e.key === 't' || e.key === 'T') uhrTaste();
     else if (e.key === 'Escape') zumQr();
     else if (e.key === 'f' || e.key === 'F') {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
