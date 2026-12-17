@@ -436,7 +436,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     </div>
     <div class="karte">
       <h2>Feste Seite</h2>
-      <p>Immer derselbe Code AUGE und derselbe QR-Code, auch zum Ausdrucken. Sie startet mit Name und Antworten von oben. Startet sie neu, sind die Vermutungen vom letzten Mal weg. Was die Klasse eingibt, löscht sich wie immer nach 12 Stunden.</p>
+      <p>Immer derselbe Code AUGE und derselbe QR-Code, auch zum Ausdrucken. Sie startet mit Name und Antworten von oben. Startet sie neu, sind die Vermutungen vom letzten Mal weg. Name und Antworten der festen Seite merkt sich auch der Server, eine Woche ab der letzten Nutzung, dann stehen sie in jedem Browser bereit. Was die Klasse eingibt, löscht sich wie immer nach 12 Stunden.</p>
       <button class="pille leise" id="fest" type="button" disabled>Feste Seite starten</button>
     </div>
     <div class="karte" id="weiterKarte" hidden>
@@ -697,6 +697,19 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     }
     $('#neu').onclick = function () { starten(null); };
     $('#fest').onclick = function () { starten(FEST[0]); };
+    /* Die feste Seite merkt sich Name und Antworten auch auf dem Server: neuer als die Vorlage dieses Geräts? Dann übernehmen */
+    api('-fest/' + FEST[0]).then(function (sv) {
+      if (!sv || !sv.name) return;
+      var eigene = vorlage && Date.now() - (vorlage.zeit || 0) < 7 * 864e5 ? vorlage : null;
+      if (eigene && (eigene.zeit || 0) >= (sv.zeit || 0)) return;
+      $('#name').value = sv.name;
+      pronomen = sv.pronomen === 'er' ? 'er' : 'sie';
+      Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-p') === pronomen)); });
+      for (var si = 0; si < 4; si++) $('#e' + si).value = (sv.echt || [])[si] || '';
+      $('#neu').disabled = $('#fest').disabled = !$('#name').value.trim();
+      vorlageSpeichern();
+      echtVerdecken(echtZahl() > 0);
+    }).catch(function () {});
     var letzter = LS.get('steckbrief-letzter');
     if (letzter && /^[a-z0-9]{4}$/.test(letzter)) {
       api('/' + letzter + '/lehrer').then(function (j) {
@@ -772,11 +785,13 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   function festNeu() {
     var v = null;
     try { v = JSON.parse(LS.get('steckbrief-vorlage') || 'null'); } catch (e) { v = null; }
-    if (!v || !String(v.name || '').trim() || Date.now() - (v.zeit || 0) >= 7 * 864e5) {
-      location.href = '/steckbrief?lehrer=' + TOKEN_ROH;
-      return new Promise(function () {});
-    }
-    return api('', { fest: code, name: v.name, pronomen: v.pronomen === 'er' ? 'er' : 'sie', echt: v.echt || [] });
+    var gueltig = v && String(v.name || '').trim() && Date.now() - (v.zeit || 0) < 7 * 864e5;
+    /* Ohne Vorlage auf diesem Gerät nimmt der Server, was er sich zur festen Seite gemerkt hat */
+    var body = gueltig ? { fest: code, name: v.name, pronomen: v.pronomen === 'er' ? 'er' : 'sie', echt: v.echt || [] } : { fest: code };
+    return api('', body).catch(function (e) {
+      if (e.status === 400) { location.href = '/steckbrief?lehrer=' + TOKEN_ROH; return new Promise(function () {}); }
+      throw e;
+    });
   }
   /* Feste Seite von einem früheren Tag (etwa ein Probelauf am Vorabend): leer neu anlegen, Name und Antworten bleiben */
   function festFrisch(j) {

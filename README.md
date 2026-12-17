@@ -91,7 +91,7 @@ Stand 26.10.2026, S. 9: Staat 101, Einkauf 80, Rest 30 Cent), Seiten in `public/
 | Lehrkraft (Beamer) | `/steckbrief?lehrer=<LEHRER_TOKEN>` → Namen der Person und sie/er eintragen, „Steckbrief starten“ |
 | Lehrkraft (Handy, Freigabe) | `/steckbrief/<code>?lehrer=<LEHRER_TOKEN>&ansicht=freigabe` (auf der Startseite: Code eingeben, „Zur Freigabe“) |
 | Klasse (QR-Code am Beamer) | `/steckbrief/<code>`, ohne QR: `/steckbrief` → Code eingeben |
-| Feste Seite (Code AUGE) | Lehrkraft: auf der Startseite „Feste Seite starten“ (fängt leer an) oder direkt `/steckbrief/auge?lehrer=<LEHRER_TOKEN>`; Klasse: `/steckbrief/auge`. Code und QR-Code bleiben immer gleich, der Raum läuft wie jeder andere nach 12 Stunden ab und wird beim Öffnen mit der Vorlage des Geräts neu angelegt, ein Raum vom Vortag leer mit denselben Angaben |
+| Feste Seite (Code AUGE) | Lehrkraft: auf der Startseite „Feste Seite starten“ (fängt leer an) oder direkt `/steckbrief/auge?lehrer=<LEHRER_TOKEN>`; Klasse: `/steckbrief/auge`. Code und QR-Code bleiben immer gleich, der Raum läuft wie jeder andere nach 12 Stunden ab und wird beim Öffnen mit der Vorlage des Geräts neu angelegt, ein Raum vom Vortag leer mit denselben Angaben. Name, Pronomen und Antworten der festen Seite merkt sich auch der Server (Deno KV, `steckbrief-fest`, nur mit Lehrer-Link abrufbar, eine Woche ab der letzten Nutzung), damit sie in jedem Browser bereitstehen; Antworten übernimmt er nur bei gleichem Namen |
 
 Die Klasse vermutet am Handy zu vier Fragen (Freizeit, Musik, Urlaub, Haustier), jeweils „Meine Vermutung“ und
 „Woran sehe ich das?“. Zum Server gehen nur die Vermutungen; die Begründungen bleiben im Browser des Handys, dort

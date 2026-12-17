@@ -26,6 +26,8 @@
  * mit Name und Antworten aus der Vorlage des Geräts neu an. Stammt der Raum von einem früheren Tag (etwa ein Probelauf
  * am Vorabend), legt der Beamer ihn mit denselben Angaben leer neu an. Die Handys merken am Zeitpunkt des Anlegens, dass
  * es ein neuer Raum ist, und fangen leer an.
+ * Für die feste Seite merkt sich auch der Server Name, Pronomen und Antworten (Deno KV, nie im Code, nur mit Lehrer-Link
+ * abrufbar), eine Woche ab der letzten Nutzung. So stehen sie in jedem Browser und auf jedem Gerät der Lehrkraft bereit.
  */
 import SONGS from "./public/soundtrack/songs.json" with { type: "json" };
 
@@ -36,6 +38,15 @@ const MAX_LAENGE = 60;
 const FRAGEN = 4;
 /* Feste Seiten: Code bleibt immer gleich, der Raum dahinter nicht (siehe oben) */
 export const FEST = new Set(["auge"]);
+const FEST_ABLAUF = 7 * 24 * 60 * 60 * 1000;
+type FestVorlage = { name: string; pronomen: Pronomen; echt?: string[]; zeit: number };
+const festKey = (c: string) => ["steckbrief-fest", c];
+async function festMerken(kv: Deno.Kv, code: string, name: string, pronomen: Pronomen, echt?: string[]) {
+  const v: FestVorlage = { name, pronomen, zeit: Date.now() };
+  if (echt) v.echt = echt;
+  await kv.set(festKey(code), v, { expireIn: FEST_ABLAUF });
+}
+const gleicherName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 type Pronomen = "sie" | "er";
 type Raum = {
@@ -267,13 +278,22 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
   if (pfad === "/api/steckbrief" && req.method === "POST") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
     const b = await h.leseBody(req);
-    const name = einzeilig(b?.name, 40);
-    if (!name) return h.fehler("Bitte den Namen der Person eintragen.");
-    const pronomen: Pronomen = b?.pronomen === "er" ? "er" : "sie";
+    let name = einzeilig(b?.name, 40);
+    let pronomen: Pronomen = b?.pronomen === "er" ? "er" : "sie";
+    let echt = echtLesen(b?.echt);
     let code = "";
     const fest = typeof b?.fest === "string" ? b.fest.toLowerCase() : "";
+    if (fest && !FEST.has(fest)) return h.fehler("Diese feste Seite gibt es nicht.");
     if (fest) {
-      if (!FEST.has(fest)) return h.fehler("Diese feste Seite gibt es nicht.");
+      /* Fehlt etwas, nimmt die feste Seite, was sich der Server gemerkt hat (Antworten nur bei gleichem Namen) */
+      const gemerkt = (await kv.get<FestVorlage>(festKey(fest))).value;
+      if (gemerkt) {
+        if (!name) { name = gemerkt.name; pronomen = gemerkt.pronomen; }
+        if (!echt && gemerkt.echt && gleicherName(name, gemerkt.name)) echt = gemerkt.echt;
+      }
+    }
+    if (!name) return h.fehler("Bitte den Namen der Person eintragen.");
+    if (fest) {
       code = fest;
       const laeuft = await holeRaum(kv, code);
       /* Läuft der Raum noch, geht es dort weiter. Nur „neu“ fängt leer an. */
@@ -286,11 +306,19 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
       do code = zufall(4); while (FEST.has(code) || await holeRaum(kv, code));
     }
     const raum: Raum = { code, name, pronomen, offen: true, aus: [[], [], [], []], erstellt: Date.now() };
-    const echt = echtLesen(b?.echt);
     if (echt) raum.echt = echt;
     await speichereRaum(kv, raum);
     await kv.set(...versionHoch(code));
+    if (fest) await festMerken(kv, code, name, pronomen, echt);
     return h.json({ code }, 201);
+  }
+
+  /* ---------- Feste Seite: was sich der Server gemerkt hat (Lehrkraft, für die Startseite) ---------- */
+  const festSeite = pfad.match(/^\/api\/steckbrief-fest\/([a-z0-9]{4})$/);
+  if (festSeite && req.method === "GET") {
+    if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
+    if (!FEST.has(festSeite[1])) return h.fehler("Diese feste Seite gibt es nicht.", 404);
+    return h.json((await kv.get<FestVorlage>(festKey(festSeite[1]))).value ?? {});
   }
 
   const m = pfad.match(/^\/api\/steckbrief\/([a-z0-9]{4})\/([a-z]+)$/);
@@ -332,6 +360,7 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
     } else return h.fehler("Unbekannte Steuerung.");
     await speichereRaum(kv, neu);
     await kv.set(...versionHoch(code));
+    if (FEST.has(code) && Array.isArray(b.echt)) await festMerken(kv, code, neu.name, neu.pronomen, neu.echt);
     return h.json(stand(neu, await abgaben(kv, code), await stimmen(kv, code)));
   }
 
