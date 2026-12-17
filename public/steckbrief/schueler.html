@@ -383,6 +383,18 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
     formularBauen();
     zeige('ausfuellen');
   }
+  /* Feste Seiten behalten ihren Code. Gehört der gespeicherte Steckbrief zu einem früheren Raum mit demselben Code,
+     fängt das Handy leer an. */
+  function neuerRaum(erstellt) {
+    if (!erstellt) return false;
+    if (daten.erstellt && daten.erstellt !== erstellt) {
+      daten = { pid: neuePid(), v: ['', '', '', ''], g: ['', '', '', ''], gesendet: false, erstellt: erstellt };
+      schreiben(daten);
+      return true;
+    }
+    if (!daten.erstellt) { daten.erstellt = erstellt; schreiben(daten); }
+    return false;
+  }
   /* Alle drei Sekunden nachsehen, ob die Lehrkraft die Songwahl geöffnet hat */
   function pruefen() {
     if (!info || document.hidden) return;
@@ -390,6 +402,7 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j) return;
+        if (neuerRaum(j.erstellt)) { info = j; return heimZeigen(); }
         var war = !!info.soundtrack;
         info.offen = j.offen; info.soundtrack = !!j.soundtrack;
         $('#zumSound').hidden = !info.soundtrack;
@@ -444,6 +457,7 @@ input::placeholder, textarea::placeholder { color: var(--grau-dunkel); font-weig
         return zeige('zu');
       }
       info = a.j;
+      neuerRaum(info.erstellt);
       document.title = 'Steckbrief: Wer ist ' + info.name + '?';
       $('#coverTitel').textContent = 'Wer ist ' + info.name + '?';
       $('#titel').textContent = 'Steckbrief: ' + info.name;

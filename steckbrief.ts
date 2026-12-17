@@ -19,6 +19,13 @@
  *
  * Zum Schluss öffnet der Beamer den „Soundtrack der Stunde“: Jedes Handy wählt einen Song aus
  * public/soundtrack/songs.json, der Beamer zeigt live, wie oft jeder gewählt wurde.
+ *
+ * Feste Seite: Der Code AUGE (/steckbrief/auge) bleibt immer gleich, ebenso der QR-Code. Der Raum dahinter läuft wie
+ * jeder andere nach 12 Stunden ab. „Feste Seite starten“ auf der Startseite legt ihn neu an (Vermutungen vom letzten Mal
+ * sind dann weg). Öffnet die Lehrkraft /steckbrief/auge?lehrer=<TOKEN> und der Raum ist abgelaufen, legt der Beamer ihn
+ * mit Name und Antworten aus der Vorlage des Geräts neu an. Stammt der Raum von einem früheren Tag (etwa ein Probelauf
+ * am Vorabend), legt der Beamer ihn mit denselben Angaben leer neu an. Die Handys merken am Zeitpunkt des Anlegens, dass
+ * es ein neuer Raum ist, und fangen leer an.
  */
 import SONGS from "./public/soundtrack/songs.json" with { type: "json" };
 
@@ -27,6 +34,8 @@ const RAUM_CACHE_MS = 700;
 const MAX_ABGABEN = 60;
 const MAX_LAENGE = 60;
 const FRAGEN = 4;
+/* Feste Seiten: Code bleibt immer gleich, der Raum dahinter nicht (siehe oben) */
+export const FEST = new Set(["auge"]);
 
 type Pronomen = "sie" | "er";
 type Raum = {
@@ -262,7 +271,20 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
     if (!name) return h.fehler("Bitte den Namen der Person eintragen.");
     const pronomen: Pronomen = b?.pronomen === "er" ? "er" : "sie";
     let code = "";
-    do code = zufall(4); while (await holeRaum(kv, code));
+    const fest = typeof b?.fest === "string" ? b.fest.toLowerCase() : "";
+    if (fest) {
+      if (!FEST.has(fest)) return h.fehler("Diese feste Seite gibt es nicht.");
+      code = fest;
+      const laeuft = await holeRaum(kv, code);
+      /* Läuft der Raum noch, geht es dort weiter. Nur „neu“ fängt leer an. */
+      if (laeuft && b?.neu !== true) return h.json({ code, weiter: true });
+      if (laeuft) {
+        for await (const e of kv.list({ prefix: ["steckbrief", code, "a"] })) await kv.delete(e.key);
+        for await (const e of kv.list({ prefix: ["steckbrief", code, "s"] })) await kv.delete(e.key);
+      }
+    } else {
+      do code = zufall(4); while (FEST.has(code) || await holeRaum(kv, code));
+    }
     const raum: Raum = { code, name, pronomen, offen: true, aus: [[], [], [], []], erstellt: Date.now() };
     const echt = echtLesen(b?.echt);
     if (echt) raum.echt = echt;
@@ -317,7 +339,7 @@ export async function steckbriefRoute(req: Request, url: URL, pfad: string, lehr
   if (aktion === "zustand" && req.method === "GET") {
     return h.json({
       name: raum.name, pronomen: raum.pronomen, fragen: fragen(raum.pronomen), kurz: KURZ, offen: raum.offen,
-      soundtrack: raum.soundtrack === true,
+      soundtrack: raum.soundtrack === true, erstellt: raum.erstellt,
     });
   }
 

@@ -434,6 +434,11 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       <button class="pille" id="neu" type="button" disabled>Steckbrief starten</button>
       <p class="meldung" id="startmeldung" role="alert"></p>
     </div>
+    <div class="karte">
+      <h2>Feste Seite</h2>
+      <p>Immer derselbe Code AUGE und derselbe QR-Code, auch zum Ausdrucken. Sie startet mit Name und Antworten von oben. Startet sie neu, sind die Vermutungen vom letzten Mal weg. Was die Klasse eingibt, löscht sich wie immer nach 12 Stunden.</p>
+      <button class="pille leise" id="fest" type="button" disabled>Feste Seite starten</button>
+    </div>
     <div class="karte" id="weiterKarte" hidden>
       <h2>Weitermachen</h2>
       <button class="pille leise" id="weiter" type="button"></button>
@@ -600,6 +605,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   function $(s) { return document.querySelector(s); }
   var teile = location.pathname.split('/').filter(Boolean);
   var code = /^[a-z0-9]{4}$/.test(teile[1] || '') ? teile[1] : null;
+  /* Feste Seiten: Code bleibt immer gleich (wie FEST in steckbrief.ts) */
+  var FEST = ['auge'];
   var TOKEN_ROH = (location.search.match(/[?&]lehrer=([^&]*)/) || [])[1] || '';
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   /* „über Herrn Meier“, „sieht Herrn Meier“: Herr im Akkusativ */
@@ -646,7 +653,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
       pronomen = vorlage.pronomen === 'er' ? 'er' : 'sie';
       Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-p') === pronomen)); });
       for (var vi = 0; vi < 4; vi++) $('#e' + vi).value = (vorlage.echt || [])[vi] || '';
-      $('#neu').disabled = !$('#name').value.trim();
+      $('#neu').disabled = $('#fest').disabled = !$('#name').value.trim();
     }
     Array.prototype.forEach.call(document.querySelectorAll('.wahl button'), function (b) { b.addEventListener('click', vorlageSpeichern); });
     ['#e0', '#e1', '#e2', '#e3'].forEach(function (sel) { $(sel).addEventListener('input', vorlageSpeichern); });
@@ -674,17 +681,22 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     ['#e0', '#e1', '#e2', '#e3'].forEach(function (sel) { $(sel).addEventListener('input', function () { echtVerdecken(false); }); });
     $('#echtUmschalten').onclick = function () { echtVerdecken(!$('#echtFelder').hidden); };
     echtVerdecken(echtZahl() > 0);
-    $('#name').oninput = function () { $('#neu').disabled = !$('#name').value.trim(); vorlageSpeichern(); };
-    $('#neu').onclick = function () {
-      $('#neu').disabled = true; $('#startmeldung').textContent = '';
+    $('#name').oninput = function () { $('#neu').disabled = $('#fest').disabled = !$('#name').value.trim(); vorlageSpeichern(); };
+    /* Neuer Raum mit zufälligem Code oder die feste Seite (fängt dann leer an) */
+    function starten(fest) {
+      $('#neu').disabled = $('#fest').disabled = true; $('#startmeldung').textContent = '';
       var echt = [0, 1, 2, 3].map(function (i) { return $('#e' + i).value; });
-      api('', { name: $('#name').value, pronomen: pronomen, echt: echt })
+      var body = { name: $('#name').value, pronomen: pronomen, echt: echt };
+      if (fest) { body.fest = fest; body.neu = true; }
+      api('', body)
         .then(function (j) { location.href = '/steckbrief/' + j.code + '?lehrer=' + TOKEN_ROH; })
         .catch(function (e) {
-          $('#neu').disabled = false;
+          $('#neu').disabled = $('#fest').disabled = false;
           $('#startmeldung').textContent = e.status === 403 ? 'Der Lehrer-Link stimmt nicht. Bitte den Link mit Token öffnen.' : e.message;
         });
-    };
+    }
+    $('#neu').onclick = function () { starten(null); };
+    $('#fest').onclick = function () { starten(FEST[0]); };
     var letzter = LS.get('steckbrief-letzter');
     if (letzter && /^[a-z0-9]{4}$/.test(letzter)) {
       api('/' + letzter + '/lehrer').then(function (j) {
@@ -756,7 +768,26 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     });
   }
   function holenKurz() { return Promise.race([holen().catch(function () {}), new Promise(function (r) { setTimeout(r, 650); })]); }
-  holen().then(function () { schriftDa.then(function () { einpassen($('#titel'), 96, 56); }); }).catch(function (e) { $('#titel').textContent = e.message; });
+  /* Feste Seite abgelaufen: mit Name und Antworten aus der Vorlage dieses Geräts neu anlegen, sonst zur Startseite */
+  function festNeu() {
+    var v = null;
+    try { v = JSON.parse(LS.get('steckbrief-vorlage') || 'null'); } catch (e) { v = null; }
+    if (!v || !String(v.name || '').trim() || Date.now() - (v.zeit || 0) >= 7 * 864e5) {
+      location.href = '/steckbrief?lehrer=' + TOKEN_ROH;
+      return new Promise(function () {});
+    }
+    return api('', { fest: code, name: v.name, pronomen: v.pronomen === 'er' ? 'er' : 'sie', echt: v.echt || [] });
+  }
+  /* Feste Seite von einem früheren Tag (etwa ein Probelauf am Vorabend): leer neu anlegen, Name und Antworten bleiben */
+  function festFrisch(j) {
+    if (FEST.indexOf(code) < 0 || !j || !j.raum) return j;
+    if (new Date(j.raum.erstellt).toDateString() === new Date().toDateString()) return j;
+    return api('', { fest: code, neu: true, name: j.raum.name, pronomen: j.raum.pronomen, echt: j.raum.echt || [] }).then(holen);
+  }
+  holen().catch(function (e) {
+    if (e.status === 404 && FEST.indexOf(code) >= 0) return festNeu().then(holen);
+    throw e;
+  }).then(festFrisch).then(function () { schriftDa.then(function () { einpassen($('#titel'), 96, 56); }); }).catch(function (e) { $('#titel').textContent = e.message; });
   setInterval(function () { if (!$('#mitmachen').hidden) holen().catch(function () {}); }, 2000);
 
   /* ---------- Glitzer, Funken, Päckchenkanten ---------- */
