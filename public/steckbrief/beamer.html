@@ -135,6 +135,12 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
   var(--nacht); }
 .links { position: absolute; left: 110px; top: 0; bottom: 0; width: 600px; z-index: 30; display: flex; flex-direction: column; justify-content: center; transition: opacity .22s ease, transform .22s ease; }
 .links.aus { opacity: 0; transform: translateY(10px); }
+/* Auflösung: Karte der Klasse und Karte der Person nebeneinander, darüber je eine Zeile */
+.vgl { position: absolute; top: 40px; z-index: 30; margin: 0; font-size: 34px; font-weight: 800; opacity: 0; transition: opacity .3s ease; pointer-events: none; white-space: nowrap; }
+#f-karten.vergleich .vgl { opacity: 1; transition: opacity .5s ease .45s; }
+#vglKlasse { left: 260px; color: var(--violett); }
+#vglEcht { left: 840px; color: var(--limette); }
+#f-karten.vergleich .funken { transform: translateX(-70px); }
 .links .kick { font-size: 28px; color: var(--violett-klein); margin: 0 0 18px; }
 .links .gross { font-size: 100px; line-height: .98; font-weight: 900; color: var(--violett); margin: 0; width: 600px; max-height: 420px; overflow: hidden; }
 .links .gross.mittel { font-size: 64px; line-height: 1.04; }
@@ -499,6 +505,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     </section>
     <section class="folie" id="f-karten">
       <div class="links" id="links"></div>
+      <p class="vgl ext" id="vglKlasse"></p>
+      <p class="vgl ext" id="vglEcht"></p>
       <div class="szene" id="szene">
         <div class="licht" id="licht"></div>
         <div class="pack" id="pack">
@@ -962,6 +970,22 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     });
     for (var j = 0; j < 4; j++) bogenZeigen(j, j === neuOben);
   }
+  /* Auflösung: die Karte der Klasse rückt nach links, die Karte der Person steht rechts daneben, beide in voller Größe */
+  function vergleichSetzen(animiert) {
+    oben = 5;
+    Array.prototype.forEach.call(document.querySelectorAll('.k-pos'), function (el) {
+      var j = Number(el.dataset.j), t, z = 10, o = 1;
+      if (j === 4) t = 'translate(-650px,0px)';
+      else if (j === 5) { t = 'translate(-70px,0px)'; z = 11; }
+      else { t = 'translate(1150px,-80px) rotate(24deg)'; z = 12; o = 0; }
+      el.classList.toggle('still', !animiert);
+      el.style.transitionDelay = '0ms';
+      el.style.transform = t; el.style.zIndex = z; el.style.opacity = o;
+      el.classList.toggle('oben', j === 5);
+      if (!animiert) { void el.offsetWidth; el.classList.remove('still'); }
+    });
+    for (var j = 0; j < 4; j++) bogenZeigen(j, false);
+  }
   function holoZu() {
     var f = document.querySelector('.k-pos[data-j="4"] .k-flip');
     if (f) { f.classList.remove('dreht', 'vorn-fest'); f.classList.add('zu'); }
@@ -1172,6 +1196,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     if (neu === 'intro') { folieZeigen('f-intro'); return; }
     if (neu === 'zahl') { folieZeigen('f-zahl'); hochzaehlen(); return; }
     folieZeigen('f-karten');
+    $('#f-karten').classList.toggle('vergleich', neu === 'echt');
     var pack = $('#pack');
     if (neu === 'pack') {
       umdrehenZuruecksetzen(); holoZu(); echtZu();
@@ -1202,18 +1227,20 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
     $('#licht').classList.remove('an');
     var neuOben = neu === 'final' ? 4 : neu === 'echt' ? 5 : Number(neu.slice(1));
     if (neu === 'echt') {
-      linksZeigen('echt');
+      clearTimeout(linksTimer); $('#links').classList.add('aus');
+      $('#vglKlasse').textContent = 'Das vermutet die Klasse';
+      $('#vglEcht').textContent = 'So ist es wirklich';
       holoAufdecken(false);
       if (vor) {
         laeuft = true;
         $('#funken').classList.remove('an');
         holenKurz().then(function () {
-          karteFuellen(5);
-          kartenSetzen(5, true);
-          setTimeout(function () { echtAufdecken(true); }, 650);
-          setTimeout(function () { laeuft = false; }, 2600);
+          karteFuellen(4); karteFuellen(5);
+          vergleichSetzen(true);
+          setTimeout(function () { echtAufdecken(true); }, 750);
+          setTimeout(function () { laeuft = false; }, 2700);
         });
-      } else { kartenSetzen(5, false); echtAufdecken(false); }
+      } else { vergleichSetzen(false); echtAufdecken(false); }
       return;
     }
     echtZu();
