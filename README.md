@@ -166,6 +166,7 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 |---|---|
 | Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Klasse (Fragenset), Spielweise und Runden wählen, „Quiz anlegen“ |
 | Klasse (QR-Code) | `/quiz/<code>` am Handy, Spitznamen eingeben (oder im Teamspiel ein Team antippen), dann alles am Handy spielen |
+| Buzzer vorne (kleiner QR-Code) | `/quiz/<code>/buzzer` auf einem Gerät je Team (z. B. iPad), Team antippen; nur für die Buzzer-Runde |
 
 Quiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Standard: jede und jeder spielt für
 sich mit selbst gewähltem Spitznamen (2 bis 16 Zeichen, jeder Name nur einmal, umbenennen nur vor dem Start); die
@@ -188,6 +189,18 @@ und Politik statt Autogeschichte), Schneeball rollen! (Tipp-Spiel mit `motiv: "s
 statt Werkstatt im Winter und beim Schätzen die Zahl der Pflegebedürftigen statt der Pkw. „Wo bin ich? Teil 2“ ist dort
 zuerst abgewählt (`aus`), dann passt das Quiz in 45 Minuten. Ohne Angabe eines Sets legt die Schnittstelle das KFZ-Quiz an.
 
+Buzzer-Runde (Art `buzzer`, nur im Teamspiel, im Set „Sozialassistenz“, Dezember 2026): wie das Buzzer-Spiel im
+Weihnachtsquiz der FSL13, nur mit Geräten als Buzzer. Jedes Team sitzt in einer Stuhlreihe, gut zwei Meter vor jeder Reihe
+liegt ein Gerät mit `/quiz/<code>/buzzer` (kleiner QR-Code in der Lobby und auf der Rundenkarte). Buzzern darf nur, wer
+vorne sitzt; nach jeder Frage Platzwechsel. Die Lehrkraft liest vor, Leertaste startet 3-2-1, wer davor drückt, hat einen
+Fehlstart (Team setzt den Durchgang aus). Es zählt die Reaktionszeit, die das Gerät selbst misst (Uhr mit dem Server
+abgeglichen, beste von 15 Abfragen), aber nur von Buzzen, die bis 0,4 Sekunden nach dem ersten ankommen; danach steht der
+Sieger fest. Teamfragen: Der Beamer zeigt 5 Sekunden zum Flüstern, Solofragen: Die Person vorne antwortet allein. R richtig
+(20 Punkte), F falsch (das Team ist raus, die anderen buzzern nach neuem 3-2-1), A auflösen ohne Punkte. 12 Fragen zu
+Pflege, Weihnachten weltweit, Politik in NRW und Allgemeinwissen (Quellen an jeder Frage). Mit der Buzzer-Runde sind bei der
+Sozialassistenz Blitzschnell!, Echt oder Fake?, Lied, Grüße und Was kommt zuerst? zuerst abgewählt; die Startseite wählt
+dann „In Teams“ mit 6 Teams vor. Wer jede und jeder für sich spielt, spielt ohne Buzzer-Runde.
+
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.
 Die Auflösung zeigt alle Tipps als Punkte mit Linien zum Ziel und die fünf Nächsten. Die Fotos lädt nur der Beamer direkt
@@ -201,7 +214,8 @@ weniger (im Teamspiel zählt der Median des Teams, 15, 10, 6, 3, 1). Im Teamspie
 Wer bei einem Minispiel nicht fertig wird, dessen Handy schickt kurz vor Zeitende ab, was schon getippt ist.
 „Zur Siegerehrung“ (Knopf oder Taste S) geht jederzeit; eine laufende Frage wird dabei noch gewertet, „Zurück zum Quiz“
 macht es rückgängig. Tasten am Beamer: → oder Leertaste weiter, ← zurück, A auflösen, Z zehn Sekunden mehr, S
-Siegerehrung, B schwarz, F Vollbild; Punkte lassen sich im Zwischenstand von Hand korrigieren. Der Zwischenstand zeigt
+Siegerehrung, B schwarz, F Vollbild (bei der Buzzer-Runde: Leertaste 3-2-1, R richtig, F falsch, sobald ein Team gebuzzert
+hat); Punkte lassen sich im Zwischenstand von Hand korrigieren. Der Zwischenstand zeigt
 mit Pfeilen, wer seit dem letzten Stand auf- oder abgestiegen ist.
 
 Technik: `quiz.ts`. Das Spiel ist ein KV-Eintrag, jede Antwort, jeder Name und jedes Ergebnis ein eigener. Zwei

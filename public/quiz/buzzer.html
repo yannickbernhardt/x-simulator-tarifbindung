@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#22101C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Buzzer</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/quiz/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* DM Sans (SIL Open Font License, siehe /quiz/fonts/OFL-DM-Sans.txt) */
+@font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("/quiz/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("/quiz/fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root {
+  --grund: #22101C; --flaeche: #301628; --flaeche2: #43223A; --rand: rgba(246, 240, 220, .16);
+  --text: #F6F0DC; --leise: rgba(246, 240, 220, .66); --gold: #FFC24B; --tinte: #2A1222;
+  --ja: #8EE3AE; --nein: #FF8F8F; --team: #F6F0DC;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--grund); color: var(--text); font-family: "DM Sans Q", system-ui, sans-serif; line-height: 1.3; -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+  transition: background .25s, color .25s; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+h1, p { margin: 0; }
+.av { display: inline-grid; place-items: center; border-radius: 50%; background: var(--c, var(--team)); color: var(--tinte); font-weight: 900; flex: none; line-height: 1; }
+
+#kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; padding-top: max(12px, env(safe-area-inset-top)); min-height: 64px; }
+#kopf .av { width: 46px; height: 46px; font-size: 24px; }
+#kopf b { display: block; font-size: 19px; font-weight: 900; }
+#kopf small { display: block; color: var(--leise); font-weight: 600; font-size: 14px; }
+
+#feld { display: grid; justify-items: center; align-content: center; gap: 3.5vmin; padding: 1vmin 5vmin; min-height: 0; }
+.knopf { width: min(74vmin, 600px); aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--flaeche2); color: var(--text); box-shadow: 0 2.4vmin 0 rgba(0, 0, 0, .38), inset 0 -2.2vmin 0 rgba(0, 0, 0, .16);
+  transition: transform .07s, background .2s, box-shadow .07s, color .2s; }
+.knopf .gross { font-size: min(22vmin, 180px); font-weight: 900; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.knopf .gross svg { width: min(26vmin, 210px); height: min(26vmin, 210px); display: block; }
+.text { text-align: center; display: grid; gap: 1.2vmin; max-width: 680px; }
+.text b { font-size: clamp(26px, 5.6vmin, 50px); font-weight: 900; line-height: 1.08; letter-spacing: -.02em; }
+.text span { font-size: clamp(17px, 3vmin, 26px); color: var(--leise); font-weight: 600; }
+
+/* Lagen des Buzzers */
+body.lage-warte .knopf { background: var(--flaeche); color: var(--leise); }
+body.lage-zaehlt .knopf { background: var(--flaeche); color: var(--nein); box-shadow: 0 0 0 1.6vmin var(--nein), 0 2.4vmin 0 rgba(0, 0, 0, .38); }
+body.lage-zaehlt .gross { animation: puls 1s ease-in-out infinite; }
+body.lage-frei .knopf { background: var(--team); color: var(--tinte); box-shadow: 0 0 0 1.4vmin #fff, 0 0 10vmin var(--team), 0 2.4vmin 0 rgba(0, 0, 0, .38); animation: puls .5s ease-in-out infinite; }
+body.lage-gedrueckt .knopf { background: var(--team); color: var(--tinte); transform: translateY(1.8vmin); box-shadow: 0 .6vmin 0 rgba(0, 0, 0, .38); }
+body.lage-erster { background: var(--team); color: var(--tinte); }
+body.lage-erster .knopf { background: #fff; color: var(--tinte); box-shadow: 0 2.4vmin 0 rgba(0, 0, 0, .25); animation: knall .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+body.lage-erster .text span, body.lage-erster #kopf small { color: rgba(42, 18, 34, .72); }
+body.lage-fehl .knopf, body.lage-raus .knopf { background: var(--nein); color: var(--tinte); }
+body.lage-zuspaet .knopf, body.lage-anderer .knopf { background: var(--flaeche); color: var(--leise); }
+body.lage-loesung .knopf { background: var(--gold); color: var(--tinte); }
+body.lage-loesung .gross svg { animation: drehen 2.4s linear infinite; }
+body.lage-ruhe .knopf { background: var(--team); color: var(--tinte); opacity: .9; }
+@keyframes puls { 50% { transform: scale(1.04); } }
+@keyframes knall { from { transform: scale(.6); } }
+@keyframes drehen { to { transform: rotate(360deg); } }
+
+/* Team wählen */
+.wahl { width: min(100%, 720px); display: grid; gap: 14px; text-align: center; }
+.wahl h1 { font-size: clamp(24px, 4.6vmin, 38px); font-weight: 900; line-height: 1.12; letter-spacing: -.02em; }
+.wahl p { color: var(--leise); font-size: clamp(16px, 2.6vmin, 20px); }
+.teams { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.teamknopf { display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--flaeche); border: 0; border-radius: 20px; padding: 18px 10px; font-weight: 800; font-size: 18px; cursor: pointer; }
+.teamknopf .av { width: 64px; height: 64px; font-size: 34px; }
+.link { background: none; border: 0; color: var(--gold); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 10px 14px; cursor: pointer; font-size: 16px; }
+body.lage-erster .link { color: var(--tinte); }
+
+#fuss { text-align: center; padding: 6px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); min-height: 52px; }
+#meldung { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: var(--nein); color: var(--tinte); font-weight: 800; padding: 10px 18px; border-radius: 99px; display: none; z-index: 10; text-align: center; max-width: 90vw; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="lage-laedt">
+<header id="kopf"></header>
+<main id="feld"><div class="text"><b>Buzzer lädt …</b></div></main>
+<footer id="fuss"></footer>
+<div id="meldung" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  /* Ein Gerät vorne vor der Reihe eines Teams. Es misst die Reaktionszeit selbst (Uhr mit dem Server abgeglichen),
+     damit langsames WLAN nicht entscheidet. */
+  var CODE = (location.pathname.match(/^\/quiz\/([a-z0-9]{4})\/buzzer\/?$/) || [])[1] || '';
+  var SCHLUESSEL = 'quiz-buzzer-' + CODE;
+  var feld = document.getElementById('feld'), kopfEl = document.getElementById('kopf'), fussEl = document.getElementById('fuss'), meldEl = document.getElementById('meldung');
+  function neueId() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = '', b = crypto.getRandomValues(new Uint8Array(12)); for (var i = 0; i < 12; i++) s += a[b[i] % a.length]; return s; }
+  var daten = null;
+  try { daten = JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { daten = null; }
+  if (!daten || !/^[a-z0-9]{12}$/.test(daten.bid || '')) daten = { bid: neueId() };
+  function merken() { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); } catch (e) { /* geht auch ohne */ } }
+  merken();
+
+  var z = null, versatz = 0, proben = [], wechseln = false, gestoppt = false, letzteAnsicht = '';
+  var lokal = { key: '', druck: null, gejubelt: false };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sek(ms) { return (ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0s'; }
+  function jetzt() { return Date.now() + versatz; }
+  function meldung(t) { meldEl.textContent = t; meldEl.style.display = t ? 'block' : 'none'; clearTimeout(meldung.t); if (t) meldung.t = setTimeout(function () { meldung(''); }, 5000); }
+  function team() {
+    if (!z || !z.ich || !z.teams) return null;
+    for (var i = 0; i < z.teams.length; i++) if (z.teams[i].id === z.ich.team) return z.teams[i];
+    return null;
+  }
+
+  /* Ton und wach bleiben */
+  var ac = null;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') ac.resume().catch(function () {});
+    return ac;
+  }
+  function ton(art) {
+    var c = ac; if (!c || c.state !== 'running') return;
+    var t0 = c.currentTime, haupt = c.createGain(); haupt.gain.value = .35; haupt.connect(c.destination);
+    function o(typ, f, ab, dauer, laut) {
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = typ; osc.frequency.setValueAtTime(f, t0 + ab);
+      g.gain.setValueAtTime(.0001, t0 + ab); g.gain.exponentialRampToValueAtTime(laut, t0 + ab + .01);
+      g.gain.setValueAtTime(laut, t0 + ab + dauer * .7); g.gain.exponentialRampToValueAtTime(.0001, t0 + ab + dauer);
+      osc.connect(g); g.connect(haupt); osc.start(t0 + ab); osc.stop(t0 + ab + dauer + .05);
+    }
+    if (art === 'klick') o('square', 660, 0, .07, .4);
+    else if (art === 'erster') { o('triangle', 880, 0, .14, .6); o('triangle', 1320, .12, .3, .6); }
+    else if (art === 'fehl') o('square', 130, 0, .35, .35);
+  }
+  var sperre = null;
+  function wachHalten() {
+    try {
+      if (navigator.wakeLock && !sperre && document.visibilityState === 'visible') {
+        navigator.wakeLock.request('screen').then(function (s) { sperre = s; s.addEventListener('release', function () { sperre = null; }); }).catch(function () {});
+      }
+    } catch (e) { /* egal */ }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wachHalten(); abfragen(); } });
+
+  function post(aktion, body) {
+    body.bid = daten.bid;
+    return fetch('/api/quiz/' + CODE + '/' + aktion, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.'); return j; }); });
+  }
+
+  /* Uhr abgleichen: von den letzten 15 Abfragen zählt die mit der kürzesten Laufzeit */
+  function abfragen() {
+    var t0 = performance.now(), d0 = Date.now();
+    var p = fetch('/api/quiz/' + CODE + '/buzzerstand?bid=' + daten.bid, { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Fehler'); e.status = r.status; throw e; } return j; }); })
+      .then(function (j) {
+        var rtt = performance.now() - t0;
+        proben.push([rtt, j.jetzt - (d0 + rtt / 2)]);
+        if (proben.length > 15) proben.shift();
+        var best = proben[0];
+        proben.forEach(function (x) { if (x[0] < best[0]) best = x; });
+        versatz = best[1];
+        z = j;
+        if (meldEl.textContent.indexOf('Keine Verbindung') === 0) meldung('');
+        zeichnen();
+      })
+      .catch(function (e) {
+        if (e.status === 404) {
+          gestoppt = true;
+          document.body.className = 'lage-fehler';
+          feld.innerHTML = '<div class="text"><b>Quiz nicht gefunden</b><span>' + esc(e.message) + '</span></div>';
+          return;
+        }
+        meldung('Keine Verbindung. Der Buzzer versucht es weiter.');
+      });
+    return Promise.race([p, new Promise(function (ok) { setTimeout(ok, 4000); })]);
+  }
+  function aktiv() { return !!(z && z.buzz && z.phase === 'frage'); }
+  function schleife() {
+    if (gestoppt) return;
+    abfragen().then(function () { setTimeout(schleife, aktiv() ? 250 : 1200); });
+  }
+
+  /* Was zeigt der Buzzer gerade? */
+  function lage() {
+    var b = z && z.buzz, t = team();
+    if (!z || !t) return 'ruhe';
+    if (z.phase === 'aufloesung' && b) return 'loesung';
+    if (z.phase !== 'frage' || !b) return 'ruhe';
+    if (b.raus.indexOf(t.id) >= 0) return 'raus';
+    if (lokal.druck && lokal.druck.fehl) return 'fehl';
+    if (b.entschieden && b.sieger === t.id) return 'erster';
+    if (b.entschieden && b.sieger) return lokal.druck ? 'zuspaet' : 'anderer';
+    if (lokal.druck) return 'gedrueckt';
+    if (!b.frei) return 'warte';
+    if (jetzt() < b.frei) return 'zaehlt';
+    return 'frei';
+  }
+  var WECHSEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M5 2.5v4h4M19 21.5v-4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function kopf() {
+    var t = team(), html;
+    if (t) html = '<span class="av" style="--c:' + esc(t.c) + '">' + esc(t.e) + '</span><div><b>Buzzer ' + esc(t.name) + '</b><small>Code ' + esc(CODE.toUpperCase()) + '</small></div>';
+    else html = '<span class="av" style="--c:#FFC24B">🛎️</span><div><b>Buzzer</b><small>Code ' + esc(CODE.toUpperCase()) + '</small></div>';
+    if (kopfEl.dataset.html !== html) { kopfEl.innerHTML = html; kopfEl.dataset.html = html; }
+  }
+  function fuss(l) {
+    var html = (l === 'ruhe' || l === 'loesung') && z && z.ich && !wechseln ? '<button class="link" id="wechseln" type="button">Team wechseln</button>' : '';
+    if (fussEl.dataset.html !== html) { fussEl.innerHTML = html; fussEl.dataset.html = html; }
+  }
+  function teamwahl() {
+    var key = 'wahl|' + z.teams.map(function (t) { return t.id; }).join(',') + '|' + wechseln;
+    fuss('wahl');
+    if (key === letzteAnsicht) return;
+    letzteAnsicht = key;
+    document.body.className = 'lage-wahl';
+    document.body.style.setProperty('--team', '#F6F0DC');
+    feld.innerHTML = '<div class="wahl"><h1>Für welches Team ist dieser Buzzer?</h1>' +
+      '<p>Das Gerät liegt vorne vor der Reihe des Teams. Zum Mitspielen bitte den großen QR-Code am Beamer scannen.</p><div class="teams">' +
+      z.teams.map(function (t) { return '<button class="teamknopf" type="button" data-team="' + esc(t.id) + '"><span class="av" style="--c:' + esc(t.c) + '">' + esc(t.e) + '</span><span>' + esc(t.name) + '</span></button>'; }).join('') +
+      '</div>' + (wechseln && z.ich ? '<p><button class="link" id="abbrechen" type="button">Abbrechen</button></p>' : '') + '</div>';
+  }
+  function zeichnen() {
+    kopf();
+    if (!z) return;
+    if (z.modus !== 'teams' || !z.teams) {
+      fuss('');
+      if (letzteAnsicht === 'einzeln') return;
+      letzteAnsicht = 'einzeln'; document.body.className = 'lage-fehler';
+      feld.innerHTML = '<div class="text"><b>Kein Teamspiel</b><span>Buzzer gibt es nur, wenn in Teams gespielt wird.</span></div>';
+      return;
+    }
+    if (!z.ich || wechseln) { teamwahl(); return; }
+    // Neuer Durchgang oder neue Frage: eigener Druck ist vergessen; der Server hat das letzte Wort
+    var b = z.buzz;
+    var key = z.phase + '|' + (z.runde ? z.runde.nr : '') + '|' + (z.frage ? z.frage.nr : '') + '|' + (b ? b.versuch : '');
+    if (key !== lokal.key) { lokal.key = key; lokal.druck = null; lokal.gejubelt = false; }
+    if (b && b.meins) lokal.druck = { ms: b.meins.ms, fehl: b.meins.fehl };
+    malen();
+  }
+  function malen() {
+    if (!z || !z.ich || wechseln) return;
+    var l = lage(), t = team(), b = z.buzz, f = z.frage;
+    if (!t) return;
+    var zahl = l === 'zaehlt' ? Math.ceil((b.frei - jetzt()) / 1000) : '';
+    var ansicht = [l, zahl, JSON.stringify(lokal.druck), b ? b.sieger : '', b ? b.richtig : '', z.phase, t.id].join('|');
+    fuss(l);
+    if (ansicht === letzteAnsicht) return;
+    letzteAnsicht = ansicht;
+    document.body.className = 'lage-' + l;
+    document.body.style.setProperty('--team', t.c);
+    var gross = '', text = '', klein = '';
+    if (l === 'ruhe') { gross = esc(t.e); text = 'Buzzer bereit'; klein = 'Das Gerät liegt vorne, gut zwei Meter vor der Reihe Ihres Teams.'; }
+    else if (l === 'warte') { gross = '🛎️'; text = 'Hände weg!'; klein = 'Erst zuhören. Gleich kommt 3-2-1.'; }
+    else if (l === 'zaehlt') { gross = String(zahl); text = 'Noch nicht drücken!'; klein = 'Wer zu früh drückt, hat einen Fehlstart.'; }
+    else if (l === 'frei') { gross = 'BUZZ!'; text = 'Jetzt drücken!'; }
+    else if (l === 'gedrueckt') { gross = '✋'; text = 'Gedrückt!'; klein = 'Nach ' + sek(lokal.druck.ms) + '. Wer war schneller?'; }
+    else if (l === 'erster') {
+      gross = '🥇'; text = 'Sie sind zuerst!';
+      klein = f && f.team ? 'Ihr Team darf 5 Sekunden flüstern. Dann antworten Sie.' : 'Solofrage: Antworten Sie allein.';
+      if (!lokal.gejubelt) { lokal.gejubelt = true; ton('erster'); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }
+    }
+    else if (l === 'zuspaet') { gross = '⏱'; text = 'Knapp zu spät'; klein = lokal.druck && lokal.druck.ms >= 0 ? 'Ihre Zeit: ' + sek(lokal.druck.ms) : ''; }
+    else if (l === 'anderer') { gross = esc(t.e); text = 'Ein anderes Team war schneller.'; klein = 'Falls es falsch antwortet, kommt gleich wieder 3-2-1.'; }
+    else if (l === 'fehl') { gross = '✋'; text = 'Fehlstart!'; klein = 'In diesem Durchgang darf Ihr Team nicht buzzern.'; }
+    else if (l === 'raus') { gross = '✗'; text = 'Leider falsch.'; klein = 'Diese Frage ist für Ihr Team vorbei.'; }
+    else if (l === 'loesung') {
+      gross = WECHSEL; text = 'Platzwechsel!';
+      klein = 'Wer vorne saß, geht nach hinten.' + (b && b.richtig === t.id ? ' Ihr Team bekommt ' + b.punkte + ' Punkte.' : '');
+    }
+    feld.innerHTML = '<button class="knopf" id="knopf" type="button" aria-label="Buzzer"><span class="gross">' + gross + '</span></button>' +
+      '<div class="text"><b>' + esc(text) + '</b>' + (klein ? '<span>' + esc(klein) + '</span>' : '') + '</div>';
+  }
+  /* Der Countdown läuft ohne neue Abfrage weiter */
+  function takt() { requestAnimationFrame(takt); malen(); }
+
+  function senden(versuch, fehl, ms) {
+    post('buzz', { versuch: versuch, fehl: fehl, ms: ms }).then(function () { abfragen(); })
+      .catch(function (e) { meldung(e.message); lokal.druck = null; letzteAnsicht = ''; malen(); });
+  }
+  /* Gedrückt wird überall im Feld: Wer vorne ankommt, haut irgendwo drauf */
+  document.addEventListener('pointerdown', function (ev) {
+    audio(); wachHalten();
+    if (ev.target.closest && ev.target.closest('.teamknopf, .link, #kopf')) return;
+    if (!z || !z.ich || wechseln) return;
+    var b = z.buzz, t = team();
+    if (!b || !t || z.phase !== 'frage' || lokal.druck || !b.frei) return;
+    if (b.raus.indexOf(t.id) >= 0 || b.richtig || b.entschieden) return;
+    ev.preventDefault();
+    var jetztS = Date.now() + versatz;
+    if (jetztS < b.frei) {
+      lokal.druck = { fehl: true, ms: -1 };
+      ton('fehl'); if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      senden(b.versuch, true, 0);
+    } else {
+      var ms = Math.round(jetztS - b.frei);
+      lokal.druck = { fehl: false, ms: ms };
+      ton('klick'); if (navigator.vibrate) navigator.vibrate(40);
+      senden(b.versuch, false, ms);
+    }
+    letzteAnsicht = ''; malen();
+  }, { passive: false });
+  feld.addEventListener('click', function (ev) {
+    var tb = ev.target.closest('.teamknopf');
+    if (tb) {
+      post('buzzer', { team: tb.dataset.team }).then(function () {
+        daten.team = tb.dataset.team; merken(); wechseln = false; letzteAnsicht = ''; abfragen();
+      }).catch(function (e) { meldung(e.message); });
+      return;
+    }
+    if (ev.target.closest('#abbrechen')) { wechseln = false; letzteAnsicht = ''; zeichnen(); }
+  });
+  fussEl.addEventListener('click', function (ev) { if (ev.target.closest('#wechseln')) { wechseln = true; letzteAnsicht = ''; zeichnen(); } });
+
+  if (!CODE) { feld.innerHTML = '<div class="text"><b>Kein Code</b><span>Bitte den Buzzer-Code am Beamer scannen.</span></div>'; return; }
+  schleife();
+  requestAnimationFrame(takt);
+})();
+</script>
+</body>
+</html>

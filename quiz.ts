@@ -12,6 +12,13 @@
  * Schneeball rollen). Jede Frage bringt bis zu
  * 10 Punkte, beim Schätzen bis zu 15. Alles läuft nach 12 Stunden ab.
  *
+ * Buzzer-Runde (nur im Teamspiel, Dezember 2026 für die BFS-U): Jedes Team sitzt in einer Reihe, vor jeder Reihe
+ * liegt ein Gerät als Buzzer (/quiz/<code>/buzzer, Team wählen). Die Lehrkraft liest die Frage vor und startet
+ * 3-2-1; wer davor drückt, hat einen Fehlstart. Es zählt die Reaktionszeit, die das Gerät selbst misst, damit
+ * nicht das WLAN entscheidet. Wer zuerst da ist, antwortet; bei Teamfragen darf das Team vorher 5 Sekunden
+ * flüstern. Die Lehrkraft drückt R (richtig, 20 Punkte) oder F (falsch, dann buzzern die anderen Teams).
+ * Nach jeder Frage Platzwechsel: Wer vorne saß, geht nach hinten.
+ *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
  * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
  * auch wenn 30 Handys jede Sekunde nachfragen. Die Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt.
@@ -28,7 +35,10 @@ const TIPP_MAX = 150;             // Reifen aufpumpen: mehr als 15 Tipps pro Sek
 const NAME_MIN = 2, NAME_MAX = 16;
 const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
-type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo";
+type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo" | "buzzer";
+/* Buzzer: 20 Punkte für die richtige Antwort, 3 Sekunden 3-2-1, nach dem ersten Buzz 0,4 Sekunden Fenster für
+   Geräte mit langsamerem WLAN, 5 Sekunden Flüstern bei Teamfragen (zeigt nur der Beamer) */
+const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 60000 };
 const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
 type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
@@ -56,6 +66,9 @@ export type Frage = {
   summe?: number;                 // so viele Cent werden verteilt
   info?: string;                  // Erklärung bei der Auflösung
   quelle?: string;
+  antwort?: string;               // Buzzer: Lösung zum Vorlesen, erst bei der Auflösung am Beamer
+  kat?: string;                   // Buzzer: Kategorie
+  team?: boolean;                 // Buzzer: Teamfrage (5 Sekunden flüstern) statt Solofrage
 };
 export type Runde = {
   id: string;
@@ -425,17 +438,74 @@ const RUNDEN_PFLEGE: Runde[] = [
       kfzFrage("schaetzen", 2),
     ],
   },
+  /* Buzzer-Runde wie im Weihnachtsquiz der FSL13 (Stuhlreihen, vorne buzzern, Platzwechsel), nur mit Geräten als
+     Buzzer. Gemischt: Solofragen leichter, Teamfragen schwerer. Fakten geprüft am 18.12.2026. */
+  {
+    id: "buzzer-p", titel: "Buzzer-Runde", zeichen: "🛎️", art: "buzzer", dauer: 15,
+    regel: "Jedes Team sitzt in einer Reihe. Buzzern darf nur, wer ganz vorne sitzt. Nach jeder Frage: Wer vorne saß, geht nach hinten.",
+    fragen: [
+      { text: "Welche Nummer wählen Sie in Deutschland, wenn Sie Rettungsdienst oder Feuerwehr brauchen?", antwort: "112",
+        kat: "Pflege und Praktikum", team: false,
+        info: "Die 112 ist kostenlos und gilt in der ganzen EU. Die Polizei erreichen Sie unter 110.",
+        quelle: "Innenministerium Baden-Württemberg; Europäische Union (Your Europe)" },
+      { text: "In welchem Land holen sich viele Familien an Weihnachten Brathähnchen bei KFC?", antwort: "Japan",
+        kat: "Weihnachten weltweit", team: true,
+        info: "Seit einer Werbekampagne von 1974 („Kentucky für Weihnachten“) gehört KFC dort zu Weihnachten dazu.",
+        quelle: "Smithsonian Magazine; SBS News" },
+      { text: "Wie heißt die Landeshauptstadt von Nordrhein-Westfalen?", antwort: "Düsseldorf",
+        kat: "Politik in NRW", team: false,
+        info: "In Düsseldorf arbeiten der Landtag und die Landesregierung.",
+        quelle: "Landtag NRW; Landesregierung NRW" },
+      { text: "Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns, wenn man Rudolph nicht mitzählt?", antwort: "Acht",
+        kat: "Allgemeinwissen", team: true,
+        info: "Acht Rentiere mit Namen stehen in einem Gedicht von 1823. Rudolph mit der roten Nase kam erst 1939 dazu.",
+        quelle: "The Saturday Evening Post; Snopes" },
+      { text: "Welche Sängerin singt den Weihnachtshit „All I Want for Christmas Is You“?", antwort: "Mariah Carey",
+        kat: "Allgemeinwissen", team: false,
+        info: "Der Song erschien 1994. Auf Platz 1 in den USA kam er erst 25 Jahre später.",
+        quelle: "Grazia; Wikipedia" },
+      { text: "Wie viele Pflegegrade gibt es in Deutschland?", antwort: "Fünf (Pflegegrad 1 bis 5)",
+        kat: "Pflege und Praktikum", team: true,
+        info: "Seit dem 1. Januar 2017 gibt es fünf Pflegegrade. Sie haben die drei alten Pflegestufen ersetzt.",
+        quelle: "Bundesministerium für Gesundheit" },
+      { text: "In welchem Land feiern viele Menschen Weihnachten im Hochsommer, oft mit Grillen am Strand? Tipp: Dort leben Kängurus.",
+        antwort: "Australien", kat: "Weihnachten weltweit", team: false,
+        info: "Auf der Südhalbkugel ist im Dezember Sommer, oft mit über 30 Grad. Viele feiern mit Barbecue am Strand oder im Garten.",
+        quelle: "t-online; SBS" },
+      { text: "Ab welchem Alter dürfen Sie bei der Landtagswahl 2027 in NRW wählen?", antwort: "Ab 16 Jahren",
+        kat: "Politik in NRW", team: true,
+        info: "Neu: Der Landtag hat das Wahlalter im Dezember 2025 von 18 auf 16 gesenkt. Am 25. April 2027 dürfen zum ersten Mal auch 16- und 17-Jährige den Landtag wählen.",
+        quelle: "Landtag NRW; Landesregierung NRW (Wahltermin)" },
+      { text: "Wie lange sollten Sie Ihre Hände beim Waschen mit Seife einreiben?", antwort: "20 bis 30 Sekunden",
+        kat: "Pflege und Praktikum", team: false,
+        info: "So empfiehlt es infektionsschutz.de: 20 bis 30 Sekunden einseifen, auch zwischen den Fingern, dann gründlich abspülen.",
+        quelle: "infektionsschutz.de" },
+      { text: "Wie heißt der Nikolaus in den Niederlanden, der schon am 5. Dezember die Geschenke bringt?", antwort: "Sinterklaas",
+        kat: "Weihnachten weltweit", team: true,
+        info: "Am 5. Dezember ist in den Niederlanden „Pakjesavond“, der Päckchenabend. Dann packen viele Familien ihre Geschenke aus.",
+        quelle: "newstime; DutchNews" },
+      { text: "Welcher Tag ist 2026 der kürzeste Tag des Jahres?", antwort: "Der 21. Dezember (Wintersonnenwende)",
+        kat: "Allgemeinwissen", team: false,
+        info: "2026 fällt die Wintersonnenwende auf Montag, den 21. Dezember, um 21:50 Uhr. Danach werden die Tage wieder länger.",
+        quelle: "sterngucker.de; Stuttgarter Zeitung" },
+      { text: "Wie heißt der Ministerpräsident von Nordrhein-Westfalen?", antwort: "Hendrik Wüst (CDU)",
+        kat: "Politik in NRW", team: true,
+        info: "Hendrik Wüst ist seit Oktober 2021 Ministerpräsident. Gewählt wird er nicht direkt vom Volk, sondern vom Landtag.",
+        quelle: "Landesregierung NRW; Justizportal NRW (Landesverfassung)" },
+    ],
+  },
 ];
 
 /* Fragensets: Die Lehrkraft wählt beim Anlegen die Klasse. „aus“ sind Runden, die zuerst abgewählt sind
-   (mit allen zwölf Runden dauert das Quiz rund 50 Minuten). */
+   (mit allen zwölf Runden dauert das Quiz rund 50 Minuten). Die Buzzer-Runde gibt es nur im Teamspiel; bei der
+   Sozialassistenz sind dafür fünf Handy-Runden zuerst abgewählt, damit alles in 45 Minuten passt. */
 type Fragenset = { id: string; name: string; info: string; runden: string[]; aus?: string[] };
 export const SETS: Fragenset[] = [
   { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
     runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
-    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "schnee", "pflege", "geo2", "schaetzen-p"],
-    aus: ["geo2"] },
+    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "geo2", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "geo2"] },
 ];
 export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
@@ -464,7 +534,13 @@ type Ergebnis = {
   top?: Bestwert[];               // Reaktionstest, Pumpen, Wo bin ich?: die fünf Besten
   pins?: [string, number, number, number][]; // Wo bin ich?: alle Tipps (Einheit, Breite, Länge, km daneben)
   schnittKm?: number | null;
+  buzz?: { richtig: string | null; raus: string[] }; // Buzzer: Team mit der richtigen Antwort, Teams mit falscher
 };
+/* Buzzerfrage: versuch zählt die Durchgänge (nach „falsch“ buzzern die übrigen Teams neu), frei ist der
+   Zeitpunkt nach 3-2-1 (0 = noch nicht gestartet), raus sind Teams mit falscher Antwort */
+type Buzz = { q: string; versuch: number; frei: number; raus: string[]; richtig: string | null };
+type Geraet = { bid: string; team: string; ts: number };
+type BuzzEintrag = { team: string; bid: string; ms: number; fehl: boolean; ts: number };
 type Spiel = {
   code: string;
   erstellt: number;
@@ -480,6 +556,7 @@ type Spiel = {
   korrektur: Record<string, number>;  // von Hand im Zwischenstand
   geloest: string[];                  // schon ausgewertete Fragen
   lauf: number;                       // zählt „Neu starten“ mit
+  bz?: Buzz;                          // nur während einer Buzzerfrage
 };
 type Spieler = { pid: string; team: string; name?: string; ts: number }; // team: Team-ID oder im Einzelmodus die eigene ID
 type Antwort = { pid: string; team: string; w: number | number[]; ts: number };
@@ -509,6 +586,8 @@ const k = {
   name: (c: string, n: string) => ["quiz", c, "n", n],
   antwort: (c: string, q: string, pid: string) => ["quiz", c, "a", q, pid],
   ergebnis: (c: string, q: string) => ["quiz", c, "e", q],
+  geraet: (c: string, bid: string) => ["quiz", c, "b", bid],                           // Buzzer-Gerät eines Teams
+  buzz: (c: string, q: string, v: number, team: string) => ["quiz", c, "z", q, v, team], // erster Buzz je Team und Durchgang
 };
 const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as const;
 
@@ -517,6 +596,13 @@ const runde = (s: Spiel): Runde | null => RUNDE.get(s.runden[s.r]) ?? null;
 const frage = (s: Spiel): Frage | null => runde(s)?.fragen[s.f] ?? null;
 const qKey = (s: Spiel) => `${s.runden[s.r]}-${s.f}`;
 const dauerMs = (s: Spiel) => ((runde(s)?.dauer ?? 20) + s.zusatz) * 1000;
+const istBuzzer = (s: Spiel) => runde(s)?.art === "buzzer";
+/* Neue Frage: Uhr auf null, bei Buzzerfragen ein frischer Durchgang, der erst mit 3-2-1 losgeht */
+function frageStarten(s: Spiel, jetzt: number) {
+  s.phase = "frage"; s.start = jetzt; s.zusatz = 0;
+  if (istBuzzer(s)) s.bz = { q: qKey(s), versuch: 0, frei: 0, raus: [], richtig: null };
+  else delete s.bz;
+}
 function frageNr(s: Spiel) {
   let nr = 0, von = 0;
   s.runden.forEach((id, i) => {
@@ -646,6 +732,13 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
   for (const id of ids) teams[id] = { n: 0, richtig: 0, punkte: 0 };
   for (const sp of spieler) if (teams[sp.team]) teams[sp.team].n++;
   const e: Ergebnis = { teams, antworten: antworten.length };
+  if (rd.art === "buzzer") {
+    // Punkte nur für das Team, dessen Antwort die Lehrkraft als richtig gewertet hat
+    const w = s.bz?.richtig ?? null;
+    if (w && teams[w]) { teams[w].punkte = BUZZ.punkte; teams[w].richtig = 1; }
+    e.buzz = { richtig: w, raus: [...(s.bz?.raus ?? [])] };
+    return e;
+  }
   if (rd.art === "schaetzen") {
     const tipps: Record<string, number[]> = {};
     for (const a of antworten) if (teams[a.team] && typeof a.w === "number") (tipps[a.team] ??= []).push(a.w);
@@ -763,7 +856,7 @@ const antwortCache = new Map<string, { va: string | null; liste: Antwort[]; zeit
 const ergebnisCache = new Map<string, { zeit: number; wert: Ergebnis }>();
 function aufraeumen() {
   const grenze = Date.now() - ABLAUF;
-  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache] as Map<string, { zeit: number }>[]) {
+  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache, geraetCache, buzzCache] as Map<string, { zeit: number }>[]) {
     for (const [c, x] of m) if (x.zeit < grenze) m.delete(c);
   }
 }
@@ -815,8 +908,57 @@ async function holeErgebnis(kv: Deno.Kv, s: Spiel, q: string): Promise<Ergebnis 
   if (e) ergebnisCache.set(schluessel, { zeit: Date.now(), wert: e });
   return e;
 }
+/* ---------- Buzzer ---------- */
+const geraetCache = new Map<string, { zeit: number; liste: Geraet[] }>();
+const buzzCache = new Map<string, { zeit: number; liste: BuzzEintrag[] }>();
+async function alleGeraete(kv: Deno.Kv, code: string, frisch = false): Promise<Geraet[]> {
+  const c = geraetCache.get(code);
+  if (!frisch && c && Date.now() - c.zeit < 1000) return c.liste;
+  const liste: Geraet[] = [];
+  for await (const e of kv.list<Geraet>({ prefix: ["quiz", code, "b"] })) liste.push(e.value);
+  geraetCache.set(code, { zeit: Date.now(), liste });
+  return liste;
+}
+async function buzzListe(kv: Deno.Kv, code: string, q: string, v: number, frisch = false): Promise<BuzzEintrag[]> {
+  const schluessel = `${code}/${q}/${v}`, c = buzzCache.get(schluessel);
+  if (!frisch && c && Date.now() - c.zeit < 150) return c.liste;
+  const liste: BuzzEintrag[] = [];
+  for await (const e of kv.list<BuzzEintrag>({ prefix: ["quiz", code, "z", q, v] })) liste.push(e.value);
+  buzzCache.set(schluessel, { zeit: Date.now(), liste });
+  return liste;
+}
+/* Wer war zuerst? Es zählt die am Gerät gemessene Reaktionszeit, aber nur von Buzzen, die bis 0,4 Sekunden nach
+   dem ersten gültigen Buzz ankommen. Danach steht der Sieger fest und kann nicht mehr kippen. Haben alle übrigen
+   Teams gebuzzert (oder einen Fehlstart), steht er sofort fest. */
+function buzzLage(s: Spiel, liste: BuzzEintrag[], jetzt: number) {
+  const bz = s.bz, leer = { sieger: null as string | null, entschieden: false, um: 0, erster: 0 };
+  if (!bz || !bz.frei || bz.richtig) return leer;
+  const gueltig = liste.filter((b) => !b.fehl && !bz.raus.includes(b.team));
+  if (!gueltig.length) return leer;
+  const erster = Math.min(...gueltig.map((b) => b.ts)), schluss = erster + BUZZ.fenster;
+  const imFenster = gueltig.filter((b) => b.ts <= schluss).sort((a, b) => a.ms - b.ms || a.ts - b.ts);
+  const offen = s.teams.filter((t) => !bz.raus.includes(t) && !liste.some((b) => b.team === t));
+  const alleDa = offen.length === 0;
+  const entschieden = alleDa || jetzt >= schluss;
+  const um = alleDa ? Math.min(schluss, Math.max(...gueltig.map((b) => b.ts))) : schluss;
+  return { sieger: entschieden ? imFenster[0].team : null, entschieden, um, erster };
+}
+/* Für Beamer und Buzzer: Stand der laufenden Buzzerfrage */
+async function buzzStand(kv: Deno.Kv, s: Spiel) {
+  if (!istBuzzer(s) || !s.bz || (s.phase !== "frage" && s.phase !== "aufloesung")) return null;
+  const bz = s.bz, liste = await buzzListe(kv, s.code, bz.q, bz.versuch);
+  const lage = buzzLage(s, liste, Date.now());
+  const sortiert = [...liste].sort((a, b) => Number(a.fehl) - Number(b.fehl) || a.ms - b.ms || a.ts - b.ts);
+  return { versuch: bz.versuch, frei: bz.frei, raus: bz.raus, richtig: bz.richtig, sieger: lage.sieger,
+    entschieden: lage.entschieden, um: lage.um, beraten: BUZZ.beraten, punkte: BUZZ.punkte,
+    liste: sortiert.map((b) => ({ team: b.team, ms: b.ms, fehl: b.fehl, spaet: !b.fehl && !!lage.erster && b.ts > lage.erster + BUZZ.fenster })) };
+}
+const hatBuzzer = (s: Spiel) => s.modus === "teams" && s.runden.some((id) => RUNDE.get(id)?.art === "buzzer");
+
 async function loescheAlles(kv: Deno.Kv, code: string, mitSpielern: boolean) {
-  for (const prefix of mitSpielern ? ["a", "e", "s", "n"] : ["a", "e"]) {
+  for (const schl of [...buzzCache.keys()]) if (schl.startsWith(`${code}/`)) buzzCache.delete(schl);
+  geraetCache.delete(code);
+  for (const prefix of mitSpielern ? ["a", "e", "z", "s", "n", "b"] : ["a", "e", "z"]) {
     for await (const e of kv.list({ prefix: ["quiz", code, prefix] })) await kv.delete(e.key);
   }
   for (const [kk] of ergebnisCache) if (kk.startsWith(`${code}/`)) ergebnisCache.delete(kk);
@@ -875,6 +1017,7 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     if (mitLoesung) Object.assign(o, { loesungPaare: liste, rang: a });
   }
   if (rd.art === "tippen") o.fenster = TIPP_FENSTER;
+  if (rd.art === "buzzer") Object.assign(o, { kat: fr.kat ?? null, team: !!fr.team, ...(mitLoesung ? { antwort: fr.antwort ?? null } : {}) });
   // Wo bin ich?: Das Foto zeigt nur der Beamer (der Dateiname verrät den Ort); Ort und Lösung erst bei der Auflösung
   if (rd.art === "geo" && mitLoesung) Object.assign(o, { foto: fr.foto ?? null, ort: fr.ort ?? null, lat: fr.lat ?? null, lon: fr.lon ?? null });
   if (rd.art === "toepfe") {
@@ -899,11 +1042,18 @@ async function lehrerStand(kv: Deno.Kv, s: Spiel) {
   const antworten = imSpiel ? await alleAntworten(kv, s.code, qKey(s)) : [];
   const liste = rangliste(s, spieler, antworten);
   const ergebnis = s.phase === "aufloesung" ? await holeErgebnis(kv, s, qKey(s)) : null;
+  // Buzzer-Geräte je Team (für Lobby, Rundenkarte und die laufende Buzzerfrage)
+  let geraete: Record<string, number> | null = null;
+  if (hatBuzzer(s) && ["lobby", "runde", "frage"].includes(s.phase)) {
+    const g = await alleGeraete(kv, s.code);
+    geraete = Object.fromEntries(s.teams.map((t) => [t, g.filter((x) => x.team === t).length]));
+  }
   return {
-    code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(),
+    code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(), teams: s.teams,
     runden: s.runden.map((id) => ({ id, titel: RUNDE.get(id)!.titel, zeichen: RUNDE.get(id)!.zeichen })),
     runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), spieler: spieler.length, antworten: antworten.length,
     liste, ergebnis, bestwerte: ergebnis ? mitNamen(liste, ergebnis.top) : [],
+    hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s),
   };
 }
 
@@ -918,6 +1068,13 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const code = seite[1].toLowerCase();
     if (code !== seite[1]) return Response.redirect(new URL(`/quiz/${code}${url.search}`, url), 302);
     return await h.statisch(lehrer ? "quiz/beamer.html" : "quiz/handy.html");
+  }
+  // Buzzer-Gerät vorne vor der Reihe (ohne Lehrer-Link)
+  const buzzerSeite = pfad.match(/^\/quiz\/([A-Za-z0-9]{4})\/buzzer\/?$/);
+  if (req.method === "GET" && buzzerSeite) {
+    const code = buzzerSeite[1].toLowerCase();
+    if (code !== buzzerSeite[1]) return Response.redirect(new URL(`/quiz/${code}/buzzer`, url), 302);
+    return await h.statisch("quiz/buzzer.html");
   }
 
   if (!pfad.startsWith("/api/quiz")) return null;
@@ -937,7 +1094,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const anzahl = Number.isInteger(b?.teams) ? Math.min(6, Math.max(2, b!.teams as number)) : 5;
     const gewaehlt = Array.isArray(b?.runden) ? (b!.runden as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const set = SETS.find((x) => x.id === b?.set) ?? SETS[0]; // ältere Startseiten schicken kein Set: KFZ
-    const runden = set.runden.filter((id) => !gewaehlt.length || gewaehlt.includes(id));
+    // Die Buzzer-Runde braucht Teams: Wer jede und jeder für sich spielt, spielt ohne sie
+    const runden = set.runden.filter((id) => (!gewaehlt.length || gewaehlt.includes(id)) && (modus === "teams" || RUNDE.get(id)?.art !== "buzzer"));
     if (!runden.length) return h.fehler("Bitte mindestens eine Runde auswählen.");
     let code = "";
     do code = zufall(4); while (await holeSpiel(kv, code));
@@ -968,7 +1126,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     if (!eintrag.value) return h.fehler("Dieses Quiz gibt es nicht (mehr).", 404);
     const alt = normalisiere(eintrag.value);
     const von = b.von as Record<string, unknown> | undefined;
-    const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f);
+    // Bei Buzzerfragen gehört der Durchgang dazu: Ein zweites R oder F nach einem Falsch wertet nicht das nächste Team
+    const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f && (von.v === undefined || von.v === alt.bz?.versuch));
     const neu: Spiel = structuredClone(alt);
     const jetzt = Date.now();
     const atomar = kv.atomic().check(eintrag);
@@ -989,10 +1148,15 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       case "weiter":
         if (!passt) return h.json(await lehrerStand(kv, alt));
         if (neu.phase === "lobby") { neu.phase = "runde"; neu.r = 0; neu.f = 0; }
-        else if (neu.phase === "runde") { neu.phase = "frage"; neu.f = 0; neu.start = jetzt; neu.zusatz = 0; }
+        else if (neu.phase === "runde") { neu.f = 0; frageStarten(neu, jetzt); }
+        else if (neu.phase === "frage" && istBuzzer(neu) && neu.bz) {
+          // Buzzerfrage: Weiter startet 3-2-1. Läuft es schon, ändert Weiter nichts (Auflösen geht mit A).
+          if (neu.bz.frei) return h.json(await lehrerStand(kv, alt));
+          neu.bz.frei = jetzt + BUZZ.countdown;
+        }
         else if (neu.phase === "frage") await loesen();
         else if (neu.phase === "aufloesung") {
-          if (neu.f + 1 < (runde(neu)?.fragen.length ?? 0)) { neu.f++; neu.phase = "frage"; neu.start = jetzt; neu.zusatz = 0; }
+          if (neu.f + 1 < (runde(neu)?.fragen.length ?? 0)) { neu.f++; frageStarten(neu, jetzt); }
           else neu.phase = "stand";
         } else if (neu.phase === "stand") {
           if (neu.r + 1 < neu.runden.length) { neu.r++; neu.f = 0; neu.phase = "runde"; }
@@ -1005,8 +1169,23 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         break;
       case "zeit":
         if (neu.phase !== "frage") return h.fehler("Mehr Zeit gibt es nur während einer Frage.");
+        if (istBuzzer(neu)) return h.fehler("Bei Buzzerfragen läuft keine Uhr.");
         neu.zusatz = Math.min(120, neu.zusatz + 10);
         break;
+      case "richtig":
+      case "falsch": {
+        // Buzzer: Die Lehrkraft wertet die Antwort des Teams, das zuerst gebuzzert hat
+        if (!passt) return h.json(await lehrerStand(kv, alt));
+        if (neu.phase !== "frage" || !istBuzzer(neu) || !neu.bz) return h.fehler("Gerade läuft keine Buzzerfrage.");
+        const lage = buzzLage(neu, await buzzListe(kv, code, neu.bz.q, neu.bz.versuch, true), jetzt);
+        if (!lage.sieger) return h.fehler("Noch hat kein Team gebuzzert.");
+        if (typeof b.team === "string" && b.team !== lage.sieger) return h.json(await lehrerStand(kv, alt));
+        if (b.aktion === "richtig") { neu.bz.richtig = lage.sieger; await loesen(); break; }
+        neu.bz.raus.push(lage.sieger);
+        if (neu.teams.every((t) => neu.bz!.raus.includes(t))) await loesen();
+        else { neu.bz.versuch++; neu.bz.frei = jetzt + BUZZ.countdown; }
+        break;
+      }
       case "ueberspringen":
         if (!["runde", "frage", "aufloesung"].includes(neu.phase)) return h.fehler("Gerade läuft keine Runde.");
         neu.phase = "stand";
@@ -1086,7 +1265,11 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
           schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten,
           schnittKm: e.schnittKm ?? null };
-        if (meine && rd && fr && rd.art !== "schaetzen") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
+        if (meine && rd && fr && rd.art !== "schaetzen" && rd.art !== "buzzer") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
+        if (rd?.art === "buzzer") {
+          const z = e?.buzz?.richtig ? liste.find((x) => x.id === e.buzz!.richtig) : undefined;
+          out.buzzRichtig = z ? kurzeZeile(z) : null;
+        }
       }
     }
     return h.json(out);
@@ -1190,6 +1373,62 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       .set(schluessel, { pid, team: ich.team, w, ts: Date.now() }, { expireIn: ABLAUF }).set(...zaehler(k.vAntworten(code))).commit();
     if (!res.ok) return h.fehler("Sie haben schon geantwortet.", 409);
     return h.json({ ok: true, w });
+  }
+
+  /* ---------- Buzzer-Geräte ---------- */
+  // Ein Gerät wird zum Buzzer eines Teams (Team wechseln geht jederzeit, das letzte Wort gilt)
+  if (aktion === "buzzer" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.bid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    if (s.modus !== "teams") return h.fehler("Buzzer gibt es nur, wenn in Teams gespielt wird.", 409);
+    const team = typeof b.team === "string" ? b.team : "";
+    if (!s.teams.includes(team)) return h.fehler("Dieses Team gibt es nicht.");
+    const bid = b.bid as string;
+    if (!(await kv.get(k.geraet(code, bid))).value && (await alleGeraete(kv, code, true)).length >= 24) return h.fehler("Es gibt schon genug Buzzer.", 409);
+    await kv.set(k.geraet(code, bid), { bid, team, ts: Date.now() }, { expireIn: ABLAUF });
+    geraetCache.delete(code);
+    return h.json({ ok: true, team });
+  }
+  // Stand für ein Buzzer-Gerät: Phase, eigenes Team, laufende Buzzerfrage
+  if (aktion === "buzzerstand" && req.method === "GET") {
+    const bid = url.searchParams.get("bid") ?? "";
+    const ich = pidOk(bid) ? (await alleGeraete(kv, code)).find((x) => x.bid === bid) ?? null : null;
+    const rd = runde(s), fr = frage(s);
+    const out: Record<string, unknown> = {
+      jetzt: Date.now(), phase: s.phase, code: s.code, modus: s.modus,
+      teams: s.modus === "teams" ? s.teams.map((id) => TEAMS.find((x) => x.id === id)!) : null,
+      ich: ich ? { team: ich.team } : null,
+      runde: rd ? { nr: s.r + 1, titel: rd.titel, art: rd.art, zeichen: rd.zeichen } : null,
+      frage: null, buzz: null,
+    };
+    const bs = await buzzStand(kv, s);
+    if (bs && fr) {
+      out.frage = { nr: s.f + 1, von: rd!.fragen.length, team: !!fr.team };
+      const meins = ich ? bs.liste.find((x) => x.team === ich.team) ?? null : null;
+      out.buzz = { versuch: bs.versuch, frei: bs.frei, raus: bs.raus, richtig: bs.richtig, sieger: bs.sieger, entschieden: bs.entschieden,
+        meins: meins ? { ms: meins.ms, fehl: meins.fehl, spaet: meins.spaet } : null, punkte: bs.punkte };
+    }
+    return h.json(out);
+  }
+  // Buzz: ms ist die Reaktionszeit ab „frei“, gemessen am Gerät; fehl heißt Fehlstart (während 3-2-1 gedrückt)
+  if (aktion === "buzz" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.bid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    const g = (await kv.get<Geraet>(k.geraet(code, b.bid as string))).value;
+    if (!g) return h.fehler("Dieser Buzzer gehört noch zu keinem Team.", 409);
+    const aktuell = await holeSpiel(kv, code);
+    const bz = aktuell?.bz;
+    if (!aktuell || aktuell.phase !== "frage" || !istBuzzer(aktuell) || !bz || !bz.frei) return h.fehler("Gerade ist kein Buzzer frei.", 409);
+    if (b.versuch !== bz.versuch || bz.richtig || bz.raus.includes(g.team)) return h.fehler("Für diese Frage ist der Buzzer Ihres Teams gesperrt.", 409);
+    const jetzt = Date.now(), ms = Number(b.ms);
+    // Weit vor dem Start kann kein gültiger Buzz ankommen: dann zählt er als Fehlstart
+    const fehl = b.fehl === true || jetzt < bz.frei - 1000;
+    if (!fehl && !(Number.isFinite(ms) && ms >= 0 && ms <= BUZZ.maxMs)) return h.fehler("Diese Zeit kann nicht stimmen.");
+    const schluessel = k.buzz(code, bz.q, bz.versuch, g.team);
+    const res = await kv.atomic().check({ key: schluessel, versionstamp: null })
+      .set(schluessel, { team: g.team, bid: g.bid, ms: fehl ? -1 : Math.round(ms), fehl, ts: jetzt }, { expireIn: ABLAUF }).commit();
+    buzzCache.delete(`${code}/${bz.q}/${bz.versuch}`);
+    return h.json({ ok: true, schon: !res.ok, fehl });
   }
 
   return h.fehler("Unbekannte Anfrage.", 404);

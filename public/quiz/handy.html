@@ -207,6 +207,13 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
 
 #fehler { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: var(--nein); color: var(--tinte); font-weight: 800; padding: 12px 16px; border-radius: 16px; display: none; text-align: center; max-width: 500px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Buzzer-Runde: Das Handy zeigt nur die Frage und die Regel, gebuzzert wird vorne */
+.bzhinweis p { margin-top: 10px; line-height: 1.4; }
+.bzregel { border-radius: 14px; padding: 10px 12px; color: var(--tinte); font-weight: 600; }
+.bzregel.team { background: var(--b); }
+.bzregel.solo { background: var(--a); }
+.bzwechsel { border: 2px dashed var(--gold); border-radius: 16px; padding: 12px 14px; text-align: center; font-weight: 800; margin-bottom: 14px; }
+.bzwechsel b { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -252,7 +259,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   /* ---------- Kopf ---------- */
   function kopf() {
     var ich = z && z.ich, html;
-    var ring = z && z.phase === 'frage' ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
+    var ring = z && z.phase === 'frage' && !(z.frage && z.frage.art === 'buzzer') ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
     if (ich) {
       html = av(ich) + '<div class="wer"><span>' + (teams() ? 'Team ' : '') + esc(ich.name) + '</span><small>Platz ' + ich.platz + (z.von ? ' von ' + z.von : '') + '</small></div>' +
         '<div class="rechts"><span class="pille">' + ich.punkte + ' P.</span>' + ring + '</div>';
@@ -315,8 +322,17 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
       '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
   }
+  function buzzerHinweis() {
+    var f = z.frage;
+    return kopfzeile() + '<div class="karte bzhinweis"><div class="gross">🛎️</div><h2 style="font-size:21px;font-weight:900">Buzzer-Runde</h2>' +
+      '<p>Nur wer ganz vorne sitzt, buzzert am Gerät vor der Reihe.</p>' +
+      '<p class="bzregel ' + (f.team ? 'team' : 'solo') + '"><b>' + (f.team ? 'Teamfrage:' : 'Solofrage:') + '</b> ' +
+      (f.team ? 'Nach dem Buzzern darf Ihr Team 5 Sekunden flüstern.' : 'Die Person vorne antwortet allein.') + '</p>' +
+      '<p class="leise">Nach jeder Frage: Wer vorne saß, geht nach hinten.</p></div>';
+  }
   function frageAnsicht() {
     var f = z.frage;
+    if (f.art === 'buzzer') return buzzerHinweis();
     if (hatGeantwortet()) return gespeichertAnsicht();
     if (MINI[f.art]) return kopfzeile() + '<div id="spiel"></div>';
     if (f.art === 'schaetzen') {
@@ -674,8 +690,16 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     return '<p class="platzzeile">' + (teams() ? 'Ihr Team ist' : 'Sie sind') + ' auf <b>Platz ' + z.ich.platz + '</b> von ' + z.von + ', insgesamt <b>' + z.ich.punkte + ' Punkte</b>.</p>';
   }
   function infoBlock(f) { return f.info ? '<div class="infotext">' + esc(f.info) + (f.quelle ? '<small>Quelle: ' + esc(f.quelle) + '</small>' : '') + '</div>' : ''; }
+  function buzzerLoesung() {
+    var f = z.frage, e = z.ergebnis || {}, w = z.buzzRichtig, meins = e.punkte > 0;
+    var titel = meins ? 'Ihr Team hat es gewusst!' : w ? 'Punkte für Team ' + esc(w.name) : 'Diesmal keine Punkte.';
+    return kopfzeile() + '<div class="ergebnis ' + (meins ? 'gut' : 'schlecht') + '"><div class="gross">' + (meins ? '🎉' : '🛎️') + '</div><b class="titel">' + titel + '</b>' +
+      '<p>Lösung: <b>' + esc(f.antwort || '') + '</b></p>' + (meins ? plus(e.punkte) : '') + '</div>' +
+      '<div class="bzwechsel"><b>Platzwechsel!</b> Wer vorne saß, geht nach hinten.</div>' + platzzeile() + infoBlock(f);
+  }
   function aufloesung() {
     var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet(), info = z.info || {};
+    if (f.art === 'buzzer') return buzzerLoesung();
     var klasse = 'schlecht', gross = hatte ? '💪' : '⏰', titel = 'Keine Antwort.', zeile = '', liste = '';
     var team = '';
     if (teams() && e.n && { wahr: 1, wahl: 1, zoom: 1 }[f.art]) team = '<p>' + e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.</p>';
@@ -789,7 +813,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   var letzterStand = null, letzteSeite = '';
 
   function uhr() {
-    if (!z || z.phase !== 'frage') return;
+    if (!z || z.phase !== 'frage' || (z.frage && z.frage.art === 'buzzer')) return;
     var restMs = z.start + z.dauer - jetzt(), rest = Math.max(0, Math.ceil(restMs / 1000)), anteil = Math.max(0, Math.min(1, restMs / z.dauer));
     var lauf = document.getElementById('miniringlauf'), s = document.getElementById('minisek'), ring = document.getElementById('miniring');
     if (lauf) lauf.style.strokeDashoffset = (100 * (1 - anteil)).toFixed(2);
