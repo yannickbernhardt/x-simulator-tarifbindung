@@ -16,6 +16,19 @@
 @font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
   src: url("/quiz/fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Bungee, Jockey One und Libre Franklin (SIL Open Font License, siehe /quiz/fonts/OFL-*.txt), unverändert */
+@font-face { font-family: "Bungee Q"; font-style: normal; font-weight: 400; font-display: swap; src: url("/quiz/fonts/bungee-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bungee Q"; font-style: normal; font-weight: 400; font-display: swap; src: url("/quiz/fonts/bungee-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Jockey Q"; font-style: normal; font-weight: 400; font-display: swap; src: url("/quiz/fonts/jockey-one-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Jockey Q"; font-style: normal; font-weight: 400; font-display: swap; src: url("/quiz/fonts/jockey-one-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Franklin Q"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/quiz/fonts/libre-franklin-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Franklin Q"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/quiz/fonts/libre-franklin-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
 :root {
   --grund: #22101C; --flaeche: #301628; --flaeche2: #43223A; --rand: rgba(246, 240, 220, .16);
   --text: #F6F0DC; --leise: rgba(246, 240, 220, .66); --gold: #FFC24B; --tinte: #2A1222;
@@ -207,6 +220,89 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
 
 #fehler { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: var(--nein); color: var(--tinte); font-weight: 800; padding: 12px 16px; border-radius: 16px; display: none; text-align: center; max-width: 500px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ---------- Wann war das? Gestaltung nach Chronophoto ---------- */
+body.thema-chrono { --grund: #121316; --flaeche: rgba(255, 255, 255, .08); --flaeche2: #2C2F35; --rand: rgba(236, 236, 236, .22); --text: #ECECEC; --leise: rgba(236, 236, 236, .6);
+  --gold: #ECECEC; --tinte: #121316; background: #0E0F11 linear-gradient(168deg, #17191C, #0E0F11) fixed; }
+body.thema-chrono .kopf { background: rgba(0, 0, 0, .95); border-bottom-color: #000; }
+body.thema-chrono .kopf .wer, body.thema-chrono .pille, body.thema-chrono .ort { font-family: "Jockey Q", system-ui, sans-serif; font-weight: 400; letter-spacing: .02em; }
+body.thema-chrono .ort { text-align: center; color: rgba(236, 236, 236, .6); }
+body.thema-chrono .ftext { font-family: "Jockey Q", system-ui, sans-serif; font-weight: 700; text-align: center; font-size: 22px; }
+body.thema-chrono .rundenscheibe { background: linear-gradient(205deg, #1D1F23, #17191C); box-shadow: 0 0 0 2px #ECECEC; }
+body.thema-chrono h1 { font-family: "Bungee Q", system-ui, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0; }
+body.thema-chrono .infotext, body.thema-chrono .platzzeile, body.thema-chrono .karte { font-family: "Jockey Q", system-ui, sans-serif; letter-spacing: .01em; }
+.chj { display: grid; justify-items: center; gap: 16px; }
+.chj .hinweis { font-family: "Jockey Q"; color: rgba(236, 236, 236, .6); text-align: center; font-size: 16px; margin-top: -6px; }
+.jahrfeld { width: 158px; font-family: "Bungee Q"; font-size: 32px; line-height: 1.2; text-align: center; color: #ECECEC; background: #121316; border: 2px solid #ECECEC; border-radius: 999px; padding: 5px 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .1); }
+.jahrfeld:focus { outline: none; box-shadow: 0 0 0 3px rgba(128, 255, 30, .45); }
+.hregler { position: relative; width: 100%; height: 62px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.hregler:focus-visible { outline: 2px solid rgba(128, 255, 30, .6); outline-offset: 4px; border-radius: 8px; }
+.hregler .bahn { position: absolute; left: 14px; right: 14px; top: 0; bottom: 0; }
+.hregler .spur { position: absolute; left: 0; right: 0; top: 13px; height: 10px; border-radius: 999px; background: #2C2F35; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
+.hregler .m { position: absolute; top: 31px; width: 2px; margin-left: -1px; height: 5px; background: #50555D; }
+.hregler .m.z { height: 9px; background: #8B9098; }
+.hregler .w { position: absolute; top: 44px; transform: translateX(-50%); font-family: "Jockey Q"; font-weight: 700; font-size: 11px; color: #A9ADB4; white-space: nowrap; }
+.hregler .griff { position: absolute; top: 5px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #121316; border: 2px solid #ECECEC; box-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  box-sizing: border-box; transition: transform .15s; z-index: 2; }
+.hregler.zieht .griff { transform: scale(1.18); }
+.hregler .griff.klein { top: 10px; width: 16px; height: 16px; margin-left: -8px; }
+.hregler .griff.ziel { background: #80FF1E; z-index: 3; }
+.hregler .band { position: absolute; top: 13px; height: 10px; }
+.csenden { width: 200px; height: 54px; font-family: "Bungee Q"; font-weight: 700; font-size: 22px; color: #ECECEC; background: #121316; border: 2px solid #ECECEC; border-radius: 10px; cursor: pointer; }
+.csenden:active { background: #ECECEC; color: #121316; }
+.cerg2 { display: grid; justify-items: center; gap: 10px; text-align: center; margin-bottom: 16px; }
+.clabel { font-family: "Bungee Q"; font-size: 15px; letter-spacing: .14em; opacity: .6; text-transform: uppercase; }
+.cpill2 { font-family: "Bungee Q"; font-size: 30px; line-height: 1.2; padding: 4px 30px; border-radius: 999px; background: #ECECEC; color: #121316; border: 2px solid #ECECEC; }
+.cpunkte { font-family: "Bungee Q"; font-weight: 700; font-size: 40px; line-height: 1; color: #80FF1E; text-shadow: 0 1px 5px #000; }
+.cbalken { width: min(256px, 80%); height: 10px; border-radius: 999px; background: #2C2F35; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); overflow: hidden; }
+.cbalken i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 1s .2s cubic-bezier(.3, .8, .3, 1); }
+.cwahr { font-family: "Bungee Q"; font-size: 22px; line-height: 1.2; margin-top: 4px; }
+.cdiff { font-family: "Jockey Q"; font-size: 17px; color: rgba(236, 236, 236, .75); }
+.ctotal { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-top: 4px; }
+.ctotal span { font-family: "Bungee Q"; font-weight: 700; font-size: 15px; letter-spacing: .14em; opacity: .6; text-transform: uppercase; }
+.ctotal b { font-family: "Bungee Q"; font-weight: 700; font-size: 38px; }
+.pbild { position: relative; width: 100%; overflow: hidden; border-radius: 10px; margin-top: 14px; background: #1D1F23; }
+.pbild img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+
+/* ---------- Wie geht die Kurve weiter? Gestaltung nach „You Draw It“ ---------- */
+body.thema-kurve { --grund: #FDFDFC; --flaeche: #F0F0F0; --flaeche2: #E2E3E4; --rand: rgba(29, 33, 36, .16); --text: #1D2124; --leise: #606365; --gold: #FF9900; --tinte: #1D2124;
+  --druck: 0 4px 0 rgba(0, 0, 0, .08); font-family: "Franklin Q", "DM Sans Q", system-ui, sans-serif; }
+body.thema-kurve .kopf { background: rgba(253, 253, 252, .96); }
+body.thema-kurve .ftext, body.thema-kurve h1 { font-weight: 800; }
+body.thema-kurve .rundenscheibe { background: #FFE0B3; }
+body.thema-kurve .senden { color: #fff; background: #FF9900; }
+body.thema-kurve .senden:disabled { background: var(--flaeche2); color: var(--leise); }
+body.thema-kurve .ergebnis.gut { background: #D7F0DD; }
+body.thema-kurve .ergebnis.mittel { background: #FFE0B3; }
+body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
+.kunter { font-size: 14.5px; color: var(--leise); margin: -10px 0 10px; }
+.kzeichnen { border-radius: 14px; background: #fff; border: 1px solid #E4E4E4; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+.kzeichnen svg { width: 100%; height: auto; display: block; font-family: "Franklin Q", system-ui, sans-serif; }
+.kstatus { text-align: center; font-weight: 700; color: var(--leise); margin: 10px 0 0; min-height: 1.4em; font-size: 15px; }
+.wahr-linie { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nachzeichnen 1.6s .3s cubic-bezier(.4, .1, .3, 1) forwards; }
+.wahr-flaeche, .wahr-punkt, .wahr-kasten { opacity: 0; animation: einblenden .6s 1.8s forwards; }
+@keyframes nachzeichnen { to { stroke-dashoffset: 0; } }
+@keyframes einblenden { to { opacity: 1; } }
+
+/* ---------- Team-Tresor ---------- */
+.tkarten { display: grid; gap: 10px; margin-bottom: 12px; }
+.tkarte { background: var(--text); color: var(--tinte); border-radius: 18px; padding: 14px 16px 12px; box-shadow: var(--druck); }
+.tkarte .tz { display: flex; gap: 8px; margin-bottom: 8px; }
+.tkarte .tz b { width: 46px; height: 58px; border-radius: 10px; background: var(--tinte); color: var(--gold); display: grid; place-items: center; font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tkarte p { font-size: 18px; font-weight: 750; line-height: 1.25; }
+.tkarte small { display: block; margin-top: 6px; color: rgba(42, 18, 34, .6); font-weight: 700; font-size: 13px; }
+.tcodefeld { text-align: center; font-size: 40px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; font-variant-numeric: tabular-nums; }
+.tunten { padding-top: 18px; background: linear-gradient(rgba(34, 16, 28, 0), var(--grund) 18%); }
+.tunten .feld { margin: 0 0 4px; padding-block: 8px; }
+.tunten .tmeldung { margin: 0 0 8px; min-height: 1.3em; }
+.tmeldung { text-align: center; font-weight: 800; min-height: 1.4em; margin: 6px 0 0; }
+.tmeldung.falsch { color: var(--nein); }
+.tcode2 { display: flex; gap: 8px; justify-content: center; margin: 8px 0 4px; }
+.tcode2 b { width: 52px; height: 66px; border-radius: 12px; background: var(--tinte); color: var(--gold); display: grid; place-items: center; font-size: 38px; font-weight: 900; }
+.tweg2 { margin: 12px 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15.5px; line-height: 1.38; }
+@keyframes wackeln { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.wackelt { animation: wackeln .4s; }
+
 /* Buzzer-Runde: Das Handy zeigt nur die Frage und die Regel, gebuzzert wird vorne */
 .bzhinweis p { margin-top: 10px; line-height: 1.4; }
 .bzregel { border-radius: 14px; padding: 10px 12px; color: var(--tinte); font-weight: 600; }
@@ -227,7 +323,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   var SCHLUESSEL = 'quiz-' + CODE;
   var BU = ['A', 'B', 'C', 'D'], FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
   var PAARFARBE = ['#FFB38A', '#9FE0D4', '#C9B7F2', '#F2E58A', '#FFA3BE', '#A9D2FF', '#BCE39F', '#F0C48E'];
-  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1, geo: 1 };
+  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1, geo: 1, jahr: 1, kurve: 1 };
   var WIKI = ['https://upload.wikimedia.org/wikipedia/commons/thumb/', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/'];
   var inhalt = document.getElementById('inhalt'), kopfEl = document.getElementById('kopf'), fehlerEl = document.getElementById('fehler');
   var z = null, letzterSchluessel = '', versatz = 0, sendet = false, umbenennen = false, warDabei = false, vorigerPlatz = null, standPlatz = null;
@@ -290,8 +386,11 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   function hatGeantwortet() { return z && z.meine !== null && z.meine !== undefined; }
   function ortZeile() {
     var f = z.frage, r = z.runde;
-    if (r.mini) return esc(r.titel) + (f.von > 1 ? ', Durchgang ' + f.nr + ' von ' + f.von : '');
-    return esc(r.titel) + ', Frage ' + f.nr + ' von ' + f.von;
+    /* Nach „?“ oder „!“ am Ende des Rundentitels kein Komma */
+    var t = /[?!]$/.test(r.titel) ? ' ' : ', ';
+    if (r.mini) return esc(r.titel) + (f.von > 1 ? t + 'Durchgang ' + f.nr + ' von ' + f.von : '');
+    var wort = { jahr: 'Foto', kurve: 'Kurve', tresor: 'Tresor' }[f.art] || 'Frage';
+    return esc(r.titel) + t + wort + ' ' + f.nr + ' von ' + f.von;
   }
   function kopfzeile() { return '<div class="ort">' + ortZeile() + '</div><h2 class="ftext">' + esc(z.frage.text) + '</h2>'; }
   /* Was in einem Minispiel schon getippt ist, bevor es abgeschickt wird */
@@ -318,6 +417,8 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     }
     else if (f.art === 'tippen') titel = m + '-mal ' + motiv().mal;
     else if (f.art === 'geo') titel = 'Tipp gespeichert';
+    else if (f.art === 'jahr') titel = 'Ihr Tipp: ' + esc(m);
+    else if (f.art === 'kurve') { titel = 'Kurve gespeichert'; text = '<div class="kzeichnen" style="margin-top:12px">' + kurveSvgHandy(f.kurve, m, false, true) + '</div>'; }
     else titel = 'Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m]));
     return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
       '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
@@ -333,6 +434,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   function frageAnsicht() {
     var f = z.frage;
     if (f.art === 'buzzer') return buzzerHinweis();
+    if (f.art === 'tresor') return tresorAnsicht();
     if (hatGeantwortet()) return gespeichertAnsicht();
     if (MINI[f.art]) return kopfzeile() + '<div id="spiel"></div>';
     if (f.art === 'schaetzen') {
@@ -360,6 +462,8 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     else if (art === 'reaktion') maleReakt(feld);
     else if (art === 'tippen') malePumpe(feld);
     else if (art === 'geo') maleGeo(feld);
+    else if (art === 'jahr') maleJahr(feld);
+    else if (art === 'kurve') maleKurve(feld);
   }
   function maleUrteil(feld) {
     var f = z.frage, e = entwurfFuer(), u = labels(), n = f.karten.length, k = Math.min(e.pos, n - 1), p = f.karten[k];
@@ -668,6 +772,312 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     });
   }
 
+  /* ---------- Wann war das? (im Stil von Chronophoto) ---------- */
+  var WIKI_ORIGINAL = 'https://upload.wikimedia.org/wikipedia/commons/';
+  function fotoAdresse(pfad) { return (/\/\d+px-[^\/]+$/.test(pfad) ? WIKI[0] : WIKI_ORIGINAL) + pfad; }
+  function jahrPunkte(d) { return d >= 30 ? 0 : Math.round(10 * Math.pow((30 - d) / 30, 1.3)); }
+  function abstandFarbe(d) { return d === 0 ? '#4CF85A' : 'hsl(' + Math.round(105 * (1 - Math.min(d, 25) / 25)) + ', 90%, 55%)'; }
+  function reglerSkala(ab, bis) {
+    var h = '', x = function (j) { return ((j - ab) / (bis - ab) * 100).toFixed(3) + '%'; };
+    for (var j = Math.ceil(ab / 5) * 5; j <= bis; j += 5) {
+      var zehn = j % 10 === 0;
+      h += '<i class="m' + (zehn ? ' z' : '') + '" style="left:' + x(j) + '"></i>';
+      if (zehn) h += '<span class="w" style="left:' + x(j) + '">' + j + '</span>';
+    }
+    return h;
+  }
+  function maleJahr(feld) {
+    var f = z.frage, e = entwurfFuer(), ab = f.ab || 1900, bis = f.bis || 2025;
+    // Wie im Vorbild steht der Regler am Anfang irgendwo in der Mitte
+    if (e.jahr == null) e.jahr = Math.min(bis, Math.max(ab, 1950 + Math.floor(Math.random() * 26)));
+    feld.innerHTML = '<div class="chj"><input class="jahrfeld" id="jahrfeld" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Jahr eintippen" value="' + e.jahr + '">' +
+      '<div class="hregler" id="jahrregler" role="slider" tabindex="0" aria-label="Jahr" aria-valuemin="' + ab + '" aria-valuemax="' + bis + '" aria-valuenow="' + e.jahr + '">' +
+      '<div class="bahn"><div class="spur"></div>' + reglerSkala(ab, bis) + '<i class="griff" id="jahrgriff"></i></div></div>' +
+      '<button class="csenden" type="button" id="jahrSenden">Abschicken</button>' +
+      '<p class="hinweis">Regler schieben oder das Jahr oben eintippen.</p></div>';
+    jahrSetzen(e.jahr, false);
+    bindeRegler();
+  }
+  function jahrSetzen(j, bewegt) {
+    var f = z.frage, e = entwurfFuer(), ab = f.ab || 1900, bis = f.bis || 2025;
+    j = Math.min(bis, Math.max(ab, Math.round(j)));
+    e.jahr = j; if (bewegt) e.jahrBewegt = true;
+    var g = document.getElementById('jahrgriff'), fd = document.getElementById('jahrfeld'), r = document.getElementById('jahrregler');
+    if (g) g.style.left = ((j - ab) / (bis - ab) * 100).toFixed(3) + '%';
+    if (fd && document.activeElement !== fd) fd.value = j;
+    if (r) r.setAttribute('aria-valuenow', j);
+  }
+  function bindeRegler() {
+    var r = document.getElementById('jahrregler'), fd = document.getElementById('jahrfeld');
+    if (!r || !fd) return;
+    var ab = z.frage.ab || 1900, bis = z.frage.bis || 2025, zieht = false, zuletzt = null;
+    var jahrAus = function (cx) { var b = r.querySelector('.bahn').getBoundingClientRect(); return ab + (cx - b.left) / Math.max(b.width, 1) * (bis - ab); };
+    r.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault(); zieht = true; r.classList.add('zieht');
+      try { r.setPointerCapture(ev.pointerId); } catch (err) { /* egal */ }
+      jahrSetzen(jahrAus(ev.clientX), true);
+    });
+    r.addEventListener('pointermove', function (ev) {
+      if (!zieht) return;
+      jahrSetzen(jahrAus(ev.clientX), true);
+      var j = entwurfFuer().jahr;
+      if (j % 10 === 0 && j !== zuletzt && navigator.vibrate) navigator.vibrate(6);
+      zuletzt = j;
+    });
+    var los = function () { zieht = false; r.classList.remove('zieht'); };
+    r.addEventListener('pointerup', los);
+    r.addEventListener('pointercancel', los);
+    r.addEventListener('keydown', function (ev) {
+      var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[ev.key];
+      if (!d) return;
+      ev.preventDefault(); jahrSetzen(entwurfFuer().jahr + d, true);
+    });
+    fd.addEventListener('input', function () {
+      var v = fd.value.replace(/\D/g, '').slice(0, 4);
+      if (fd.value !== v) fd.value = v;
+      if (v.length === 4) jahrSetzen(Number(v), true);
+    });
+    fd.addEventListener('blur', function () { fd.value = entwurfFuer().jahr; });
+    fd.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fd.blur(); } });
+  }
+  function jahrLoesung(f, e, m, hatte) {
+    var ab = f.ab || 1900, bis = f.bis || 2025, d = m ? m.wert : null, pk = m ? jahrPunkte(d) : 0;
+    var x = function (j) { return ((j - ab) / (bis - ab) * 100).toFixed(3) + '%'; };
+    var farbe = d === null ? '#2C2F35' : abstandFarbe(d);
+    var regler = '<div class="hregler fest" aria-hidden="true"><div class="bahn"><div class="spur"></div>' + reglerSkala(ab, bis) +
+      (hatte ? '<i class="band" style="left:' + x(Math.min(z.meine, f.jahr)) + ';width:' + (Math.abs(z.meine - f.jahr) / (bis - ab) * 100).toFixed(3) + '%;background:' + farbe + '"></i>' +
+        '<i class="griff klein" style="left:' + x(z.meine) + '"></i>' : '') + '<i class="griff ziel" style="left:' + x(f.jahr) + '"></i></div></div>';
+    var ar = f.format ? f.format[0] / (f.format[1] * (1 - (f.ausschnitt || 0))) : 1.5;
+    var bild = f.foto ? '<div class="pbild" style="aspect-ratio:' + ar.toFixed(4) + '"><img alt="Foto zur Frage" src="' + esc(fotoAdresse(f.foto)) + '"></div>' : '';
+    var team = teams() && e.punkte != null ? '<p class="cdiff">Ihr Team bekommt +' + e.punkte + ' Punkte.</p>' : '';
+    return '<div class="ort">' + ortZeile() + '</div><div class="cerg2"><div class="clabel">Ihr Tipp</div><div class="cpill2">' + (hatte ? esc(z.meine) : '–') + '</div>' +
+      '<div class="cpunkte">+' + pk + '</div><div class="cbalken"><i data-w="' + (pk * 10) + '" style="background:' + farbe + '"></i></div>' +
+      '<div class="cwahr">Das Foto ist von ' + esc(f.jahr) + '</div>' + regler +
+      '<p class="cdiff">' + (hatte ? (d === 0 ? 'Genau getroffen!' : d + (d === 1 ? ' Jahr' : ' Jahre') + ' daneben') : 'Kein Tipp abgegeben.') + '</p>' + team +
+      (z.ich ? '<div class="ctotal"><span>Insgesamt</span><b>' + z.ich.punkte + '</b></div>' : '') + '</div>' + platzzeile() + infoBlock(f) + bild;
+  }
+
+  /* ---------- Wie geht die Kurve weiter? (im Stil von „You Draw It“) ---------- */
+  var KH = { w: 420, h: 390, l: 54, r: 18, o: 50, u: 36 };
+  function kurvenMass(k) {
+    var x0 = k.x[0], x1 = k.x[k.x.length - 1];
+    return { X: function (x) { return KH.l + (x - x0) / (x1 - x0) * (KH.w - KH.l - KH.r); },
+      Y: function (y) { return KH.h - KH.u - (y - k.min) / (k.max - k.min) * (KH.h - KH.u - KH.o); } };
+  }
+  function p2(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
+  /* Weiche Linie durch alle Punkte (monoton kubisch nach Fritsch und Carlson, schießt nicht über) */
+  function glatt(p) {
+    var n = p.length, i;
+    if (n < 2) return n ? 'M' + p2(p[0]) : '';
+    if (n === 2) return 'M' + p2(p[0]) + 'L' + p2(p[1]);
+    var dx = [], m = [], t = [];
+    for (i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / (dx[i] || 1); }
+    t[0] = m[0]; t[n - 1] = m[n - 2];
+    for (i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+      var a = t[i] / m[i], b = t[i + 1] / m[i], q = a * a + b * b;
+      if (q > 9) { var tau = 3 / Math.sqrt(q); t[i] = tau * a * m[i]; t[i + 1] = tau * b * m[i]; }
+    }
+    var d = 'M' + p2(p[0]);
+    for (i = 0; i < n - 1; i++) {
+      var h3 = dx[i] / 3;
+      d += 'C' + (p[i][0] + h3).toFixed(1) + ',' + (p[i][1] + t[i] * h3).toFixed(1) + ' ' + (p[i + 1][0] - h3).toFixed(1) + ',' + (p[i + 1][1] - t[i + 1] * h3).toFixed(1) + ' ' + p2(p[i + 1]);
+    }
+    return d;
+  }
+  function kurvenWert(k, y, achse) {
+    if (k.einheit === 'Tsd.') return achse ? zahl(y, 0) : zahl(Math.round(y) * 1000, 0);
+    if (k.einheit === '€') return zahl(y, achse ? 0 : k.stellen) + ' €';
+    if (k.einheit === '%') return zahl(y, achse ? 0 : k.stellen) + ' %';
+    return zahl(y, achse ? 0 : k.stellen) + (k.einheit ? ' ' + k.einheit : '');
+  }
+  function wertKasten(x, y, text, farbe, oben, klasse) {
+    var w = text.length * 8.6 + 20, h = 27, ky = oben ? y - 14 - h : y + 14, px = x;
+    x = Math.min(Math.max(x, KH.l + w / 2 + 2), KH.w - w / 2 - 2);
+    px = Math.min(Math.max(px, x - w / 2 + 8), x + w / 2 - 8);
+    var spitze = oben ? 'M' + (px - 6).toFixed(1) + ',' + (ky + h) + 'L' + px.toFixed(1) + ',' + (ky + h + 7) + 'L' + (px + 6).toFixed(1) + ',' + (ky + h) + 'Z'
+      : 'M' + (px - 6).toFixed(1) + ',' + ky + 'L' + px.toFixed(1) + ',' + (ky - 7) + 'L' + (px + 6).toFixed(1) + ',' + ky + 'Z';
+    return '<g' + (klasse ? ' class="' + klasse + '"' : '') + '><rect x="' + (x - w / 2).toFixed(1) + '" y="' + ky.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="3" fill="' + farbe + '"/>' +
+      '<path d="' + spitze + '" fill="' + farbe + '"/><text x="' + x.toFixed(1) + '" y="' + (ky + 19).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">' + esc(text) + '</text></g>';
+  }
+  /* mein: gezeichnete Werte (oder null), loesung: echte Kurve zeigen, still: ohne Zeichenhinweis */
+  function kurveSvgHandy(k, mein, loesung, still) {
+    var M = kurvenMass(k), n = k.x.length, b = k.bekannt, unten = M.Y(k.min), s = '', y, i;
+    s += '<svg viewBox="0 0 ' + KH.w + ' ' + KH.h + '"><defs><linearGradient id="hverlauf" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#00345E" stop-opacity=".3"/><stop offset="1" stop-color="#00345E" stop-opacity="0"/></linearGradient></defs>';
+    for (y = Math.ceil(k.min / k.schritt - 1e-9) * k.schritt; y <= k.max + 1e-9; y += k.schritt) {
+      var yy = M.Y(y).toFixed(1);
+      s += '<line x1="' + KH.l + '" x2="' + (KH.w - KH.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="#1D2124" stroke-opacity="' + (y === k.min ? '.45' : '.16') + '"' + (y === k.min ? '' : ' stroke-dasharray="2 4"') + '/>' +
+        '<text x="' + (KH.l - 8) + '" y="' + (Number(yy) + 5) + '" text-anchor="end" font-size="14" fill="#606365">' + kurvenWert(k, y, true) + '</text>';
+    }
+    var zuletzt = -1e9;
+    k.x.forEach(function (x) {
+      if (n > 14 && x % 5 !== 0) return;
+      var xx = M.X(x);
+      if (xx - zuletzt < 42) return;
+      zuletzt = xx;
+      s += '<text x="' + xx.toFixed(1) + '" y="' + (unten + 24).toFixed(1) + '" text-anchor="middle" font-size="14" fill="#606365">' + x + '</text>';
+    });
+    var xa = M.X(k.x[b - 1]), xe = M.X(k.x[n - 1]);
+    s += '<rect x="' + xa.toFixed(1) + '" y="' + (KH.o - 42) + '" width="' + (xe - xa).toFixed(1) + '" height="30" fill="#FFE0B3"/>' +
+      '<text x="' + ((xa + xe) / 2).toFixed(1) + '" y="' + (KH.o - 22) + '" text-anchor="middle" font-size="12.5" letter-spacing="1.8" fill="#808080">IHRE EINSCHÄTZUNG</text>' +
+      '<line x1="' + xa.toFixed(1) + '" x2="' + xa.toFixed(1) + '" y1="' + (KH.o - 12) + '" y2="' + unten.toFixed(1) + '" stroke="#1D2124" stroke-opacity=".3" stroke-dasharray="2 4"/>';
+    if (!loesung && !still) s += '<rect x="' + xa.toFixed(1) + '" y="' + (KH.o - 12) + '" width="' + (xe - xa).toFixed(1) + '" height="' + (unten - KH.o + 12).toFixed(1) + '" fill="#FFE0B3" fill-opacity=".18"/>';
+    var bek = [];
+    for (i = 0; i < b; i++) bek.push([M.X(k.x[i]), M.Y(k.y[i])]);
+    var ende = bek[b - 1], pfad = glatt(bek);
+    s += '<path d="' + pfad + 'L' + ende[0].toFixed(1) + ',' + unten.toFixed(1) + 'L' + bek[0][0].toFixed(1) + ',' + unten.toFixed(1) + 'Z" fill="url(#hverlauf)"/>' +
+      '<path d="' + pfad + '" fill="none" stroke="#00345E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    bek.forEach(function (p) { s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#1D2124"/>'; });
+    s += wertKasten(ende[0], ende[1], kurvenWert(k, k.y[b - 1]), '#00345E', true);
+    var spur = function (werte) {
+      var p = [ende];
+      werte.forEach(function (v, j) { if (v !== null && v !== undefined) p.push([M.X(k.x[b + j]), M.Y(v)]); });
+      return p;
+    };
+    if (loesung) {
+      var wahr = spur(k.y.slice(b)), wp = glatt(wahr), last = wahr[wahr.length - 1];
+      s += '<path class="wahr-flaeche" d="' + wp + 'L' + last[0].toFixed(1) + ',' + unten.toFixed(1) + 'L' + ende[0].toFixed(1) + ',' + unten.toFixed(1) + 'Z" fill="url(#hverlauf)"/>' +
+        '<path class="wahr-linie" pathLength="1" d="' + wp + '" fill="none" stroke="#00345E" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      wahr.slice(1).forEach(function (p) { s += '<circle class="wahr-punkt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#00345E"/>'; });
+    }
+    var meine = mein ? spur(mein) : [ende];
+    s += '<path id="meinelinie" d="' + (meine.length > 1 ? glatt(meine) : '') + '" fill="none" stroke="#FF9900" stroke-width="4.5" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g id="meinepunkte">' + meine.slice(1).map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#FF9900"/>'; }).join('') + '</g>';
+    if (loesung) {
+      var letztX = M.X(k.x[n - 1]), meinEnde = mein && mein.length ? mein[mein.length - 1] : null, wahrOben = meinEnde === null || k.y[n - 1] >= meinEnde;
+      s += wertKasten(letztX, M.Y(k.y[n - 1]), kurvenWert(k, k.y[n - 1]), '#00345E', wahrOben, 'wahr-kasten');
+      if (meinEnde !== null) s += wertKasten(letztX, M.Y(meinEnde), 'Sie: ' + kurvenWert(k, meinEnde), '#FF9900', !wahrOben);
+    }
+    if (!loesung && !still) {
+      var ty = ende[1] < KH.h - 120 ? ende[1] + 62 : ende[1] - 56;
+      s += '<g id="khinweis"><circle cx="' + ende[0].toFixed(1) + '" cy="' + ende[1].toFixed(1) + '" r="17" fill="none" stroke="#AAAAAA" stroke-width="2"><animate attributeName="r" values="8;22" dur="1.6s" repeatCount="indefinite"/>' +
+        '<animate attributeName="opacity" values=".9;0" dur="1.6s" repeatCount="indefinite"/></circle>' +
+        '<text x="' + (ende[0] + 12).toFixed(1) + '" y="' + ty.toFixed(1) + '" font-size="15" fill="#696969">Mit dem Finger von hier</text>' +
+        '<text x="' + (ende[0] + 12).toFixed(1) + '" y="' + (ty + 19).toFixed(1) + '" font-size="15" fill="#696969">bis ganz rechts zeichnen</text></g>';
+    }
+    return s + '</svg>';
+  }
+  /* Was noch fehlt, wird mit dem nächsten gezeichneten Wert gefüllt; mindestens die Hälfte muss gezeichnet sein */
+  function kurveFertig(werte, k) {
+    var da = werte.filter(function (v) { return v !== null; }).length;
+    if (da < Math.ceil(werte.length / 2)) return null;
+    var aus = werte.slice(), letzter = null, i;
+    for (i = 0; i < aus.length; i++) { if (aus[i] === null) aus[i] = letzter; else letzter = aus[i]; }
+    for (i = aus.length - 1, letzter = null; i >= 0; i--) { if (aus[i] === null) aus[i] = letzter; else letzter = aus[i]; }
+    var st = Math.pow(10, k.stellen);
+    return aus.map(function (v) { return Math.round(v * st) / st; });
+  }
+  function maleKurve(feld) {
+    var f = z.frage, k = f.kurve, e = entwurfFuer();
+    if (!e.kurve) e.kurve = k.x.slice(k.bekannt).map(function () { return null; });
+    feld.innerHTML = (k.hinweis ? '<p class="kunter">' + esc(k.hinweis) + '</p>' : '') + '<div class="kzeichnen" id="kzeichnen">' + kurveSvgHandy(k, e.kurve, false) + '</div>' +
+      '<p class="kstatus" id="kstatus"></p><div class="unten"><button class="senden" type="button" id="kurveSenden" disabled>Bis zum Ende zeichnen</button>' +
+      '<p class="mitte"><button class="link" type="button" id="kurveNeu">Neu zeichnen</button></p></div>';
+    bindeZeichnen();
+    kurveAktualisieren();
+  }
+  function bindeZeichnen() {
+    var box = document.getElementById('kzeichnen'), svg = box && box.querySelector('svg');
+    if (!svg) return;
+    var k = z.frage.kurve, M = kurvenMass(k), b = k.bekannt, xs = k.x.slice(b).map(M.X), xa = M.X(k.x[b - 1]), zieht = false, letzte = null;
+    var punkt = function (ev) { var r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * KH.w, (ev.clientY - r.top) / r.height * KH.h]; };
+    var wertAus = function (py) { var y = k.min + (KH.h - KH.u - py) / (KH.h - KH.u - KH.o) * (k.max - k.min); return Math.min(k.max, Math.max(k.min, y)); };
+    function setze(ev) {
+      var p = punkt(ev);
+      if (p[0] < xa - 24) return;
+      var e = entwurfFuer(), i = 0, best = 1e9;
+      xs.forEach(function (x, j) { var d = Math.abs(x - p[0]); if (d < best) { best = d; i = j; } });
+      var w = wertAus(p[1]);
+      // Wer schnell wischt, überspringt Punkte: die dazwischen werden gleichmäßig aufgefüllt
+      if (letzte && letzte.i !== i) {
+        var schritt = i > letzte.i ? 1 : -1;
+        for (var j = letzte.i + schritt; j !== i; j += schritt) e.kurve[j] = letzte.w + (w - letzte.w) * (j - letzte.i) / (i - letzte.i);
+      }
+      e.kurve[i] = w; letzte = { i: i, w: w };
+      kurveAktualisieren();
+    }
+    svg.addEventListener('pointerdown', function (ev) {
+      if (hatGeantwortet() || sendet) return;
+      ev.preventDefault(); zieht = true; letzte = null;
+      try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* egal */ }
+      setze(ev);
+    });
+    svg.addEventListener('pointermove', function (ev) { if (zieht) { ev.preventDefault(); setze(ev); } });
+    var ende = function () { zieht = false; letzte = null; };
+    svg.addEventListener('pointerup', ende);
+    svg.addEventListener('pointercancel', ende);
+  }
+  function kurveAktualisieren() {
+    var svg = document.querySelector('#kzeichnen svg');
+    if (!svg || !z.frage || !z.frage.kurve) return;
+    var k = z.frage.kurve, M = kurvenMass(k), b = k.bekannt, e = entwurfFuer();
+    var p = [[M.X(k.x[b - 1]), M.Y(k.y[b - 1])]];
+    e.kurve.forEach(function (v, j) { if (v !== null) p.push([M.X(k.x[b + j]), M.Y(v)]); });
+    var linie = svg.querySelector('#meinelinie'), pg = svg.querySelector('#meinepunkte'), hw = svg.querySelector('#khinweis');
+    if (linie) linie.setAttribute('d', p.length > 1 ? glatt(p) : '');
+    if (pg) pg.innerHTML = p.slice(1).map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="#FF9900"/>'; }).join('');
+    var offen = e.kurve.filter(function (v) { return v === null; }).length;
+    if (hw) hw.style.display = offen === e.kurve.length ? '' : 'none';
+    var st = document.getElementById('kstatus'), kn = document.getElementById('kurveSenden');
+    var letzter = null; e.kurve.forEach(function (v) { if (v !== null) letzter = v; });
+    if (st) st.textContent = offen === e.kurve.length ? 'Im hellen Bereich mit dem Finger zeichnen.'
+      : offen ? 'Noch ' + offen + (offen === 1 ? ' Punkt' : ' Punkte') + ' bis zum Ende. Zuletzt: ' + kurvenWert(k, letzter)
+      : 'Fertig gezeichnet. Am Ende: ' + kurvenWert(k, e.kurve[e.kurve.length - 1]);
+    if (kn) { kn.disabled = offen > 0; kn.textContent = offen ? 'Bis zum Ende zeichnen' : 'Kurve abschicken'; }
+  }
+  function kurveLoesung(f, e, m, hatte) {
+    var k = f.kurve, info = z.info || {};
+    var daneben = !m ? '' : k.einheit === 'Tsd.' ? zahl(Math.round(m.wert * 1000), 0) + ' Geburten' : k.einheit === '%' ? zahl(m.wert, 1) + ' Prozentpunkte' : kurvenWert(k, m.wert);
+    var klasse = m && m.anteil >= .75 ? 'gut' : m && m.anteil >= .4 ? 'mittel' : 'schlecht';
+    var schnitt = info.schnittFehler != null ? '<p>Die Klasse lag im Schnitt ' + (k.einheit === 'Tsd.' ? zahl(Math.round(info.schnittFehler * 1000), 0) + ' Geburten' : k.einheit === '%' ? zahl(info.schnittFehler, 1) + ' Prozentpunkte' : kurvenWert(k, info.schnittFehler)) + ' daneben.</p>' : '';
+    /* Im Teamspiel: eigene Punkte groß, darunter, was das Team bekommt (Schnitt aller Handys) */
+    var pk = m ? Math.round(10 * m.anteil) : 0;
+    var team = teams() && e.punkte != null ? '<p>Ihr Team bekommt +' + e.punkte + ' Punkte (Schnitt aller Handys im Team).</p>' : '';
+    return kopfzeile() + '<div class="kzeichnen">' + kurveSvgHandy(k, hatte ? z.meine : null, true) + '</div>' +
+      '<div class="ergebnis ' + klasse + '" style="margin-top:14px"><b class="titel">' + (hatte ? 'Sie lagen im Schnitt ' + daneben + ' daneben.' : 'Keine Kurve abgegeben.') + '</b>' + schnitt + plus(teams() ? pk : e.punkte) + team + '</div>' +
+      platzzeile() + infoBlock(f);
+  }
+
+  /* ---------- Team-Tresor ---------- */
+  var tresorSperre = 0;
+  function uhrzeit(ms) { var sk = Math.max(0, Math.round(ms / 1000)); return Math.floor(sk / 60) + ':' + String(sk % 60).padStart(2, '0'); }
+  function tresorAnsicht() {
+    var f = z.frage, t = z.tresor || { hinweise: [], stellen: 3, anzahl: 0 };
+    var kopf = '<div class="ort">' + ortZeile() + '</div><h2 class="ftext">' + esc(f.text) + '</h2>';
+    if (t.geknackt) {
+      return kopf + '<div class="ergebnis gut"><div class="gross">🔓</div><b class="titel">Geknackt! Platz ' + t.geknackt.platz + '</b><p>Ihr Team hat den Tresor nach ' + uhrzeit(t.geknackt.zeit) + ' geöffnet.</p></div>' +
+        '<p class="leise mitte" id="tstand"></p>';
+    }
+    var karten = (t.hinweise || []).map(function (h) {
+      return '<div class="tkarte"><div class="tz">' + h.zahl.split('').map(function (c) { return '<b>' + esc(c) + '</b>'; }).join('') + '</div><p>' + esc(h.text) + '</p><small>Hinweis ' + h.nr + ' von ' + t.anzahl + '</small></div>';
+    }).join('');
+    var mehr = t.hinweise.length > 1 ? 'Ihr Handy zeigt ' + t.hinweise.length + ' Hinweise, die anderen hat Ihr Team.' : 'Die anderen Hinweise stehen auf den anderen Handys in Ihrem Team.';
+    return kopf + '<div class="tkarten">' + (karten || '<p class="leise">Ihr Hinweis kommt gleich.</p>') + '</div>' +
+      '<p class="leise" style="margin-bottom:14px">' + mehr + ' Lesen Sie Ihren Hinweis laut vor. Nur zusammen finden Sie den Code.</p>' +
+      '<form id="tresorform" autocomplete="off"><div class="unten tunten"><input class="feld tcodefeld" id="tresorcode" type="text" inputmode="numeric" maxlength="' + t.stellen + '" placeholder="' + new Array(t.stellen + 1).join('•') + '" aria-label="Code">' +
+      '<p class="tmeldung" id="tmeldung"></p><button class="senden" type="submit" id="tresorknopf">Tresor öffnen</button></div></form>';
+  }
+  function tresorAktualisieren() {
+    if (!z || z.phase !== 'frage' || !z.frage || z.frage.art !== 'tresor' || !z.tresor) return;
+    var st = document.getElementById('tstand');
+    if (st) st.textContent = z.tresor.teamsOffen + ' von ' + (z.teams ? z.teams.length : '?') + ' Teams haben ihren Tresor offen. Warten Sie auf die Auflösung am Beamer.';
+    var kn = document.getElementById('tresorknopf');
+    if (!kn) return;
+    var bis = Math.max(tresorSperre, z.tresor.sperreBis || 0), rest = Math.ceil((bis - jetzt()) / 1000);
+    if (rest > 0) { kn.disabled = true; kn.textContent = 'Nächster Versuch in ' + rest + ' s'; }
+    else if (kn.disabled && kn.dataset.sendet !== '1') { kn.disabled = false; kn.textContent = 'Tresor öffnen'; }
+  }
+  function tresorLoesung(f, e) {
+    var t = f.tresor || {}, te = z.tresorErgebnis || {}, meins = te.meins;
+    var code = String(t.code || '').split('').map(function (c) { return '<b>' + esc(c) + '</b>'; }).join('');
+    return kopfzeile() + '<div class="ergebnis ' + (meins ? (meins.platz === 1 ? 'gut' : 'mittel') : 'schlecht') + '"><div class="gross">' + (meins ? '🔓' : '🔒') + '</div>' +
+      '<b class="titel">' + (meins ? 'Platz ' + meins.platz + ', nach ' + uhrzeit(meins.zeit) : 'Diesmal ist Ihr Tresor zu geblieben.') + '</b>' + plus(e.punkte) + '</div>' +
+      '<div class="karte" style="text-align:left"><div class="ort" style="text-align:center">Der Code</div><div class="tcode2">' + code + '</div>' +
+      '<ol class="tweg2">' + (t.weg || []).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ol></div>' + platzzeile() + infoBlock(f);
+  }
+
   /* Kurz vor Zeitende schickt das Handy ab, was schon getippt ist. Fehlendes zählt als falsch. */
   function teilAbgabe() {
     if (!z || z.phase !== 'frage' || !z.frage || !MINI[z.frage.art] || hatGeantwortet() || sendet) return;
@@ -680,6 +1090,8 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     else if (f.art === 'reaktion' && e.reakt.versuche.length) { clearTimeout(e.reakt.timer); w = besteZeit(e.reakt.versuche); }
     else if (f.art === 'tippen' && e.tipps > 0) w = e.tipps;
     else if (f.art === 'geo' && e.geoPin) w = e.geoPin.slice();
+    else if (f.art === 'jahr' && e.jahrBewegt) w = e.jahr;
+    else if (f.art === 'kurve' && e.kurve) w = kurveFertig(e.kurve, f.kurve);
     if (w !== null) abschicken(w);
   }
 
@@ -700,6 +1112,9 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   function aufloesung() {
     var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet(), info = z.info || {};
     if (f.art === 'buzzer') return buzzerLoesung();
+    if (f.art === 'jahr') return jahrLoesung(f, e, m, hatte);
+    if (f.art === 'kurve') return kurveLoesung(f, e, m, hatte);
+    if (f.art === 'tresor') return tresorLoesung(f, e);
     var klasse = 'schlecht', gross = hatte ? '💪' : '⏰', titel = 'Keine Antwort.', zeile = '', liste = '';
     var team = '';
     if (teams() && e.n && { wahr: 1, wahl: 1, zoom: 1 }[f.art]) team = '<p>' + e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.</p>';
@@ -765,13 +1180,21 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
   function platzKreis() { return '<div class="platzgross"><div><b>' + z.ich.platz + '.</b><small>von ' + z.von + '</small></div></div>'; }
 
   /* ---------- Zeichnen ---------- */
+  var THEMA = { jahr: ['thema-chrono', '#000000'], kurve: ['thema-kurve', '#FDFDFC'] };
   function zeichnen() {
+    // Eigenes Aussehen für „Wann war das?“ (dunkel wie das Vorbild) und „Wie geht die Kurve weiter?“ (hell)
+    var art = z && z.runde && ['runde', 'frage', 'aufloesung'].indexOf(z.phase) >= 0 ? z.runde.art : '';
+    document.body.classList.toggle('thema-chrono', art === 'jahr');
+    document.body.classList.toggle('thema-kurve', art === 'kurve');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEMA[art] ? THEMA[art][1] : '#22101C');
     kopf();
     if (!z) return;
     var ich = z.ich;
     if (ich) warDabei = true;
+    var tr = z.phase === 'frage' && z.tresor ? JSON.stringify([z.tresor.hinweise, !!z.tresor.geknackt]) : '';
     var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', JSON.stringify(z.meine), umbenennen,
-      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : ''].join('|');
+      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr].join('|');
     // Beim Tippen des Namens nicht neu zeichnen, sonst ist das Eingabefeld leer
     if ((!ich || umbenennen) && z.phase !== 'ende') schluessel = 'anmelden|' + umbenennen + '|' + (ich ? ich.name : '');
     if (schluessel === letzterSchluessel) return;
@@ -794,9 +1217,12 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     } else if (z.phase === 'frage') {
       inhalt.innerHTML = frageAnsicht();
       if (!hatGeantwortet()) spielZeichnen();
+      tresorAktualisieren();
     } else if (z.phase === 'aufloesung') {
       inhalt.innerHTML = aufloesung();
       if (z.frage && z.frage.art === 'geo') zeichneGeoLoesung();
+      var balken = inhalt.querySelector('.cbalken i');
+      if (balken) requestAnimationFrame(function () { requestAnimationFrame(function () { balken.style.width = balken.dataset.w + '%'; }); });
     } else if (z.phase === 'stand') {
       if (standPlatz !== null && letzterStand !== z.runde.nr) vorigerPlatz = standPlatz;
       letzterStand = z.runde.nr;
@@ -823,6 +1249,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     var img = document.getElementById('zoombild');
     if (img && z.frage && z.frage.bild) img.style.transform = 'scale(' + (1 + (z.frage.bild.zoom - 1) * Math.pow(anteil, 1.6)).toFixed(3) + ')';
     if (restMs <= 1200 && restMs > -1000) teilAbgabe();
+    tresorAktualisieren();
   }
   function abschicken(w) {
     if (sendet) return;
@@ -860,6 +1287,22 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
       post('name', { name: name }).then(function (j) {
         daten.name = j.name; merken(); umbenennen = false; warDabei = true; letzterSchluessel = ''; abfragen();
       }).catch(function (err) { fehler(err.message); knopf.disabled = false; });
+      return;
+    }
+    if (e.target.id === 'tresorform') {
+      var feldT = document.getElementById('tresorcode'), knT = document.getElementById('tresorknopf'), meldT = document.getElementById('tmeldung');
+      var stellen = z.tresor ? z.tresor.stellen : 3, codeT = feldT.value.replace(/\D/g, '');
+      if (codeT.length !== stellen) { fehler('Bitte genau ' + stellen + ' Ziffern eingeben.'); return; }
+      if (knT.disabled) return;
+      knT.disabled = true; knT.dataset.sendet = '1';
+      post('tresor', { code: codeT }).then(function (j) {
+        if (j.offen) { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); letzterSchluessel = ''; abfragen(); return; }
+        tresorSperre = j.sperreBis || 0;
+        meldT.textContent = 'Falsch! Prüfen Sie zusammen noch einmal alle Hinweise.'; meldT.className = 'tmeldung falsch';
+        feldT.value = ''; feldT.classList.remove('wackelt'); void feldT.offsetWidth; feldT.classList.add('wackelt');
+        if (navigator.vibrate) navigator.vibrate(220);
+      }).catch(function (err) { fehler(err.message); })
+        .then(function () { knT.dataset.sendet = ''; knT.disabled = false; tresorAktualisieren(); });
       return;
     }
     if (e.target.id === 'schaetzen') {
@@ -939,7 +1382,10 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
       return;
     }
     if (e.target.closest('#paareSenden')) { var eg = entwurfFuer(); if (eg.paare.every(function (x) { return x >= 0; })) abschicken(eg.paare.slice()); return; }
-    if (e.target.closest('#geoSenden')) { var eo = entwurfFuer(); if (eo.geoPin) abschicken(eo.geoPin.slice()); }
+    if (e.target.closest('#geoSenden')) { var eo = entwurfFuer(); if (eo.geoPin) abschicken(eo.geoPin.slice()); return; }
+    if (e.target.closest('#jahrSenden')) { var fdJ = document.getElementById('jahrfeld'); if (fdJ) fdJ.blur(); if (navigator.vibrate) navigator.vibrate(25); abschicken(entwurfFuer().jahr); return; }
+    if (e.target.closest('#kurveSenden')) { var ek = entwurfFuer(), wk = ek.kurve && ek.kurve.every(function (v) { return v !== null; }) ? kurveFertig(ek.kurve, z.frage.kurve) : null; if (wk) abschicken(wk); return; }
+    if (e.target.closest('#kurveNeu')) { var en = entwurfFuer(); en.kurve = z.frage.kurve.x.slice(z.frage.kurve.bekannt).map(function () { return null; }); kurveAktualisieren(); }
   });
 
   if (!CODE) { inhalt.innerHTML = '<h1>Kein Code</h1><p>Bitte den QR-Code am Beamer scannen.</p>'; return; }

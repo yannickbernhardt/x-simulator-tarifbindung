@@ -17,3 +17,17 @@ https://creativecommons.org/licenses/by/2.0, https://creativecommons.org/publicd
 
 Weltkarte (../welt.svg und ../welt-fein.svg): Natural Earth (gemeinfrei, https://www.naturalearthdata.com),
 über das Paket world-atlas 2.0.2 (ISC-Lizenz), in Mercator umgerechnet und beschriftet.
+
+Runde „Wann war das?“
+Die Fotos liegen nicht hier, der Beamer lädt sie von Wikimedia Commons. Bei den Fotos des Bundesarchivs schneidet die
+Anzeige unten die Bildleiste mit dem Datum ab (sonst verrät sie die Lösung), sonst unverändert. Bildnachweise:
+- Düsseldorf 1958: Bundesarchiv, Bild 194-2600-18 / Hans Lachmann, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_194-2600-18,_Düsseldorf,_Weihnachtsfeier_im_Altenheim.jpg
+- Berlin 1989: Sue Ream, CC BY 3.0, https://commons.wikimedia.org/wiki/File:BerlinWall-BrandenburgGate.jpg
+- München 1919: Bundesarchiv, Bild 146-1993-088-09-A, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1993-088-09-A,_München,_Schwestern_vor_Wahllokal.jpg
+- Berlin 1972: Bundesarchiv, Bild 183-L0714-0019, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-L0714-0019,_Berlin,_Charité,_Pflege.jpg
+- Düsseldorf 2020: Kürschner, CC0, https://commons.wikimedia.org/wiki/File:360_Kreise_als_Abstandsmarkierungen_in_der_Corona-Krise,_Düsseldorf_Rheinufer,_11._Juni_2020_(1).JPG
+Lizenztexte: https://creativecommons.org/licenses/by-sa/3.0/de, https://creativecommons.org/licenses/by/3.0,
+https://creativecommons.org/publicdomain/zero/1.0
+
+Schriften des Spielepools (../fonts): Bungee, Jockey One und Libre Franklin, SIL Open Font License 1.1, unverändert
+über die Pakete @fontsource/bungee, @fontsource/jockey-one und @fontsource-variable/libre-franklin (Lizenztexte OFL-*.txt).

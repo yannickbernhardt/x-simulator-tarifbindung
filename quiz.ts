@@ -19,6 +19,10 @@
  * flüstern. Die Lehrkraft drückt R (richtig, 20 Punkte) oder F (falsch, dann buzzern die anderen Teams).
  * Nach jeder Frage Platzwechsel: Wer vorne saß, geht nach hinten.
  *
+ * Spielepool (Dezember 2026, bei der Sozialassistenz zum Dazuwählen): „Wann war das?“ (Foto am Beamer, Jahr am Regler,
+ * gestaltet nach Chronophoto), „Wie geht die Kurve weiter?“ (Kurve am Handy weiterzeichnen, gestaltet nach „You Draw It“)
+ * und Team-Tresor (jedes Handy eines Teams zeigt andere Hinweise, nur zusammen ergibt sich der Code; nur im Teamspiel).
+ *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
  * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
  * auch wenn 30 Handys jede Sekunde nachfragen. Die Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt.
@@ -35,10 +39,18 @@ const TIPP_MAX = 150;             // Reifen aufpumpen: mehr als 15 Tipps pro Sek
 const NAME_MIN = 2, NAME_MAX = 16;
 const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
-type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo" | "buzzer";
+type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo" | "buzzer"
+  | "jahr" | "kurve" | "tresor";
 /* Buzzer: 20 Punkte für die richtige Antwort, 3 Sekunden 3-2-1, nach dem ersten Buzz 0,4 Sekunden Fenster für
    Geräte mit langsamerem WLAN, 5 Sekunden Flüstern bei Teamfragen (zeigt nur der Beamer) */
 const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 60000 };
+/* Wann war das? (im Stil von Chronophoto): Wer das Jahr trifft, bekommt 10 Punkte; ab 30 Jahren daneben keine mehr.
+   Wie geht die Kurve weiter? (im Stil von „You Draw It“): Abweichung im Schnitt, gemessen an der Höhe der Achse;
+   ab einem Viertel der Achse keine Punkte mehr. Team-Tresor: Rangpunkte für die schnellsten Teams. */
+const JAHR = { von: 1900, bis: 2025, grenze: 30, kurve: 1.3 };
+const KURVE = { grenze: 0.25, maxLinien: 80 };
+const TRESOR = { sperre: 5000, punkte: [10, 8, 6, 5, 4, 3] };
+const NUR_TEAMS: Art[] = ["buzzer", "tresor"]; // Diese Runden gibt es nur, wenn in Teams gespielt wird
 const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
 type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
@@ -69,7 +81,18 @@ export type Frage = {
   antwort?: string;               // Buzzer: Lösung zum Vorlesen, erst bei der Auflösung am Beamer
   kat?: string;                   // Buzzer: Kategorie
   team?: boolean;                 // Buzzer: Teamfrage (5 Sekunden flüstern) statt Solofrage
+  jahr?: number;                  // Wann war das?: Jahr der Aufnahme (Foto wie bei „Wo bin ich?“ nur am Beamer)
+  format?: [number, number];      // Wann war das?: Breite und Höhe des Fotos in Pixeln
+  ausschnitt?: number;            // Wann war das?: so viel vom unteren Rand abschneiden (Bildleiste des Bundesarchivs mit Datum)
+  kurve?: Kurve;                  // Wie geht die Kurve weiter?
+  tresor?: Tresor;                // Team-Tresor
 };
+/* Kurve: x und y vollständig; die ersten „bekannt“ Punkte sind sichtbar, den Rest zeichnen die Handys */
+export type Kurve = { x: number[]; y: number[]; bekannt: number; min: number; max: number; einheit: string; stellen: number; schritt: number; hinweis?: string };
+/* Tresor: Jedes Handy eines Teams zeigt einen anderen Hinweis, nur zusammen ergibt sich der Code */
+export type Tresor = { hinweise: TresorHinweis[]; code: string; weg: string[] };
+/* stelle: so viele Ziffern stimmen und stehen richtig; sonst: so viele stimmen, stehen aber falsch */
+export type TresorHinweis = { zahl: string; stelle: number; sonst: number };
 export type Runde = {
   id: string;
   titel: string;
@@ -494,6 +517,100 @@ const RUNDEN_PFLEGE: Runde[] = [
         quelle: "Landesregierung NRW; Justizportal NRW (Landesverfassung)" },
     ],
   },
+  /* Spielepool, Dezember 2026: drei Runden zum Dazuwählen. Fotos mit gesichertem Datum (Bundesarchiv und
+     Wikimedia Commons, freie Lizenzen), Zahlen aus amtlichen Quellen, geprüft am 18.12.2026. */
+  {
+    id: "jahr-p", titel: "Wann war das?", zeichen: "📷", art: "jahr", dauer: 25,
+    regel: "Schauen Sie sich das Foto am Beamer genau an. Stellen Sie am Handy das Jahr ein, in dem es aufgenommen wurde. Je näher dran, desto mehr Punkte.",
+    fragen: [
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 1958, format: [800, 544], ausschnitt: 0.05,
+        foto: "9/9f/Bundesarchiv_Bild_194-2600-18%2C_D%C3%BCsseldorf%2C_Weihnachtsfeier_im_Altenheim.jpg",
+        info: "Weihnachtsfeier im Elisabethheim, einem Altenheim in Düsseldorf, im Dezember 1958. Woran man es erkennt: Schwarz-Weiß-Foto, Kleidung, Frisuren und Möbel der 1950er Jahre.",
+        quelle: "Foto: Bundesarchiv, Bild 194-2600-18 / Hans Lachmann, CC BY-SA 3.0 DE, Wikimedia Commons" },
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 1989, format: [1119, 1663],
+        foto: "2/25/BerlinWall-BrandenburgGate.jpg",
+        info: "Menschen auf der Berliner Mauer am Brandenburger Tor, kurz nachdem die Grenze am 9. November 1989 geöffnet wurde. Am 3. Oktober 1990 war Deutschland wiedervereinigt.",
+        quelle: "Foto: Sue Ream, CC BY 3.0, Wikimedia Commons" },
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 1919, format: [800, 575], ausschnitt: 0.05,
+        foto: "5/52/Bundesarchiv_Bild_146-1993-088-09-A%2C_M%C3%BCnchen%2C_Schwestern_vor_Wahllokal.jpg",
+        info: "Ordensschwestern vor einem Wahllokal in München am 19. Januar 1919. An diesem Tag wurde die Nationalversammlung gewählt, und Frauen durften in Deutschland zum ersten Mal wählen und gewählt werden.",
+        quelle: "Foto: Bundesarchiv, Bild 146-1993-088-09-A, CC BY-SA 3.0 DE, Wikimedia Commons. Frauenwahlrecht: Bundeszentrale für politische Bildung" },
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 1972, format: [784, 477],
+        foto: "5/52/Bundesarchiv_Bild_183-L0714-0019%2C_Berlin%2C_Charit%C3%A9%2C_Pflege.jpg",
+        info: "Krankenpflege an der Charité in Ost-Berlin im Juli 1972. Medizinstudierende der Humboldt-Universität halfen in ihren Semesterferien drei Wochen lang in der Pflege.",
+        quelle: "Foto: Bundesarchiv, Bild 183-L0714-0019, CC BY-SA 3.0 DE, Wikimedia Commons" },
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 2020, format: [5472, 3648],
+        foto: "b/ba/360_Kreise_als_Abstandsmarkierungen_in_der_Corona-Krise%2C_D%C3%BCsseldorf_Rheinufer%2C_11._Juni_2020_%281%29.JPG/1920px-360_Kreise_als_Abstandsmarkierungen_in_der_Corona-Krise%2C_D%C3%BCsseldorf_Rheinufer%2C_11._Juni_2020_%281%29.JPG",
+        info: "Abstandskreise am Rheinufer in Düsseldorf im Juni 2020, während der Corona-Pandemie. Die Stadt hatte 360 Kreise mit je drei Metern Durchmesser markiert, damit die Menschen Abstand halten.",
+        quelle: "Foto: Kürschner, CC0, Wikimedia Commons" },
+    ],
+  },
+  {
+    id: "kurve-p", titel: "Wie geht die Kurve weiter?", zeichen: "📈", art: "kurve", dauer: 45,
+    regel: "Der Anfang der Kurve ist schon da. Zeichnen Sie am Handy mit dem Finger weiter, wie es Ihrer Meinung nach weitergeht. Je näher an der echten Kurve, desto mehr Punkte.",
+    fragen: [
+      { text: "Wie hat sich der gesetzliche Mindestlohn entwickelt?",
+        kurve: { x: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          y: [8.5, 8.5, 8.84, 8.84, 9.19, 9.35, 9.5, 9.82, 12, 12.41, 12.82, 13.9], bekannt: 7, min: 6, max: 16, einheit: "€", stellen: 2, schritt: 2,
+          hinweis: "Euro pro Stunde, Stand jeweils 1. Januar" },
+        info: "Im Oktober 2022 stieg der Mindestlohn auf einen Schlag auf 12 Euro. Das hat der Bundestag per Gesetz beschlossen, sonst entscheidet die Mindestlohnkommission. Seit Januar 2026 sind es 13,90 Euro, ab Januar 2027 werden es 14,60 Euro.",
+        quelle: "Mindestlohnkommission; Institut für Arbeitsmarkt- und Berufsforschung (IAB), Stellungnahme 1/2025" },
+      { text: "Wie hat sich die Wahlbeteiligung bei den Landtagswahlen in NRW entwickelt?",
+        kurve: { x: [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2012, 2017, 2022],
+          y: [86.1, 80, 75.2, 71.8, 64, 56.7, 63, 59.3, 59.6, 65.2, 55.5], bekannt: 5, min: 40, max: 90, einheit: "%", stellen: 1, schritt: 10,
+          hinweis: "So viel Prozent der Wahlberechtigten haben gewählt" },
+        info: "2022 gingen nur 55,5 Prozent wählen, so wenige wie noch nie bei einer Landtagswahl in NRW. Die nächste Landtagswahl ist am 25. April 2027, zum ersten Mal ab 16 Jahren.",
+        quelle: "Landeswahlleiterin NRW und IT.NRW, amtliche Ergebnisse; Konrad-Adenauer-Stiftung, Wahldaten NRW" },
+      { text: "Wie viele Babys kamen in Deutschland pro Jahr zur Welt?",
+        kurve: { x: [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+          y: [767, 734, 719, 707, 706, 686, 673, 685, 683, 665, 678, 663, 674, 682, 715, 738, 792, 785, 788, 778, 773, 795, 739, 693, 677, 654],
+          bekannt: 12, min: 550, max: 850, einheit: "Tsd.", stellen: 0, schritt: 50, hinweis: "Geburten pro Jahr in Tausend" },
+        info: "Ab 2012 stieg die Zahl der Geburten wieder, 2021 auf rund 795.000. Seitdem sinkt sie: 2025 kamen rund 654.000 Kinder zur Welt, so wenige wie seit 1946 nicht mehr.",
+        quelle: "Statistisches Bundesamt (Destatis), Lebendgeborene 2000 bis 2025" },
+    ],
+  },
+  /* Team-Tresor: eigene Zahlenschloss-Rätsel, jedes Mal genau eine Lösung, und jeder Hinweis wird gebraucht
+     (per Programm geprüft). Jedes Handy im Team zeigt einen anderen Hinweis. */
+  {
+    id: "tresor-p", titel: "Team-Tresor", zeichen: "🔐", art: "tresor", dauer: 210,
+    regel: "Jedes Handy in Ihrem Team zeigt einen anderen Hinweis. Nur wenn Sie alle Hinweise zusammenlegen, finden Sie den dreistelligen Code. Wer ihn hat, tippt ihn ein. Das schnellste Team bekommt die meisten Punkte.",
+    fragen: [
+      { text: "Knacken Sie den Weihnachtstresor!",
+        tresor: { code: "083",
+          hinweise: [
+            { zahl: "943", stelle: 1, sonst: 0 },
+            { zahl: "810", stelle: 0, sonst: 2 },
+            { zahl: "427", stelle: 0, sonst: 0 },
+            { zahl: "701", stelle: 0, sonst: 1 },
+            { zahl: "260", stelle: 0, sonst: 1 },
+          ],
+          weg: [
+            "427: Keine Ziffer stimmt. Also fallen 4, 2 und 7 weg.",
+            "943: Vorne steht die 9 oder hinten die 3, denn die 4 ist raus.",
+            "Ohne die 0 müssten die 1 (701), die 6 (260) und die 8 (810) dabei sein. Dann wäre kein Platz mehr für die 9 oder die 3. Also ist die 0 dabei.",
+            "Die 0 steht nicht in der Mitte (701) und nicht hinten (260), also vorne. Dann steht hinten die 3: 0 _ 3.",
+            "810: Neben der 0 stimmt noch die 8 oder die 1. Bei 701 stimmt aber nur eine Ziffer, und das ist die 0. Also kommt die 8 in die Mitte: 083.",
+          ] },
+        info: "Jeder einzelne Hinweis war nötig. Ohne auch nur einen davon passen mehrere Codes." },
+      { text: "Knacken Sie den zweiten Tresor!",
+        tresor: { code: "461",
+          hinweise: [
+            { zahl: "403", stelle: 1, sonst: 0 },
+            { zahl: "158", stelle: 0, sonst: 1 },
+            { zahl: "618", stelle: 0, sonst: 2 },
+            { zahl: "048", stelle: 0, sonst: 1 },
+            { zahl: "593", stelle: 0, sonst: 0 },
+          ],
+          weg: [
+            "593: Keine Ziffer stimmt. Also fallen 5, 9 und 3 weg.",
+            "403: Die 3 ist raus. Also steht vorne die 4 oder in der Mitte die 0.",
+            "Wäre die 8 dabei, wäre sie bei 048 die eine richtige Ziffer. Dann fielen 0 und 4 weg, und 403 ginge nicht mehr auf. Also ist die 8 nicht dabei.",
+            "158: Übrig bleibt die 1, sie steht nicht vorne. 618: Ohne die 8 stimmen 6 und 1. Die 6 steht nicht vorne, die 1 nicht in der Mitte.",
+            "Also steht die 1 hinten und die 6 in der Mitte. Vorne bleibt die 4 (403): 461.",
+          ] },
+        info: "Jeder einzelne Hinweis war nötig. Ohne auch nur einen davon passen mehrere Codes." },
+    ],
+  },
 ];
 
 /* Fragensets: Die Lehrkraft wählt beim Anlegen die Klasse. „aus“ sind Runden, die zuerst abgewählt sind
@@ -504,14 +621,51 @@ export const SETS: Fragenset[] = [
   { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
     runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
-    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "geo2", "schaetzen-p"],
-    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "geo2"] },
+    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p", "geo2", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "geo2"] },
 ];
 export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
 if (RUNDE.size !== RUNDEN.length) throw new Error("Quiz: Eine Runden-ID kommt doppelt vor.");
 for (const set of SETS) {
   for (const id of [...set.runden, ...(set.aus ?? [])]) if (!RUNDE.has(id)) throw new Error(`Quiz: Runde ${id} im Set ${set.id} fehlt.`);
+}
+
+/* ---------- Team-Tresor: Hinweise prüfen ---------- */
+export function hinweisText(h: TresorHinweis): string {
+  if (h.stelle === 0 && h.sonst === 0) return "Keine Ziffer stimmt.";
+  if (h.stelle === 1 && h.sonst === 0) return "Eine Ziffer stimmt und steht an der richtigen Stelle.";
+  if (h.stelle === 0 && h.sonst === 1) return "Eine Ziffer stimmt, steht aber an der falschen Stelle.";
+  if (h.stelle === 0 && h.sonst === 2) return "Zwei Ziffern stimmen, stehen aber beide an der falschen Stelle.";
+  if (h.stelle === 1 && h.sonst === 1) return "Zwei Ziffern stimmen: Eine steht richtig, eine an der falschen Stelle.";
+  if (h.stelle === 2 && h.sonst === 0) return "Zwei Ziffern stimmen und stehen an der richtigen Stelle.";
+  return `${h.stelle} Ziffern stehen richtig, ${h.sonst} stimmen, stehen aber falsch.`;
+}
+function passtZu(code: string, h: TresorHinweis): boolean {
+  let stelle = 0, sonst = 0;
+  for (let i = 0; i < h.zahl.length; i++) {
+    if (h.zahl[i] === code[i]) stelle++;
+    else if (code.includes(h.zahl[i])) sonst++;
+  }
+  return stelle === h.stelle && sonst === h.sonst;
+}
+function tresorCodes(t: Tresor, ohne = -1): string[] {
+  const n = t.code.length, out: string[] = [];
+  for (let i = 0; i < 10 ** n; i++) {
+    const c = String(i).padStart(n, "0");
+    if (new Set(c).size !== n) continue; // Codes ohne doppelte Ziffern
+    if (t.hinweise.every((h, j) => j === ohne || passtZu(c, h))) out.push(c);
+  }
+  return out;
+}
+// Beim Start: Jeder Tresor hat genau eine Lösung, und ohne einen der Hinweise wäre sie nicht eindeutig
+for (const r of RUNDEN) for (const f of r.fragen) {
+  if (!f.tresor) continue;
+  const l = tresorCodes(f.tresor);
+  if (l.length !== 1 || l[0] !== f.tresor.code) throw new Error(`Quiz: Tresor ${f.tresor.code} hat ${l.length} Lösungen.`);
+  f.tresor.hinweise.forEach((_, j) => {
+    if (tresorCodes(f.tresor!, j).length < 2) throw new Error(`Quiz: Tresor ${f.tresor!.code}, Hinweis ${j + 1} wird nicht gebraucht.`);
+  });
 }
 
 type Phase = "lobby" | "runde" | "frage" | "aufloesung" | "stand" | "ende";
@@ -535,7 +689,14 @@ type Ergebnis = {
   pins?: [string, number, number, number][]; // Wo bin ich?: alle Tipps (Einheit, Breite, Länge, km daneben)
   schnittKm?: number | null;
   buzz?: { richtig: string | null; raus: string[] }; // Buzzer: Team mit der richtigen Antwort, Teams mit falscher
+  jahre?: [string, number, number][];  // Wann war das?: alle Tipps (Einheit, Jahr, Jahre daneben)
+  schnittJahre?: number | null;
+  kurven?: [string, number[]][];       // Kurve: gezeichnete Linien (Einheit, Werte der versteckten Punkte)
+  median?: number[];                   // Kurve: Linie der Klasse (Median je Punkt)
+  schnittFehler?: number | null;       // Kurve: so weit lagen alle im Schnitt daneben (in der Einheit der Kurve)
+  tresor?: { team: string; zeit: number; versuche: number; platz: number }[]; // Team-Tresor: geknackt, schnellstes zuerst
 };
+type TresorEintrag = { team: string; pid: string; zeit: number; versuche: number; ts: number };
 /* Buzzerfrage: versuch zählt die Durchgänge (nach „falsch“ buzzern die übrigen Teams neu), frei ist der
    Zeitpunkt nach 3-2-1 (0 = noch nicht gestartet), raus sind Teams mit falscher Antwort */
 type Buzz = { q: string; versuch: number; frei: number; raus: string[]; richtig: string | null };
@@ -588,6 +749,8 @@ const k = {
   ergebnis: (c: string, q: string) => ["quiz", c, "e", q],
   geraet: (c: string, bid: string) => ["quiz", c, "b", bid],                           // Buzzer-Gerät eines Teams
   buzz: (c: string, q: string, v: number, team: string) => ["quiz", c, "z", q, v, team], // erster Buzz je Team und Durchgang
+  tresor: (c: string, q: string, team: string) => ["quiz", c, "t", q, team],            // Tresor geknackt
+  tresorVersuch: (c: string, q: string, team: string) => ["quiz", c, "tv", q, team],    // falsche Versuche und Sperre
 };
 const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as const;
 
@@ -716,6 +879,19 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps 
       const d = km(w[0], w[1], fr.lat ?? 0, fr.lon ?? 0);
       return { anteil: Math.exp(-d / GEO_KM), richtig: d <= 50 ? 1 : 0, von: 1, wert: Math.round(d) };
     }
+    case "jahr": {
+      if (typeof w !== "number" || !Number.isFinite(w)) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      const d = Math.abs(Math.round(w) - (fr.jahr ?? 0));
+      return { anteil: d >= JAHR.grenze ? 0 : Math.pow((JAHR.grenze - d) / JAHR.grenze, JAHR.kurve), richtig: d === 0 ? 1 : 0, von: 1, wert: d };
+    }
+    case "kurve": {
+      const kv = fr.kurve;
+      if (!kv || !Array.isArray(w)) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      const echt = kv.y.slice(kv.bekannt);
+      const fehler = echt.reduce((summe, y, i) => summe + Math.abs((liste[i] ?? kv.min) - y), 0) / Math.max(echt.length, 1);
+      const anteil = Math.max(0, 1 - fehler / (kv.max - kv.min) / KURVE.grenze);
+      return { anteil, richtig: anteil >= 0.9 ? 1 : 0, von: 1, wert: Math.round(fehler * 10 ** (kv.stellen + 1)) / 10 ** (kv.stellen + 1) };
+    }
     default: {
       const ok = w === fr.richtig;
       return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
@@ -726,12 +902,53 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps 
 /* Auswertung einer Frage je Einheit (Team oder Spieler): anteilig danach, wie gut die Mitglieder lagen.
    Beim Schätzen zählt der Median jeder Einheit: Teams bekommen 15, 10, 6, 3, 1 Punkte, einzeln gibt es
    15 Punkte für den nächsten Tipp und dann gleichmäßig weniger bis 1 Punkt. */
-function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler: Spieler[]): Ergebnis {
+function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler: Spieler[], extra?: { tresor?: TresorEintrag[] }): Ergebnis {
   const ids = einheiten(s, spieler);
   const teams: Record<string, TeamErgebnis> = {};
   for (const id of ids) teams[id] = { n: 0, richtig: 0, punkte: 0 };
   for (const sp of spieler) if (teams[sp.team]) teams[sp.team].n++;
   const e: Ergebnis = { teams, antworten: antworten.length };
+  if (rd.art === "tresor") {
+    // Rangpunkte: Das schnellste Team bekommt 10, dann 8, 6, 5, 4, 3. Wer den Tresor nicht knackt, bekommt nichts.
+    const liste = [...(extra?.tresor ?? [])].filter((t) => teams[t.team]).sort((a, b) => a.zeit - b.zeit || a.ts - b.ts);
+    e.tresor = liste.map((t, i) => ({ team: t.team, zeit: t.zeit, versuche: t.versuche, platz: i + 1 }));
+    liste.forEach((t, i) => { teams[t.team].punkte = TRESOR.punkte[i] ?? 2; teams[t.team].richtig = 1; teams[t.team].platz = i + 1; });
+    e.antworten = liste.length;
+    return e;
+  }
+  if (rd.art === "jahr" || rd.art === "kurve") {
+    // Wie bei „Wo bin ich?“: anteilig, wie nah jede Antwort lag; dazu alle Tipps für den Beamer
+    const ids2 = new Set(ids), summe2: Record<string, number> = {}, beantw: Record<string, number> = {};
+    const tipps: Bestwert[] = [];
+    const reihen: number[][] = [];
+    if (rd.art === "jahr") e.jahre = []; else e.kurven = [];
+    for (const a of antworten) {
+      const wt = bewerte(s, rd, fr, a.w);
+      if (rd.art === "jahr" && typeof a.w === "number") e.jahre!.push([a.team, a.w, wt.wert ?? 0]);
+      if (rd.art === "kurve" && Array.isArray(a.w)) { reihen.push(a.w); if (e.kurven!.length < KURVE.maxLinien) e.kurven!.push([a.team, a.w]); }
+      tipps.push({ id: a.team, pid: a.pid, wert: wt.wert ?? 0 });
+      if (!ids2.has(a.team)) continue;
+      beantw[a.team] = (beantw[a.team] ?? 0) + 1;
+      summe2[a.team] = (summe2[a.team] ?? 0) + wt.anteil;
+      if (wt.richtig) teams[a.team].richtig++;
+    }
+    for (const id of ids) {
+      const n = Math.max(teams[id].n, beantw[id] ?? 0);
+      teams[id].n = n;
+      teams[id].anteil = n ? (summe2[id] ?? 0) / n : 0;
+      teams[id].punkte = n ? Math.round((10 * (summe2[id] ?? 0)) / n) : 0;
+    }
+    tipps.sort((a, b) => a.wert - b.wert);
+    e.top = (s.modus === "teams" ? tipps.filter((w, i) => tipps.findIndex((x) => x.id === w.id) === i) : tipps).slice(0, 5);
+    const schnitt = tipps.length ? tipps.reduce((x, y) => x + y.wert, 0) / tipps.length : null;
+    if (rd.art === "jahr") e.schnittJahre = schnitt === null ? null : Math.round(schnitt * 10) / 10;
+    else {
+      const kv = fr.kurve!, st = 10 ** kv.stellen;
+      e.schnittFehler = schnitt === null ? null : Math.round(schnitt * st * 10) / (st * 10);
+      e.median = reihen.length ? kv.y.slice(kv.bekannt).map((_, i) => Math.round((median(reihen.map((r) => r[i])) ?? 0) * st) / st) : [];
+    }
+    return e;
+  }
   if (rd.art === "buzzer") {
     // Punkte nur für das Team, dessen Antwort die Lehrkraft als richtig gewertet hat
     const w = s.bz?.richtig ?? null;
@@ -856,7 +1073,7 @@ const antwortCache = new Map<string, { va: string | null; liste: Antwort[]; zeit
 const ergebnisCache = new Map<string, { zeit: number; wert: Ergebnis }>();
 function aufraeumen() {
   const grenze = Date.now() - ABLAUF;
-  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache, geraetCache, buzzCache] as Map<string, { zeit: number }>[]) {
+  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache, geraetCache, buzzCache, tresorCache, versuchCache] as Map<string, { zeit: number }>[]) {
     for (const [c, x] of m) if (x.zeit < grenze) m.delete(c);
   }
 }
@@ -955,10 +1172,42 @@ async function buzzStand(kv: Deno.Kv, s: Spiel) {
 }
 const hatBuzzer = (s: Spiel) => s.modus === "teams" && s.runden.some((id) => RUNDE.get(id)?.art === "buzzer");
 
+/* ---------- Team-Tresor ---------- */
+const tresorCache = new Map<string, { zeit: number; liste: TresorEintrag[] }>();
+const versuchCache = new Map<string, { zeit: number; liste: Record<string, { n: number; bis: number }> }>();
+async function tresorListe(kv: Deno.Kv, code: string, q: string, frisch = false): Promise<TresorEintrag[]> {
+  const schluessel = `${code}/${q}`, c = tresorCache.get(schluessel);
+  if (!frisch && c && Date.now() - c.zeit < CACHE_MS) return c.liste;
+  const liste: TresorEintrag[] = [];
+  for await (const e of kv.list<TresorEintrag>({ prefix: ["quiz", code, "t", q] })) liste.push(e.value);
+  liste.sort((a, b) => a.zeit - b.zeit || a.ts - b.ts);
+  tresorCache.set(schluessel, { zeit: Date.now(), liste });
+  return liste;
+}
+async function tresorVersuche(kv: Deno.Kv, code: string, q: string, frisch = false) {
+  const schluessel = `${code}/${q}`, c = versuchCache.get(schluessel);
+  if (!frisch && c && Date.now() - c.zeit < CACHE_MS) return c.liste;
+  const liste: Record<string, { n: number; bis: number }> = {};
+  for await (const e of kv.list<{ n: number; bis: number }>({ prefix: ["quiz", code, "tv", q] })) liste[String(e.key[4])] = e.value;
+  versuchCache.set(schluessel, { zeit: Date.now(), liste });
+  return liste;
+}
+/* Welche Hinweise zeigt dieses Handy? Die Handys eines Teams in der Reihenfolge, in der sie dazukamen. Hat das Team
+   weniger Handys als Hinweise, bekommen manche mehrere; hat es mehr, kommen Hinweise doppelt vor. */
+function meineHinweise(t: Tresor, spieler: Spieler[], ich: Spieler): number[] {
+  const team = spieler.filter((x) => x.team === ich.team).sort((a, b) => a.ts - b.ts || a.pid.localeCompare(b.pid));
+  const n = team.length, p = team.findIndex((x) => x.pid === ich.pid), k = t.hinweise.length;
+  if (p < 0 || !n) return [];
+  if (n >= k) return [p % k];
+  return t.hinweise.map((_, i) => i).filter((i) => i % n === p);
+}
+const nurTeams = (r: Runde | undefined) => !!r && NUR_TEAMS.includes(r.art);
+
 async function loescheAlles(kv: Deno.Kv, code: string, mitSpielern: boolean) {
   for (const schl of [...buzzCache.keys()]) if (schl.startsWith(`${code}/`)) buzzCache.delete(schl);
+  for (const m of [tresorCache, versuchCache]) for (const schl of [...m.keys()]) if (schl.startsWith(`${code}/`)) m.delete(schl);
   geraetCache.delete(code);
-  for (const prefix of mitSpielern ? ["a", "e", "z", "s", "n", "b"] : ["a", "e", "z"]) {
+  for (const prefix of mitSpielern ? ["a", "e", "z", "t", "tv", "s", "n", "b"] : ["a", "e", "z", "t", "tv"]) {
     for await (const e of kv.list({ prefix: ["quiz", code, prefix] })) await kv.delete(e.key);
   }
   for (const [kk] of ergebnisCache) if (kk.startsWith(`${code}/`)) ergebnisCache.delete(kk);
@@ -993,7 +1242,7 @@ function rundeOeffentlich(s: Spiel) {
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
     zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
-    motiv: rd.motiv ?? null };
+    motiv: rd.motiv ?? null, nurTeams: nurTeams(rd) };
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
@@ -1018,6 +1267,23 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
   }
   if (rd.art === "tippen") o.fenster = TIPP_FENSTER;
   if (rd.art === "buzzer") Object.assign(o, { kat: fr.kat ?? null, team: !!fr.team, ...(mitLoesung ? { antwort: fr.antwort ?? null } : {}) });
+  // Wann war das?: Die Handys bekommen nur die Spanne des Reglers; Foto und Jahr erst bei der Auflösung
+  if (rd.art === "jahr") {
+    Object.assign(o, { ab: fr.min ?? JAHR.von, bis: fr.max ?? JAHR.bis }); // „von“ ist schon die Zahl der Fragen
+    if (mitLoesung) Object.assign(o, { foto: fr.foto ?? null, format: fr.format ?? null, ausschnitt: fr.ausschnitt ?? 0, jahr: fr.jahr ?? null });
+  }
+  // Kurve: Die Handys bekommen nur den bekannten Anfang, die ganze Kurve erst bei der Auflösung
+  if (rd.art === "kurve" && fr.kurve) {
+    const kv = fr.kurve;
+    o.kurve = { x: kv.x, y: mitLoesung ? kv.y : kv.y.slice(0, kv.bekannt), bekannt: kv.bekannt, min: kv.min, max: kv.max,
+      einheit: kv.einheit, stellen: kv.stellen, schritt: kv.schritt, hinweis: kv.hinweis ?? null };
+  }
+  // Tresor: Hinweise bekommt jedes Handy einzeln (siehe zustand), Code und Lösungsweg erst bei der Auflösung
+  if (rd.art === "tresor" && fr.tresor) {
+    const t = fr.tresor;
+    o.tresor = { n: t.hinweise.length, stellen: t.code.length,
+      ...(mitLoesung ? { code: t.code, weg: t.weg, hinweise: t.hinweise.map((h) => ({ zahl: h.zahl, text: hinweisText(h) })) } : {}) };
+  }
   // Wo bin ich?: Das Foto zeigt nur der Beamer (der Dateiname verrät den Ort); Ort und Lösung erst bei der Auflösung
   if (rd.art === "geo" && mitLoesung) Object.assign(o, { foto: fr.foto ?? null, ort: fr.ort ?? null, lat: fr.lat ?? null, lon: fr.lon ?? null });
   if (rd.art === "toepfe") {
@@ -1048,12 +1314,20 @@ async function lehrerStand(kv: Deno.Kv, s: Spiel) {
     const g = await alleGeraete(kv, s.code);
     geraete = Object.fromEntries(s.teams.map((t) => [t, g.filter((x) => x.team === t).length]));
   }
+  // Team-Tresor: welche Teams schon offen haben (schnellstes zuerst) und wie oft jedes Team falsch lag
+  let tresor: { geknackt: { team: string; zeit: number; versuche: number; platz: number }[]; versuche: Record<string, number> } | null = null;
+  if (imSpiel && runde(s)?.art === "tresor") {
+    const q = qKey(s);
+    const [geknackt, versuche] = await Promise.all([tresorListe(kv, s.code, q), tresorVersuche(kv, s.code, q)]);
+    tresor = { geknackt: geknackt.map((t, i) => ({ team: t.team, zeit: t.zeit, versuche: t.versuche, platz: i + 1 })),
+      versuche: Object.fromEntries(Object.entries(versuche).map(([t, v]) => [t, v.n])) };
+  }
   return {
     code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(), teams: s.teams,
     runden: s.runden.map((id) => ({ id, titel: RUNDE.get(id)!.titel, zeichen: RUNDE.get(id)!.zeichen })),
     runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), spieler: spieler.length, antworten: antworten.length,
     liste, ergebnis, bestwerte: ergebnis ? mitNamen(liste, ergebnis.top) : [],
-    hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s),
+    hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s), tresor,
   };
 }
 
@@ -1085,7 +1359,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   if (pfad === "/api/quiz" && req.method === "GET") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
     return h.json({ teams: TEAMS, sets: SETS, runden: RUNDEN.map((r) => ({ id: r.id, titel: r.titel, zeichen: r.zeichen, art: r.art,
-      fragen: r.fragen.length, dauer: r.dauer, regel: r.regel, mini: MINI.includes(r.art) })) });
+      fragen: r.fragen.length, dauer: r.dauer, regel: r.regel, mini: MINI.includes(r.art), nurTeams: nurTeams(r) })) });
   }
   if (pfad === "/api/quiz" && req.method === "POST") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
@@ -1094,8 +1368,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const anzahl = Number.isInteger(b?.teams) ? Math.min(6, Math.max(2, b!.teams as number)) : 5;
     const gewaehlt = Array.isArray(b?.runden) ? (b!.runden as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const set = SETS.find((x) => x.id === b?.set) ?? SETS[0]; // ältere Startseiten schicken kein Set: KFZ
-    // Die Buzzer-Runde braucht Teams: Wer jede und jeder für sich spielt, spielt ohne sie
-    const runden = set.runden.filter((id) => (!gewaehlt.length || gewaehlt.includes(id)) && (modus === "teams" || RUNDE.get(id)?.art !== "buzzer"));
+    // Buzzer-Runde und Team-Tresor brauchen Teams: Wer jede und jeder für sich spielt, spielt ohne sie
+    const runden = set.runden.filter((id) => (!gewaehlt.length || gewaehlt.includes(id)) && (modus === "teams" || !nurTeams(RUNDE.get(id))));
     if (!runden.length) return h.fehler("Bitte mindestens eine Runde auswählen.");
     let code = "";
     do code = zufall(4); while (await holeSpiel(kv, code));
@@ -1137,7 +1411,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       if (!rd || !fr) return;
       const q = qKey(neu);
       if (!neu.geloest.includes(q)) {
-        const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true));
+        const extra = rd.art === "tresor" ? { tresor: await tresorListe(kv, code, q, true) } : undefined;
+        const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true), extra);
         atomar.set(k.ergebnis(code, q), e, { expireIn: ABLAUF });
         for (const [id, x] of Object.entries(e.teams)) neu.punkte[id] = (neu.punkte[id] ?? 0) + x.punkte;
         neu.geloest.push(q);
@@ -1264,15 +1539,69 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         out.ergebnis = e?.teams[ich.team] ?? null;
         if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
           schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten,
-          schnittKm: e.schnittKm ?? null };
+          schnittKm: e.schnittKm ?? null, schnittJahre: e.schnittJahre ?? null, schnittFehler: e.schnittFehler ?? null, median: e.median ?? null };
         if (meine && rd && fr && rd.art !== "schaetzen" && rd.art !== "buzzer") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
         if (rd?.art === "buzzer") {
           const z = e?.buzz?.richtig ? liste.find((x) => x.id === e.buzz!.richtig) : undefined;
           out.buzzRichtig = z ? kurzeZeile(z) : null;
         }
+        if (rd?.art === "tresor" && e) {
+          const meinTeam = e.tresor?.find((t) => t.team === ich.team) ?? null;
+          out.tresorErgebnis = { meins: meinTeam, alle: (e.tresor ?? []).map((t) => {
+            const z = liste.find((x) => x.id === t.team);
+            return { ...t, name: z?.name ?? t.team, e: z?.e ?? "?", c: z?.c ?? FARBEN[0] };
+          }) };
+        }
+      }
+      // Team-Tresor: die eigenen Hinweise und wie weit das eigene Team ist
+      const rdT = runde(s), frT = frage(s);
+      if (s.phase === "frage" && rdT?.art === "tresor" && frT?.tresor) {
+        const q = qKey(s);
+        const [geknackt, versuche] = await Promise.all([tresorListe(kv, code, q), tresorVersuche(kv, code, q)]);
+        const platz = geknackt.findIndex((t) => t.team === ich.team);
+        const v = versuche[ich.team];
+        out.tresor = {
+          hinweise: meineHinweise(frT.tresor, spieler, ich).map((i) => ({ nr: i + 1, zahl: frT.tresor!.hinweise[i].zahl, text: hinweisText(frT.tresor!.hinweise[i]) })),
+          anzahl: frT.tresor.hinweise.length, stellen: frT.tresor.code.length, mitglieder: spieler.filter((x) => x.team === ich.team).length,
+          geknackt: platz >= 0 ? { platz: platz + 1, zeit: geknackt[platz].zeit } : null, teamsOffen: geknackt.length,
+          versuche: v?.n ?? 0, sperreBis: v && v.bis > Date.now() ? v.bis : 0,
+        };
       }
     }
     return h.json(out);
+  }
+
+  /* Team-Tresor: Code ausprobieren. Ein falscher Code sperrt das Team 5 Sekunden, damit niemand durchprobiert. */
+  if (aktion === "tresor" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    const pid = b.pid as string;
+    const ich = (await kv.get<Spieler>(k.spieler(code, pid))).value;
+    if (!ich) return h.fehler("Bitte zuerst ein Team wählen.", 409);
+    const aktuell = await holeSpiel(kv, code);
+    const t = aktuell ? frage(aktuell)?.tresor : undefined;
+    if (!aktuell || aktuell.phase !== "frage" || runde(aktuell)?.art !== "tresor" || !t) return h.fehler("Gerade ist kein Tresor zu knacken. Schauen Sie zum Beamer.", 409);
+    if (aktuell.modus !== "teams") return h.fehler("Den Tresor gibt es nur im Teamspiel.", 409);
+    if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
+    const eingabe = typeof b.code === "string" ? b.code.replace(/\D/g, "") : "";
+    if (eingabe.length !== t.code.length) return h.fehler(`Bitte genau ${t.code.length} Ziffern eingeben.`);
+    const q = qKey(aktuell), tk = k.tresor(code, q, ich.team);
+    if ((await kv.get(tk)).value) return h.json({ ok: true, offen: true, schon: true });
+    const vk = k.tresorVersuch(code, q, ich.team), v = await kv.get<{ n: number; bis: number }>(vk), jetzt = Date.now();
+    if (v.value && v.value.bis > jetzt) {
+      const sek = Math.ceil((v.value.bis - jetzt) / 1000);
+      return h.fehler(`Noch ${sek} ${sek === 1 ? "Sekunde" : "Sekunden"} warten, dann geht der nächste Versuch.`, 429);
+    }
+    versuchCache.delete(`${code}/${q}`);
+    if (eingabe !== t.code) {
+      const n = (v.value?.n ?? 0) + 1;
+      await kv.atomic().check(v).set(vk, { n, bis: jetzt + TRESOR.sperre }, { expireIn: ABLAUF }).commit();
+      return h.json({ ok: true, offen: false, versuche: n, sperreBis: jetzt + TRESOR.sperre });
+    }
+    const eintrag: TresorEintrag = { team: ich.team, pid, zeit: jetzt - aktuell.start, versuche: (v.value?.n ?? 0) + 1, ts: jetzt };
+    const res = await kv.atomic().check({ key: tk, versionstamp: null }).set(tk, eintrag, { expireIn: ABLAUF }).commit();
+    tresorCache.delete(`${code}/${q}`);
+    return h.json({ ok: true, offen: true, schon: !res.ok });
   }
 
   /* Teammodus: Team wählen (wechseln nur vor dem Start) */
@@ -1330,6 +1659,18 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     if (rd.art === "geo") {
       if (!geoOk(b.w)) return h.fehler("Bitte auf der Karte einen Ort antippen.");
       w = [Math.round((b.w as number[])[0] * 1e4) / 1e4, Math.round((b.w as number[])[1] * 1e4) / 1e4];
+    } else if (rd.art === "jahr") {
+      w = Number(b.w);
+      const von = fr.min ?? JAHR.von, bis = fr.max ?? JAHR.bis;
+      if (!Number.isInteger(w) || w < von || w > bis) return h.fehler(`Bitte ein Jahr zwischen ${von} und ${bis} einstellen.`);
+    } else if (rd.art === "kurve") {
+      // Gezeichnete Werte für die versteckten Punkte, gerundet und knapp auf die Achse begrenzt
+      const ku = fr.kurve!, n = ku.y.length - ku.bekannt, spanne = ku.max - ku.min, st = 10 ** ku.stellen;
+      const roh = Array.isArray(b.w) && b.w.length === n && b.w.every((x) => typeof x === "number" && Number.isFinite(x)) ? (b.w as number[]) : null;
+      if (!roh) return h.fehler("Bitte die Kurve bis zum Ende zeichnen.");
+      w = roh.map((y) => Math.round(Math.min(ku.max + spanne * 0.1, Math.max(ku.min - spanne * 0.1, y)) * st) / st);
+    } else if (rd.art === "tresor") {
+      return h.fehler("Beim Tresor tippen Sie den Code ein.", 409);
     } else if (rd.art === "reaktion" || rd.art === "tippen") {
       // Reaktionstest: beste Zeit in ms (0 = nur Fehlstarts), Pumpen: Zahl der Tipps
       w = Number(b.w);

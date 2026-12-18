@@ -201,6 +201,29 @@ Pflege, Weihnachten weltweit, Politik in NRW und Allgemeinwissen (Quellen an jed
 Sozialassistenz Blitzschnell!, Echt oder Fake?, Lied, Grüße und Was kommt zuerst? zuerst abgewählt; die Startseite wählt
 dann „In Teams“ mit 6 Teams vor. Wer jede und jeder für sich spielt, spielt ohne Buzzer-Runde.
 
+Spielepool (Dezember 2026, im Set „Sozialassistenz“, zuerst abgewählt): drei Runden zum Dazuwählen auf der Startseite.
+
+- „Wann war das?“ (Art `jahr`, 5 Fotos, je 25 Sekunden), Gestaltung nach dem Spiel Chronophoto: dunkler Verlauf, schwarze
+  Leiste, Schriften Bungee und Jockey One, Jahresskala 1900 bis 2025 mit Strichen, grüne Punktzahl. Der Beamer zeigt das
+  Foto, die Handys einen Jahres-Regler (Start irgendwo zwischen 1950 und 1975, Jahr auch eintippbar) und „Abschicken“.
+  Punkte: 10 × ((30 − Jahre daneben) / 30)^1,3, also genau 10, 2 Jahre daneben 9, 10 Jahre 6, ab 30 Jahren 0. Die
+  Auflösung zeigt alle Tipps als Punkte über der Skala (nach Abstand von Grün bis Rot gefärbt, dicht beieinander gestapelt)
+  und die Nächsten; jedes Handy zeigt Tipp, Punkte, Balken und Skala wie im Vorbild. Fotos mit gesichertem Datum vom
+  Bundesarchiv und von Wikimedia Commons (freie Lizenzen, Nachweis bei der Auflösung), geladen nur vom Beamer. Die
+  Bildleiste des Bundesarchivs mit dem Datum schneidet `ausschnitt` unten ab.
+- „Wie geht die Kurve weiter?“ (Art `kurve`, 3 Kurven, je 45 Sekunden), Gestaltung nach „You Draw It“ der New York Times
+  in der offenen Fassung des WDR: heller Grund, Schrift Libre Franklin, dunkelblaue Linie mit Verlauf, Feld „Ihre
+  Einschätzung“, orange gepunktete Schätzung. Die Handys bekommen nur den Anfang der Kurve und zeichnen mit dem Finger
+  weiter (schnelles Wischen füllt übersprungene Punkte auf). Punkte nach der mittleren Abweichung, gemessen an der Höhe
+  der Achse: kein Abstand 10, ab einem Viertel der Achse 0. Die Auflösung zeigt alle Linien dünn, die Linie der Klasse
+  (Median) gepunktet und dann die echte Kurve. Daten: Mindestlohn, Wahlbeteiligung bei Landtagswahlen in NRW, Geburten
+  (Quellen bei jeder Kurve).
+- Team-Tresor (Art `tresor`, nur im Teamspiel, 2 Tresore, je 3:30 Minuten): eigene Zahlenschloss-Rätsel. Jedes Handy im
+  Team zeigt andere Hinweise (bei weniger Handys als Hinweisen mehrere je Handy), nur zusammen ergibt sich der Code. Beim
+  Start prüft der Server, dass jeder Tresor genau eine Lösung hat und jeder Hinweis gebraucht wird. Ein falscher Code
+  sperrt das Team 5 Sekunden. Punkte nach Reihenfolge: 10, 8, 6, 5, 4, 3. Sind alle Teams fertig, löst der Beamer auf;
+  die Auflösung zeigt den Code und den Lösungsweg.
+
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.
 Die Auflösung zeigt alle Tipps als Punkte mit Linien zum Ziel und die fünf Nächsten. Die Fotos lädt nur der Beamer direkt
@@ -221,7 +244,8 @@ mit Pfeilen, wer seit dem letzten Stand auf- oder abgestiegen ist.
 Technik: `quiz.ts`. Das Spiel ist ein KV-Eintrag, jede Antwort, jeder Name und jedes Ergebnis ein eigener. Zwei
 Versionszähler (Spieler, Antworten) und Zwischenspeicher von 0,5 Sekunden je Instanz halten die Lesezugriffe klein; die
 Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt. Gestaltung: dunkles Pflaume, Creme, Pastellkacheln,
-Schrift DM Sans (SIL Open Font License, liegt in `public/quiz/fonts/`). Alles läuft nach 12 Stunden ab.
+Schrift DM Sans; für den Spielepool Bungee, Jockey One und Libre Franklin (alle SIL Open Font License, unverändert in
+`public/quiz/fonts/`). Alles läuft nach 12 Stunden ab.
 
 ## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
 | Wer | Adresse |
