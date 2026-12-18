@@ -164,7 +164,7 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 ## Weihnachtsquiz (alle am eigenen Handy, Fragen und Bestenliste am Beamer)
 | Wer | Adresse |
 |---|---|
-| Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Spielweise und Runden wählen, „Quiz anlegen“ |
+| Lehrkraft (Beamer) | `/quiz?lehrer=<LEHRER_TOKEN>` (auch per Knopf in der Verwaltung): Klasse (Fragenset), Spielweise und Runden wählen, „Quiz anlegen“ |
 | Klasse (QR-Code) | `/quiz/<code>` am Handy, Spitznamen eingeben (oder im Teamspiel ein Team antippen), dann alles am Handy spielen |
 
 Quiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Standard: jede und jeder spielt für
@@ -178,6 +178,15 @@ Frohe Weihnachten weltweit (Grüße und Sprachen zuordnen, Art `paare`), Was kom
 aufpumpen! (nach 3-2-1 zehn Sekunden lang tippen, das Zeitfenster kommt vom Server; Art `tippen`), Werkstatt im Winter,
 Wo bin ich? Teil 2 und Schätzen als Finale. Die Reihe Spritpreise ist abgeschlossen und hat keine eigene Runde. Die Handys
 bekommen Lösungen erst bei der Auflösung; bei Zuordnen und Zeitstrahl antworten sie mit Positionen in der gemischten Anzeige.
+
+Zweites Fragenset „Sozialassistenz“ (BFS-U, Anlage B, Praktikum in Seniorenheim, Tagespflege und ambulantem Dienst,
+Dezember 2026): Die Startseite fragt zuerst „Für welche Klasse?“ (gemerkt im Browser), die Runden-IDs der Sets stehen in
+`SETS` in `quiz.ts`. Die Weihnachtsrunden (Wo bin ich?, Echt oder Fake?, Lied, Grüße) sind dieselben wie bei KFZ, einzelne
+Fragen werden mit `kfzFrage()` übernommen. Ersetzt sind die Auto-Runden: Stimmt das? (Silvesteransprache statt Benzin),
+Blitzschnell! (Reaktionstest), Was ist das? (Rollstuhl und Stethoskop statt Reifen und Batterie), Was kommt zuerst? (Pflege
+und Politik statt Autogeschichte), Schneeball rollen! (Tipp-Spiel mit `motiv: "schnee"` statt Reifen), Pflege im Advent
+statt Werkstatt im Winter und beim Schätzen die Zahl der Pflegebedürftigen statt der Pkw. „Wo bin ich? Teil 2“ ist dort
+zuerst abgewählt (`aus`), dann passt das Quiz in 45 Minuten. Ohne Angabe eines Sets legt die Schnittstelle das KFZ-Quiz an.
 
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.

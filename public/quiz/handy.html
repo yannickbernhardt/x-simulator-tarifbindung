@@ -309,7 +309,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
       var v = entwurf && entwurf.key === z.runde.nr + '|' + f.nr ? entwurf.reakt.versuche : [];
       text = v.length ? versucheHtml(v) : '';
     }
-    else if (f.art === 'tippen') titel = m + '-mal gepumpt';
+    else if (f.art === 'tippen') titel = m + '-mal ' + motiv().mal;
     else if (f.art === 'geo') titel = 'Tipp gespeichert';
     else titel = 'Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m]));
     return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
@@ -440,9 +440,33 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
       [0, 72, 144, 216, 288].map(function (w) { return '<circle cx="100" cy="72" r="6" fill="#8E8473" transform="rotate(' + w + ' 100 100)"/>'; }).join('') +
       '<circle cx="100" cy="100" r="15" fill="#8E8473"/></svg>';
   }
+  function schneeSvg() {
+    var huegel = '';
+    for (var i = 0; i < 18; i++) {
+      var a = (i * 20 + (i % 3) * 6) * Math.PI / 180, r = [11, 13, 10][i % 3];
+      huegel += '<circle cx="' + (100 + 79 * Math.cos(a)).toFixed(1) + '" cy="' + (108 + 79 * Math.sin(a)).toFixed(1) + '" r="' + r + '" fill="url(#schneeglanz)"/>';
+    }
+    var punkte = [[134, 78, 2.6], [150, 122, 3.2], [94, 152, 2.8], [124, 160, 2.2], [64, 130, 2.4], [110, 114, 2], [160, 96, 2]]
+      .map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="#C9D8E7"/>'; }).join('');
+    return '<svg viewBox="0 0 200 200" aria-hidden="true" id="reifenbild">' +
+      '<defs><radialGradient id="schneeglanz" gradientUnits="userSpaceOnUse" cx="78" cy="70" r="150"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEF3F8"/><stop offset="1" stop-color="#A9BED4"/></radialGradient></defs>' +
+      huegel + '<circle cx="100" cy="108" r="84" fill="url(#schneeglanz)"/>' + punkte +
+      '<ellipse cx="70" cy="66" rx="22" ry="12" fill="#FFFFFF" opacity=".95" transform="rotate(-32 70 66)"/></svg>';
+  }
+  /* Tipp-Spiel: Reifen aufpumpen (KFZ) oder Schneeball rollen (Sozialassistenz); d ist der Anteil von 80 Tipps */
+  var MOTIVE = {
+    reifen: { svg: reifenSvg, knopf: 'Reifen aufpumpen: hier tippen', los: 'Pumpen!', mal: 'gepumpt',
+      form: function (d) { return 'scale(' + (1 + (1 - d) * .12).toFixed(3) + ',' + (.82 + .18 * d).toFixed(3) + ')'; } },
+    schnee: { svg: schneeSvg, knopf: 'Schneeball rollen: hier tippen', los: 'Rollen!', mal: 'gerollt',
+      form: function (d) { return 'scale(' + (.4 + .6 * d).toFixed(3) + ')'; } },
+  };
+  function motiv() { return MOTIVE[(z && z.runde && z.runde.motiv) || 'reifen'] || MOTIVE.reifen; }
   function malePumpe(feld) {
+    var M = motiv(), d = Math.min(1, entwurfFuer().tipps / 80);
     feld.innerHTML = '<div class="pumpe" id="pumpe" data-z="warten"><div class="pumpzahl" id="pumpzahl"></div><div class="pumptext" id="pumptext"></div>' +
-      '<button class="reifenknopf" id="reifenknopf" type="button" aria-label="Reifen aufpumpen: hier tippen">' + reifenSvg() + '</button><div class="druck"><i id="druckbalken"></i></div></div>';
+      '<button class="reifenknopf" id="reifenknopf" type="button" aria-label="' + M.knopf + '">' + M.svg() + '</button><div class="druck"><i id="druckbalken"></i></div></div>';
+    if (d > 0) document.getElementById('druckbalken').style.width = (100 * d).toFixed(1) + '%';
+    document.getElementById('reifenbild').style.transform = M.form(d);
     pumpTakt();
   }
   /* Pumpen: Countdown und Tippfenster nach der Uhr des Servers, damit alle gleichzeitig starten */
@@ -451,7 +475,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     if (!p || !z || z.phase !== 'frage' || !z.frage || z.frage.art !== 'tippen') return;
     var e = entwurfFuer(), fe = z.frage.fenster, t = jetzt() - z.start, zu, zahlT, text;
     if (t < fe.ab) { zu = 'warten'; zahlT = Math.ceil((fe.ab - t) / 1000); text = 'Finger bereit!'; }
-    else if (t < fe.bis) { zu = 'los'; zahlT = e.tipps; text = 'Pumpen! Noch ' + Math.ceil((fe.bis - t) / 1000) + ' Sekunden'; }
+    else if (t < fe.bis) { zu = 'los'; zahlT = e.tipps; text = motiv().los + ' Noch ' + Math.ceil((fe.bis - t) / 1000) + ' Sekunden'; }
     else {
       zu = 'fertig'; zahlT = e.tipps; text = e.tipps ? 'Fertig! Ihr Ergebnis wird gesendet.' : 'Leider verpasst.';
       if (!e.gesendet && e.tipps > 0 && !hatGeantwortet()) { e.gesendet = true; abschicken(e.tipps); }
@@ -468,7 +492,7 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
     e.tipps = Math.min(150, e.tipps + 1);
     var druck = Math.min(1, e.tipps / 80);
     var rb = document.getElementById('reifenbild');
-    if (rb) rb.style.transform = 'scale(' + (1 + (1 - druck) * .12).toFixed(3) + ',' + (.82 + .18 * druck).toFixed(3) + ')';
+    if (rb) rb.style.transform = motiv().form(druck);
     var bal = document.getElementById('druckbalken'); if (bal) bal.style.width = (100 * druck).toFixed(1) + '%';
     var zEl = document.getElementById('pumpzahl'); if (zEl) zEl.textContent = e.tipps;
     if (navigator.vibrate) navigator.vibrate(6);
@@ -664,12 +688,12 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
       var best = info.bestwerte && info.bestwerte[0];
       titel = hatte && z.meine > 0 ? 'Ihre beste Zeit: ' + sek(z.meine) : hatte ? 'Leider nur Fehlstarts.' : 'Nicht mitgemacht.';
       zeile = best ? '<p>Am schnellsten: ' + esc(best.name) + ' mit ' + sek(best.wert) + '.</p>' : '';
-      klasse = m && m.anteil >= .75 ? 'gut' : m && m.anteil >= .4 ? 'mittel' : 'schlecht'; gross = '🚦';
+      klasse = m && m.anteil >= .75 ? 'gut' : m && m.anteil >= .4 ? 'mittel' : 'schlecht'; gross = (z.runde && z.runde.zeichen) || '🚦';
     } else if (f.art === 'tippen') {
       var top = info.bestwerte && info.bestwerte[0];
-      titel = hatte ? z.meine + '-mal gepumpt' : 'Nicht mitgemacht.';
+      titel = hatte ? z.meine + '-mal ' + motiv().mal : 'Nicht mitgemacht.';
       zeile = top ? '<p>Am meisten: ' + esc(top.name) + ' mit ' + top.wert + '-mal.</p>' : '';
-      klasse = m && m.anteil >= .8 ? 'gut' : m && m.anteil >= .5 ? 'mittel' : 'schlecht'; gross = '💨';
+      klasse = m && m.anteil >= .8 ? 'gut' : m && m.anteil >= .5 ? 'mittel' : 'schlecht'; gross = (z.runde && z.runde.zeichen) || '💨';
     } else if (f.art === 'geo') {
       var naechster = info.bestwerte && info.bestwerte[0];
       titel = hatte && m ? 'Sie lagen ' + zahl(m.wert, 0) + '\u00a0km daneben' : 'Kein Tipp abgegeben.';

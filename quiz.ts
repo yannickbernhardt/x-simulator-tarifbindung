@@ -1,13 +1,15 @@
 /*
- * Weihnachtsquiz – Quiz mit Beamer und Handys (gebaut für die KFZ-Klassen, Dezember 2026, Anlage A)
+ * Weihnachtsquiz – Quiz mit Beamer und Handys (gebaut für die KFZ-Klassen, Dezember 2026, Anlage A; dazu ein
+ * zweites Fragenset für die Sozialassistenz mit Praktikum in der Pflege, BFS-U, Anlage B)
  *
- * Die Lehrkraft legt unter /quiz?lehrer=<TOKEN> ein Quiz an: jeder für sich (Standard) oder in Teams, dazu die
- * Runden. Der Beamer zeigt unter /quiz/<code>?lehrer=<TOKEN> den QR-Code, dann Runde für Runde die Fragen mit Zeitring,
+ * Die Lehrkraft legt unter /quiz?lehrer=<TOKEN> ein Quiz an: erst das Fragenset (KFZ oder Sozialassistenz), dann
+ * jeder für sich (Standard) oder in Teams, dazu die Runden. Der Beamer zeigt unter /quiz/<code>?lehrer=<TOKEN> den QR-Code, dann Runde für Runde die Fragen mit Zeitring,
  * die Auflösung und die Bestenliste, zum Schluss die Siegerehrung. „Zur Siegerehrung“ geht jederzeit.
  *
  * Die Klasse öffnet /quiz/<code>. Jede und jeder gibt sich einen Spitznamen (die Lehrkraft kann Namen am Beamer
  * entfernen) oder wählt im Teammodus ein Team. Gespielt wird alles am Handy: antippen, schätzen, Karten beurteilen,
- * Karten der Reihe nach antippen, Paare zuordnen, Reaktionstest und Reifen aufpumpen. Jede Frage bringt bis zu
+ * Karten der Reihe nach antippen, Paare zuordnen, Reaktionstest und um die Wette tippen (Reifen aufpumpen oder
+ * Schneeball rollen). Jede Frage bringt bis zu
  * 10 Punkte, beim Schätzen bis zu 15. Alles läuft nach 12 Stunden ab.
  *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
@@ -60,6 +62,7 @@ export type Runde = {
   titel: string;
   regel: string;
   art: Art;
+  motiv?: "reifen" | "schnee";    // Tipp-Spiel: Reifen aufpumpen (Standard) oder Schneeball rollen
   urteil?: { ja: string; nein: string }; // Urteil-Spiel: Beschriftung der beiden Knöpfe
   zeichen: string;
   dauer: number;                  // Sekunden je Frage
@@ -82,7 +85,7 @@ const ECHT = { ja: "Echt", nein: "Fake" };
 /* Inhalte. Fakten geprüft am 16.12.2026, Quellen stehen bei der Frage. Einfache Sprache für Anlage A,
    aber mit Fallen: Die falschen Antworten klingen bewusst plausibel. Die Reihe Spritpreise ist abgeschlossen
    und kommt hier bewusst nicht als eigene Runde vor. Liedzeilen nur aus gemeinfreien Liedern (vor 1900). */
-export const RUNDEN: Runde[] = [
+const RUNDEN_KFZ: Runde[] = [
   {
     id: "stimmt", titel: "Stimmt das?", zeichen: "👍", art: "wahr", dauer: 15,
     regel: "Tippen Sie: Stimmt oder stimmt nicht. Vorsicht, hier stecken Fallen drin.",
@@ -317,7 +320,129 @@ export const RUNDEN: Runde[] = [
     ],
   },
 ];
+
+/* Sozialassistenz (BFS-U, Anlage B, Praktikum in Seniorenheim, Tagespflege und ambulantem Dienst), Dezember 2026.
+   Die Weihnachtsrunden kommen unverändert aus dem KFZ-Quiz, die Auto-Runden sind ersetzt: Pflege im Advent statt
+   Werkstatt, Schneeball statt Reifen, Pflege und Politik im Zeitstrahl, Pflegebedürftige statt Pkw beim Schätzen.
+   Neue Fakten geprüft am 18.12.2026, Quellen stehen bei der Frage. */
+const kfzFrage = (id: string, i: number): Frage => {
+  const f = RUNDEN_KFZ.find((r) => r.id === id)?.fragen[i];
+  if (!f) throw new Error(`Quiz: Frage ${i} der Runde ${id} fehlt.`);
+  return f;
+};
+const RUNDEN_PFLEGE: Runde[] = [
+  {
+    id: "stimmt-p", titel: "Stimmt das?", zeichen: "👍", art: "wahr", dauer: 15,
+    regel: "Tippen Sie: Stimmt oder stimmt nicht. Vorsicht, hier stecken Fallen drin.",
+    fragen: [
+      kfzFrage("stimmt", 0),
+      kfzFrage("stimmt", 1),
+      { text: "An Silvester hält der Bundespräsident eine Ansprache im Fernsehen.", optionen: STIMMT, richtig: 1,
+        info: "Stimmt nicht. An Silvester spricht seit 1970 der Bundeskanzler. Der Bundespräsident hält die Weihnachtsansprache.",
+        quelle: "Berliner Zeitung; ZDF" },
+      kfzFrage("stimmt", 3),
+      kfzFrage("stimmt", 4),
+      kfzFrage("stimmt", 5),
+    ],
+  },
+  {
+    id: "blitz", titel: "Blitzschnell!", zeichen: "⚡", art: "reaktion", dauer: 35,
+    regel: "Ihr Handy wird rot. Sobald es grün wird: sofort tippen! Zu früh getippt heißt Fehlstart. Drei Versuche, der beste zählt.",
+    fragen: [kfzFrage("bremsen", 0)],
+  },
+  {
+    id: "zoom-p", titel: "Was ist das?", zeichen: "🔍", art: "zoom", dauer: 20,
+    regel: "Das Bild zoomt langsam heraus, am Beamer und am Handy. Wer früh tippt, ist mutig.",
+    fragen: [
+      kfzFrage("zoom", 0),
+      { text: "Was ist das?", bild: { datei: "rollstuhl.svg", x: 74, y: 62, zoom: 7 },
+        optionen: ["Fahrrad", "Rollator", "Rollstuhl", "Kinderwagen"], richtig: 2 },
+      kfzFrage("zoom", 2),
+      { text: "Was ist das?", bild: { datei: "stethoskop.svg", x: 88, y: 24, zoom: 6 },
+        optionen: ["Kopfhörer", "Stethoskop", "Lupe", "Springseil"], richtig: 1 },
+    ],
+  },
+  {
+    id: "zuerst-p", titel: "Was kommt zuerst?", zeichen: "📅", art: "reihenfolge", dauer: 45,
+    regel: "Tippen Sie die Karten am Handy der Reihe nach an: das Früheste zuerst.",
+    fragen: [
+      kfzFrage("zuerst", 0),
+      { text: "Was gab es zuerst?", schritte: [
+          { text: "„Stille Nacht“ wird zum ersten Mal gesungen.", datum: "1818" },
+          { text: "Florence Nightingale gründet in London ihre Pflegeschule.", datum: "1860" },
+          { text: "Frauen dürfen in Deutschland zum ersten Mal wählen.", datum: "1919" },
+          { text: "Die erste Mondlandung", datum: "1969" },
+          { text: "Die Pflegeversicherung startet.", datum: "1995" },
+          { text: "WhatsApp startet.", datum: "2009" },
+        ],
+        info: "Die Pflegeversicherung gibt es erst seit dem 1. Januar 1995. Sie ist die fünfte und jüngste Säule der Sozialversicherung.",
+        quelle: "Salzburger Nachrichten; King's College London; Deutscher Bundestag; Bundesgesundheitsministerium; t3n" },
+    ],
+  },
+  {
+    id: "schnee", titel: "Schneeball rollen!", zeichen: "⛄", art: "tippen", motiv: "schnee", dauer: 18,
+    regel: "Tippen Sie 10 Sekunden lang so schnell wie möglich auf den Schneeball. Mit jedem Tipp wird er größer.",
+    fragen: [
+      { text: "Wer rollt den größten Schneeball?",
+        info: "Die höchste Schneefigur der Welt war eine Schneefrau namens Olympia: 37,21 Meter hoch, gebaut 2008 in Bethel in den USA.",
+        quelle: "Guinness World Records: Tallest snowperson" },
+    ],
+  },
+  {
+    id: "pflege", titel: "Pflege im Advent", zeichen: "🩺", art: "wahl", dauer: 25,
+    regel: "Sie kommen gerade aus dem Praktikum. Jetzt sind Sie die Profis. Aber Vorsicht: Die falschen Antworten klingen richtig.",
+    fragen: [
+      { text: "Menschen mit Demenz vergessen vieles. Woran erinnern sie sich oft noch lange?",
+        optionen: ["An das Frühstück von heute", "An Lieder aus ihrer Jugend", "An neue Namen", "An die Uhrzeit"], richtig: 1,
+        info: "Lieder aus der Jugend bleiben oft Strophe für Strophe im Gedächtnis. Darum lohnt sich gemeinsames Singen, gerade im Advent.",
+        quelle: "Deutsche Alzheimer Gesellschaft, Pressemitteilung vom 11.08.2025; Ärzte Zeitung" },
+      { text: "Herr K. lebt im Seniorenheim und ist geistig fit. An Heiligabend will er nicht zur Feier, sondern in seinem Zimmer bleiben. Wer entscheidet?",
+        optionen: ["Die Pflegekraft", "Seine Kinder", "Die Heimleitung", "Herr K. selbst"], richtig: 3,
+        info: "Herr K. selbst. Pflegebedürftige Menschen haben ein Recht auf Selbstbestimmung. Man darf ihn einladen, aber nicht zwingen.",
+        quelle: "Pflege-Charta, Artikel 1 (Bundesfamilienministerium)" },
+      { text: "Wo werden die meisten pflegebedürftigen Menschen in Deutschland versorgt?",
+        optionen: ["Im Pflegeheim", "Im Krankenhaus", "Zu Hause", "In der Kurzzeitpflege"], richtig: 2,
+        info: "Zu Hause: knapp neun von zehn (87 Prozent). Meist pflegen Angehörige, gut eine Million bekommt Hilfe von einem ambulanten Dienst.",
+        quelle: "Statistisches Bundesamt, Pflegestatistik, Pressemitteilung vom 17.12.2026" },
+      { text: "Eine Pflegehilfskraft arbeitet in der Altenpflege. Wie viel muss sie seit Juli 2026 mindestens pro Stunde verdienen?",
+        optionen: ["12,82 Euro", "13,90 Euro", "16,52 Euro", "21,03 Euro"], richtig: 2,
+        info: "16,52 Euro brutto. Das ist mehr als der normale Mindestlohn von 13,90 Euro. Pflegefachkräfte bekommen mindestens 21,03 Euro.",
+        quelle: "Bundesregierung: Mindestlöhne Altenpflege (7. Pflegearbeitsbedingungenverordnung)" },
+      { text: "Pflegekräfte arbeiten auch an Heiligabend. Ab 14 Uhr kann es dafür einen Zuschlag geben. Bis zu wie viel Prozent des Stundenlohns bleibt er steuerfrei?",
+        optionen: ["25 Prozent", "50 Prozent", "125 Prozent", "150 Prozent"], richtig: 3,
+        info: "150 Prozent, auch am 25. und 26. Dezember. Bei 20 Euro Stundenlohn sind das bis zu 30 Euro Zuschlag pro Stunde ohne Steuern.",
+        quelle: "EStG, § 3b Abs. 1 Nr. 4" },
+    ],
+  },
+  {
+    id: "schaetzen-p", titel: "Finale: Schätzen", zeichen: "🎯", art: "schaetzen", dauer: 30,
+    regel: "Tippen Sie eine Zahl ein. Wer am nächsten dran ist, bekommt 15 Punkte.",
+    fragen: [
+      { text: "Wie viele Menschen in Deutschland sind pflegebedürftig? (in Millionen)", wert: 6.4, einheit: "Millionen",
+        min: 0, max: 20, info: "Gut 6,4 Millionen im Dezember 2025. Das sind mehr als doppelt so viele wie zehn Jahre vorher.",
+        quelle: "Statistisches Bundesamt, Pflegestatistik, Pressemitteilung vom 17.12.2026" },
+      kfzFrage("schaetzen", 1),
+      kfzFrage("schaetzen", 2),
+    ],
+  },
+];
+
+/* Fragensets: Die Lehrkraft wählt beim Anlegen die Klasse. „aus“ sind Runden, die zuerst abgewählt sind
+   (mit allen zwölf Runden dauert das Quiz rund 50 Minuten). */
+type Fragenset = { id: string; name: string; info: string; runden: string[]; aus?: string[] };
+export const SETS: Fragenset[] = [
+  { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
+    runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
+  { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
+    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "schnee", "pflege", "geo2", "schaetzen-p"],
+    aus: ["geo2"] },
+];
+export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
+if (RUNDE.size !== RUNDEN.length) throw new Error("Quiz: Eine Runden-ID kommt doppelt vor.");
+for (const set of SETS) {
+  for (const id of [...set.runden, ...(set.aus ?? [])]) if (!RUNDE.has(id)) throw new Error(`Quiz: Runde ${id} im Set ${set.id} fehlt.`);
+}
 
 type Phase = "lobby" | "runde" | "frage" | "aufloesung" | "stand" | "ende";
 type TeamErgebnis = { n: number; richtig: number; punkte: number; anteil?: number; tipp?: number | null; platz?: number };
@@ -725,7 +850,8 @@ function rundeOeffentlich(s: Spiel) {
   const rd = runde(s);
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
-    zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null };
+    zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
+    motiv: rd.motiv ?? null };
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
@@ -801,7 +927,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   /* ---------- Neues Quiz (Lehrkraft) ---------- */
   if (pfad === "/api/quiz" && req.method === "GET") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
-    return h.json({ teams: TEAMS, runden: RUNDEN.map((r) => ({ id: r.id, titel: r.titel, zeichen: r.zeichen, art: r.art,
+    return h.json({ teams: TEAMS, sets: SETS, runden: RUNDEN.map((r) => ({ id: r.id, titel: r.titel, zeichen: r.zeichen, art: r.art,
       fragen: r.fragen.length, dauer: r.dauer, regel: r.regel, mini: MINI.includes(r.art) })) });
   }
   if (pfad === "/api/quiz" && req.method === "POST") {
@@ -810,7 +936,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const modus: Modus = b?.modus === "teams" ? "teams" : "einzeln";
     const anzahl = Number.isInteger(b?.teams) ? Math.min(6, Math.max(2, b!.teams as number)) : 5;
     const gewaehlt = Array.isArray(b?.runden) ? (b!.runden as unknown[]).filter((x): x is string => typeof x === "string") : [];
-    const runden = RUNDEN.map((r) => r.id).filter((id) => !gewaehlt.length || gewaehlt.includes(id));
+    const set = SETS.find((x) => x.id === b?.set) ?? SETS[0]; // ältere Startseiten schicken kein Set: KFZ
+    const runden = set.runden.filter((id) => !gewaehlt.length || gewaehlt.includes(id));
     if (!runden.length) return h.fehler("Bitte mindestens eine Runde auswählen.");
     let code = "";
     do code = zufall(4); while (await holeSpiel(kv, code));
