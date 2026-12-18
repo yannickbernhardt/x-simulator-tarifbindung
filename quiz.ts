@@ -22,6 +22,10 @@
  * Spielepool (Dezember 2026, bei der Sozialassistenz zum Dazuwählen): „Wann war das?“ (Foto am Beamer, Jahr am Regler,
  * gestaltet nach Chronophoto), „Wie geht die Kurve weiter?“ (Kurve am Handy weiterzeichnen, gestaltet nach „You Draw It“)
  * und Team-Tresor (jedes Handy eines Teams zeigt andere Hinweise, nur zusammen ergibt sich der Code; nur im Teamspiel).
+ * Dazu vier weitere: Bild-Detektiv (selbst gezeichnete Szene, auf die Stelle mit dem Fehler tippen), Bluffen (Teams erfinden
+ * Erklärungen zu einem seltenen Begriff, alle suchen die echte; nur im Teamspiel), „Höher oder tiefer?“ (gestaltet nach
+ * The Higher Lower Game, jedes Handy spielt seine eigene Kette) und „Was denkt die Klasse?“ (Meinung geheim, Punkte für
+ * die Schätzung, wie viele Ja sagen).
  *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
  * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
@@ -40,7 +44,7 @@ const NAME_MIN = 2, NAME_MAX = 16;
 const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
 type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo" | "buzzer"
-  | "jahr" | "kurve" | "tresor";
+  | "jahr" | "kurve" | "tresor" | "detektiv" | "bluff" | "hoeher" | "meinung";
 /* Buzzer: 20 Punkte für die richtige Antwort, 3 Sekunden 3-2-1, nach dem ersten Buzz 0,4 Sekunden Fenster für
    Geräte mit langsamerem WLAN, 5 Sekunden Flüstern bei Teamfragen (zeigt nur der Beamer) */
 const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 60000 };
@@ -50,7 +54,16 @@ const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 
 const JAHR = { von: 1900, bis: 2025, grenze: 30, kurve: 1.3 };
 const KURVE = { grenze: 0.25, maxLinien: 80 };
 const TRESOR = { sperre: 5000, punkte: [10, 8, 6, 5, 4, 3] };
-const NUR_TEAMS: Art[] = ["buzzer", "tresor"]; // Diese Runden gibt es nur, wenn in Teams gespielt wird
+/* Bild-Detektiv: Szenen 1000 × 625 Einheiten. Wer im Zielfeld tippt, bekommt 10 Punkte, daneben weniger, ab 180
+   Einheiten Abstand keine mehr. Bluffen: 6 Punkte, wenn alle im Team die echte Erklärung finden, dazu 2 Punkte für jedes
+   Handy aus einem anderen Team, das auf die eigene Erklärung reinfällt (höchstens 4). Höher oder tiefer: 10 Punkte ab
+   8 richtigen am Stück. Was denkt die Klasse?: Wer den Ja-Anteil genau schätzt, bekommt 10 Punkte, ab 40 Prozentpunkten
+   daneben keine mehr. */
+const DETEKTIV = { b: 1000, h: 625, grenze: 180 };
+const BLUFF = { waehlen: 35, min: 3, max: 120, erkannt: 6, proStimme: 2, maxStimmen: 4 };
+const HOEHER = { ziel: 8 };
+const MEINUNG = { grenze: 40 };
+const NUR_TEAMS: Art[] = ["buzzer", "tresor", "bluff"]; // Diese Runden gibt es nur, wenn in Teams gespielt wird
 const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
 type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
@@ -86,7 +99,16 @@ export type Frage = {
   ausschnitt?: number;            // Wann war das?: so viel vom unteren Rand abschneiden (Bildleiste des Bundesarchivs mit Datum)
   kurve?: Kurve;                  // Wie geht die Kurve weiter?
   tresor?: Tresor;                // Team-Tresor
+  szene?: string;                 // Bild-Detektiv: gezeichnete Szene (public/quiz/szenen.js)
+  ziel?: Ziel;                    // Bild-Detektiv: gesuchte Stelle in Szenen-Einheiten
+  begriff?: string;               // Bluffen: der Begriff
+  erklaerung?: string;            // Bluffen: die echte Erklärung, so kurz wie die erfundenen
+  kette?: HoeherKette;            // Höher oder tiefer
 };
+/* Bild-Detektiv: Rechteck um die gesuchte Stelle (Mitte, Breite, Höhe) */
+export type Ziel = { x: number; y: number; b: number; h: number };
+/* Höher oder tiefer: alle Glieder in derselben Einheit; „vergleich“ steht unter den Knöpfen, {name} wird ersetzt */
+export type HoeherKette = { verb: string; nach: string; vergleich: string; einheit: string; glieder: { name: string; wert: number; e: string }[] };
 /* Kurve: x und y vollständig; die ersten „bekannt“ Punkte sind sichtbar, den Rest zeichnen die Handys */
 export type Kurve = { x: number[]; y: number[]; bekannt: number; min: number; max: number; einheit: string; stellen: number; schritt: number; hinweis?: string };
 /* Tresor: Jedes Handy eines Teams zeigt einen anderen Hinweis, nur zusammen ergibt sich der Code */
@@ -611,18 +633,131 @@ const RUNDEN_PFLEGE: Runde[] = [
         info: "Jeder einzelne Hinweis war nötig. Ohne auch nur einen davon passen mehrere Codes." },
     ],
   },
+  /* Spielepool, zweiter Teil (Dezember 2026). Bild-Detektiv: eigene Zeichnungen (public/quiz/szenen.js). Höher oder
+     tiefer: Zahlen aus amtlichen Quellen, geprüft am 18.12.2026. Bluffen: Begriffe und Erklärungen nach Duden, Bundestag
+     und Fachliteratur. */
+  {
+    id: "detektiv-p", titel: "Bild-Detektiv", zeichen: "🔍", art: "detektiv", dauer: 25,
+    regel: "In jedem Bild steckt ein Fehler oder eine Gefahr. Tippen Sie am Handy genau auf diese Stelle. Je näher dran, desto mehr Punkte.",
+    fragen: [
+      { text: "Wo lauert in diesem Zimmer eine Sturzgefahr?", szene: "zimmer", ziel: { x: 672, y: 546, b: 108, h: 104 },
+        info: "Die hochgeklappte Ecke des Teppichs. Im Alter lässt das Reaktionsvermögen nach, darum werden Stolperfallen wie abstehende Teppichkanten oder lose Kabel gefährlicher. Also: Teppichkanten festkleben oder lose Teppiche weglassen.",
+        quelle: "AOK, Sturzprophylaxe im Alter; gesund.bund.de, Stürze bei älteren Menschen" },
+      { text: "Was ist hier brandgefährlich?", szene: "advent", ziel: { x: 296, y: 262, b: 84, h: 124 },
+        info: "Die brennende Kerze auf der Fensterbank, direkt am Vorhang. Kerzen gehören nicht in die Nähe von Vorhängen oder Geschenkpapier und dürfen nie unbeaufsichtigt brennen. Unachtsamkeit ist die häufigste Brandursache.",
+        quelle: "Feuerwehr Hannover, Brandgefahren in der Advents- und Weihnachtszeit" },
+      { text: "Woran erkennen Sie, dass diese SMS ein Betrug ist?", szene: "sms", ziel: { x: 326, y: 386, b: 470, h: 60 },
+        info: "Am Link: Er führt nicht zum Paketdienst, sondern zu einer fremden Adresse, die nur ähnlich klingt. Auch der Zeitdruck („innerhalb von 24 Stunden“) ist typisch. Nicht tippen, sondern die Sendung direkt in der App oder auf der Seite des Paketdienstes prüfen.",
+        quelle: "KIT, Forschungsgruppe SECUSO: Betrügerische Nachrichten erkennen; Polizeiliche Kriminalprävention (polizei-beratung.de)" },
+      { text: "Wo verstößt dieser Dienstplan gegen das Arbeitszeitgesetz?", szene: "dienstplan", ziel: { x: 540, y: 220, b: 240, h: 70 },
+        info: "Lena hat am Dienstag Spätdienst bis 22 Uhr und am Mittwoch Frühdienst ab 6 Uhr. Dazwischen liegen nur 8 Stunden. Vorgeschrieben sind 11 Stunden Ruhezeit. In der Pflege darf sie mit Ausgleich auf 10 Stunden sinken, per Tarifvertrag auf 9. Acht Stunden sind zu wenig.",
+        quelle: "Arbeitszeitgesetz, § 5 Abs. 1 und 2, § 7 Abs. 1 Nr. 3" },
+    ],
+  },
+  {
+    id: "bluff-p", titel: "Bluffen", zeichen: "🃏", art: "bluff", dauer: 75,
+    regel: "Am Beamer steht ein seltener Begriff. Ihr Team erfindet eine Erklärung, die echt klingt, und schreibt sie am Handy auf. Dann stehen alle Erklärungen und die echte am Beamer: Wählen Sie die echte. Punkte gibt es für die richtige Wahl und für jedes Handy, das auf Ihre Erklärung reinfällt.",
+    fragen: [
+      { text: "Was ist ein Hammelsprung?", begriff: "Hammelsprung",
+        erklaerung: "Eine Abstimmung im Parlament: Alle gehen raus und kommen durch die Tür für Ja, Nein oder Enthaltung zurück.",
+        info: "So wird im Bundestag gezählt, wenn das Ergebnis nicht klar ist. An jeder Tür zählen zwei Schriftführer*innen. Im alten Reichstag hing über der Ja-Tür ein Bild des Riesen Polyphem, der seine Hammel zählt.",
+        quelle: "Deutscher Bundestag, Glossar; Datenhandbuch zur Geschichte des Deutschen Bundestages, Kapitel 7.12" },
+      { text: "Was ist Snoezelen?", begriff: "Snoezelen",
+        erklaerung: "Entspannen in einem Raum mit sanftem Licht, leiser Musik und Düften, zum Beispiel für Menschen mit Demenz.",
+        info: "Das Wort kommt aus dem Niederländischen: snuffelen heißt schnüffeln, doezelen heißt dösen. Entwickelt wurde Snoezelen in den Niederlanden für Menschen mit schweren Mehrfachbehinderungen. Heute gibt es Snoezel-Räume auch in vielen Pflegeeinrichtungen.",
+        quelle: "Reuschenbach und Mallau, Pflegezeitschrift 5/2005; CURAVIVA und INSOS Schweiz, 2018" },
+      { text: "Was sind die Raunächte?", begriff: "Raunächte",
+        erklaerung: "Die zwölf Nächte zwischen Weihnachten und dem Dreikönigstag, um die sich viele alte Bräuche ranken.",
+        info: "„Rau“ meint wohl „haarig“: Man stellte sich Dämonen mit Fell vor, die in diesen Nächten umgehen. Andere leiten das Wort vom Räuchern ab.",
+        quelle: "Duden; evangelisch.de" },
+    ],
+  },
+  {
+    id: "hoeher-p", titel: "Höher oder tiefer?", zeichen: "↕️", art: "hoeher", dauer: 60,
+    regel: "Oben steht eine Zahl, unten nicht. Tippen Sie: mehr oder weniger? Richtig: Es geht weiter. Falsch: Ihre Serie ist vorbei. Jedes Handy spielt für sich, 8 richtige am Stück bringen volle 10 Punkte.",
+    fragen: [
+      { text: "Welcher Beruf verdient mehr?",
+        kette: { verb: "verdient", nach: "brutto im Monat", vergleich: "als {name}", einheit: "€", glieder: [
+          { name: "Friseur*in", wert: 2236, e: "💇" },
+          { name: "Kaufmann*frau im Einzelhandel", wert: 2976, e: "🛒" },
+          { name: "Koch*Köchin", wert: 3018, e: "🧑‍🍳" },
+          { name: "Medizinische*r Fachangestellte*r", wert: 3329, e: "🩺" },
+          { name: "Altenpflegehelfer*in", wert: 3335, e: "👵" },
+          { name: "Sozialassistent*in", wert: 3469, e: "🤝" },
+          { name: "Kfz-Mechatroniker*in", wert: 3755, e: "🔧" },
+          { name: "Elektroniker*in", wert: 3935, e: "⚡" },
+          { name: "Erzieher*in", wert: 4314, e: "🧸" },
+          { name: "Pflegefachkraft in der Altenpflege", wert: 4438, e: "💉" },
+          { name: "Notfallsanitäter*in", wert: 4447, e: "🚑" },
+          { name: "Heilerziehungs\u00adpfleger*in", wert: 4525, e: "🫶" }, // weiche Trennstelle für schmale Bildschirme
+          { name: "Fachinformatiker*in", wert: 4612, e: "💻" },
+          { name: "Bankkaufmann*frau", wert: 5980, e: "🏦" },
+        ] },
+        info: "Gezählt ist der Median in Vollzeit: Die Hälfte verdient mehr, die Hälfte weniger. Sozialassistent*innen zählt der Entgeltatlas zur Berufsgruppe Haus- und Familienpflege. Wer danach Erzieher*in oder Heilerziehungspfleger*in wird, verdient deutlich mehr.",
+        quelle: "Bundesagentur für Arbeit, Entgeltatlas (Stichtag 31.12.2025), Median brutto im Monat, Vollzeit, Deutschland" },
+      { text: "Welcher Ort hat mehr Einwohner*innen?",
+        kette: { verb: "hat", nach: "Einwohner*innen", vergleich: "Einwohner*innen als {name}", einheit: "", glieder: [
+          { name: "Ibbenbüren", wert: 51803, e: "⛏️" },
+          { name: "Lengerich", wert: 22557, e: "🚉" },
+          { name: "Hörstel", wert: 20166, e: "🚢" },
+          { name: "Lotte", wert: 13770, e: "⚽" },
+          { name: "Mettingen", wert: 11654, e: "🧵" },
+          { name: "Recke", wert: 11341, e: "⛵" },
+          { name: "Westerkappeln", wert: 10876, e: "🌾" },
+          { name: "Tecklenburg", wert: 9098, e: "🏰" },
+          { name: "Lienen", wert: 8512, e: "⛰️" },
+          { name: "Hopsten", wert: 7717, e: "🌲" },
+          { name: "Ladbergen", wert: 6906, e: "🌳" },
+        ] },
+        info: "Ibbenbüren ist die größte Stadt im Tecklenburger Land, Ladbergen die kleinste Gemeinde. Zusammen leben in den elf Städten und Gemeinden gut 174.000 Menschen.",
+        quelle: "IT.NRW, Bevölkerung am 31.12.2024 (Basis Zensus 2022)" },
+      { text: "Was hat mehr Kalorien?",
+        kette: { verb: "pro 100 Gramm", nach: "Kilokalorien", vergleich: "Kalorien als {name}", einheit: "", glieder: [
+          { name: "Mandarine", wert: 53, e: "🍊" },
+          { name: "Rotkohl mit Apfel", wert: 62, e: "🥬" },
+          { name: "Glühwein", wert: 96, e: "🍷" },
+          { name: "Kartoffelklöße", wert: 98, e: "🥔" },
+          { name: "Kartoffelsalat mit Mayonnaise", wert: 154, e: "🥗" },
+          { name: "Eierpunsch", wert: 170, e: "🥚" },
+          { name: "Gänsebraten", wert: 257, e: "🍗" },
+          { name: "Dominosteine", wert: 361, e: "🍬" },
+          { name: "Christstollen", wert: 388, e: "🍞" },
+          { name: "Lebkuchen", wert: 409, e: "❤️" },
+          { name: "Zimtsterne", wert: 473, e: "⭐" },
+          { name: "Spekulatius", wert: 486, e: "🍪" },
+          { name: "Vanillekipferl", wert: 543, e: "🌙" },
+          { name: "Vollmilchschokolade", wert: 555, e: "🍫" },
+          { name: "Walnüsse", wert: 721, e: "🌰" },
+        ] },
+        info: "Walnüsse haben die meisten Kalorien, Mandarinen die wenigsten. Plätzchen liegen fast alle zwischen 400 und 550 Kilokalorien pro 100 Gramm.",
+        quelle: "Max Rubner-Institut, Bundeslebensmittelschlüssel (BLS) 4.0" },
+    ],
+  },
+  {
+    id: "meinung-p", titel: "Was denkt die Klasse?", zeichen: "🗳️", art: "meinung", dauer: 30,
+    regel: "Erst sagen Sie Ihre Meinung: Ja oder Nein. Das sieht niemand, am Beamer steht nur das Ergebnis. Dann schätzen Sie, wie viel Prozent der Klasse Ja sagen. Punkte gibt es nur für die Schätzung.",
+    fragen: [
+      { text: "An Heiligabend gehört Kartoffelsalat mit Würstchen auf den Tisch." },
+      { text: "Ich kann mir vorstellen, nach der Ausbildung in der Pflege zu arbeiten." },
+      { text: "Mit 16 sollte man bei Landtagswahlen wählen dürfen.",
+        info: "In NRW ist das schon beschlossen: Der Landtag hat im Dezember 2025 die Landesverfassung geändert. Bei der Landtagswahl 2027 dürfen 16- und 17-Jährige zum ersten Mal wählen.",
+        quelle: "evangelisch.de (epd), 17.12.2025; Landtag NRW" },
+      { text: "Ein soziales Pflichtjahr für alle nach der Schule wäre eine gute Idee." },
+    ],
+  },
 ];
 
 /* Fragensets: Die Lehrkraft wählt beim Anlegen die Klasse. „aus“ sind Runden, die zuerst abgewählt sind
    (mit allen zwölf Runden dauert das Quiz rund 50 Minuten). Die Buzzer-Runde gibt es nur im Teamspiel; bei der
-   Sozialassistenz sind dafür fünf Handy-Runden zuerst abgewählt, damit alles in 45 Minuten passt. */
+   Sozialassistenz sind dafür einige Runden und der ganze Spielepool zuerst abgewählt, damit alles in 45 Minuten passt. */
 type Fragenset = { id: string; name: string; info: string; runden: string[]; aus?: string[] };
 export const SETS: Fragenset[] = [
   { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
     runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
-    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p", "geo2", "schaetzen-p"],
-    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "geo2"] },
+    runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p",
+      "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
 ];
 export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
@@ -668,6 +803,25 @@ for (const r of RUNDEN) for (const f of r.fragen) {
   });
 }
 
+// Beim Start: Höher-oder-tiefer-Ketten, Bild-Detektiv und Bluffen sind vollständig
+for (const r of RUNDEN) for (const f of r.fragen) {
+  if (r.art === "hoeher") {
+    const g = f.kette?.glieder ?? [];
+    if (g.length < HOEHER.ziel + 1) throw new Error(`Quiz: „${f.text}“ braucht mindestens ${HOEHER.ziel + 1} Glieder.`);
+    if (g.some((x) => !x.name || !x.e || !Number.isFinite(x.wert) || x.wert < 0)) throw new Error(`Quiz: „${f.text}“ hat ein unvollständiges Glied.`);
+    if (new Set(g.map((x) => x.name)).size !== g.length) throw new Error(`Quiz: „${f.text}“ hat einen Namen doppelt.`);
+  }
+  if (r.art === "detektiv") {
+    const z = f.ziel;
+    if (!f.szene || !z || z.b <= 0 || z.h <= 0 || z.x - z.b / 2 < 0 || z.x + z.b / 2 > DETEKTIV.b || z.y - z.h / 2 < 0 || z.y + z.h / 2 > DETEKTIV.h) {
+      throw new Error(`Quiz: Bild-Detektiv „${f.text}“ hat kein gültiges Ziel.`);
+    }
+  }
+  if (r.art === "bluff" && (!f.begriff || !f.erklaerung || Array.from(f.erklaerung).length > BLUFF.max)) {
+    throw new Error(`Quiz: Bluffen „${f.text}“ braucht Begriff und eine Erklärung bis ${BLUFF.max} Zeichen.`);
+  }
+}
+
 type Phase = "lobby" | "runde" | "frage" | "aufloesung" | "stand" | "ende";
 type TeamErgebnis = { n: number; richtig: number; punkte: number; anteil?: number; tipp?: number | null; platz?: number };
 type Bestwert = { id: string; pid: string; wert: number };
@@ -695,7 +849,17 @@ type Ergebnis = {
   median?: number[];                   // Kurve: Linie der Klasse (Median je Punkt)
   schnittFehler?: number | null;       // Kurve: so weit lagen alle im Schnitt daneben (in der Einheit der Kurve)
   tresor?: { team: string; zeit: number; versuche: number; platz: number }[]; // Team-Tresor: geknackt, schnellstes zuerst
+  taps?: [string, number, number, number][];  // Bild-Detektiv: alle Tipps (Einheit, x, y, Abstand zum Ziel)
+  treffer?: number;
+  bluff?: { optionen: { text: string; team: string | null; stimmen: number; weg: boolean }[] };
+  serien?: [string, number][];                // Höher oder tiefer: Serie je Handy (Einheit, richtige am Stück)
+  schnittSerie?: number | null;
+  meinung?: { ja: number; nein: number; prozent: number | null; schaetzungen: [string, number, number][]; schnitt: number | null };
 };
+type BluffOption = { text: string; team: string | null; weg?: boolean }; // team null: die echte Erklärung
+type BluffStand = { q: string; teil: "schreiben" | "waehlen"; optionen?: BluffOption[] };
+type BluffText = { team: string; pid: string; text: string; ts: number };
+type HoeherStand = { pid: string; team: string; schritt: number; serie: number; aus: boolean; fertig: boolean; ts: number };
 type TresorEintrag = { team: string; pid: string; zeit: number; versuche: number; ts: number };
 /* Buzzerfrage: versuch zählt die Durchgänge (nach „falsch“ buzzern die übrigen Teams neu), frei ist der
    Zeitpunkt nach 3-2-1 (0 = noch nicht gestartet), raus sind Teams mit falscher Antwort */
@@ -718,6 +882,7 @@ type Spiel = {
   geloest: string[];                  // schon ausgewertete Fragen
   lauf: number;                       // zählt „Neu starten“ mit
   bz?: Buzz;                          // nur während einer Buzzerfrage
+  bl?: BluffStand;                    // nur bei einer Bluff-Frage: erst schreiben, dann wählen
 };
 type Spieler = { pid: string; team: string; name?: string; ts: number }; // team: Team-ID oder im Einzelmodus die eigene ID
 type Antwort = { pid: string; team: string; w: number | number[]; ts: number };
@@ -751,6 +916,8 @@ const k = {
   buzz: (c: string, q: string, v: number, team: string) => ["quiz", c, "z", q, v, team], // erster Buzz je Team und Durchgang
   tresor: (c: string, q: string, team: string) => ["quiz", c, "t", q, team],            // Tresor geknackt
   tresorVersuch: (c: string, q: string, team: string) => ["quiz", c, "tv", q, team],    // falsche Versuche und Sperre
+  bluff: (c: string, q: string, team: string) => ["quiz", c, "bl", q, team],            // erfundene Erklärung eines Teams
+  hoeher: (c: string, q: string, pid: string) => ["quiz", c, "h", q, pid],              // Höher oder tiefer: Stand je Handy
 };
 const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as const;
 
@@ -758,13 +925,15 @@ const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as 
 const runde = (s: Spiel): Runde | null => RUNDE.get(s.runden[s.r]) ?? null;
 const frage = (s: Spiel): Frage | null => runde(s)?.fragen[s.f] ?? null;
 const qKey = (s: Spiel) => `${s.runden[s.r]}-${s.f}`;
-const dauerMs = (s: Spiel) => ((runde(s)?.dauer ?? 20) + s.zusatz) * 1000;
+const dauerMs = (s: Spiel) => ((s.bl?.teil === "waehlen" ? BLUFF.waehlen : runde(s)?.dauer ?? 20) + s.zusatz) * 1000;
 const istBuzzer = (s: Spiel) => runde(s)?.art === "buzzer";
 /* Neue Frage: Uhr auf null, bei Buzzerfragen ein frischer Durchgang, der erst mit 3-2-1 losgeht */
 function frageStarten(s: Spiel, jetzt: number) {
   s.phase = "frage"; s.start = jetzt; s.zusatz = 0;
   if (istBuzzer(s)) s.bz = { q: qKey(s), versuch: 0, frei: 0, raus: [], richtig: null };
   else delete s.bz;
+  if (runde(s)?.art === "bluff") s.bl = { q: qKey(s), teil: "schreiben" };
+  else delete s.bl;
 }
 function frageNr(s: Spiel) {
   let nr = 0, von = 0;
@@ -797,11 +966,12 @@ function farbeVon(id: string): string {
   return FARBEN[h % FARBEN.length];
 }
 /* Spitznamen: Steuerzeichen und spitze Klammern raus, Leerraum zusammenziehen, höchstens 16 Zeichen */
-function bereinigeName(x: unknown): string {
+function bereinigeText(x: unknown, max: number): string {
   if (typeof x !== "string") return "";
   const roh = x.normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, " ").replace(/\s+/g, " ").trim();
-  return Array.from(roh).slice(0, NAME_MAX).join("").trim();
+  return Array.from(roh).slice(0, max).join("").trim();
 }
+const bereinigeName = (x: unknown) => bereinigeText(x, NAME_MAX);
 const nameSchluessel = (n: string) => n.toLocaleLowerCase("de-DE").replace(/\s+/g, " ");
 
 /* Längste Folge, die schon richtig herum steht (Zeitstrahl): 1 2 4 3 5 6 hat fünf in richtiger Reihenfolge */
@@ -842,8 +1012,19 @@ function km(lat1: number, lon1: number, lat2: number, lon2: number): number {
 const geoOk = (w: unknown): w is number[] => Array.isArray(w) && w.length === 2 && w.every((x) => typeof x === "number" && Number.isFinite(x)) &&
   Math.abs(w[0]) <= 85 && Math.abs(w[1]) <= 180;
 
-/* Wie gut liegt eine einzelne Antwort? anteil zwischen 0 und 1 */
-function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps = 0): Wertung {
+const detektivOk = (w: unknown): w is number[] => Array.isArray(w) && w.length === 2 && w.every((x) => typeof x === "number" && Number.isFinite(x)) &&
+  w[0] >= 0 && w[0] <= DETEKTIV.b && w[1] >= 0 && w[1] <= DETEKTIV.h;
+/* Bild-Detektiv: Abstand eines Tipps zum Zielfeld (0 = getroffen) */
+function abstandZiel(z: Ziel, x: number, y: number): number {
+  return Math.hypot(Math.max(0, Math.abs(x - z.x) - z.b / 2), Math.max(0, Math.abs(y - z.y) - z.h / 2));
+}
+/* Höher oder tiefer: Jedes Handy bekommt eine eigene Reihenfolge (fest je Quiz, Frage und Handy) */
+const hoeherReihe = (s: Spiel, pid: string, n: number) => mischung(n, `${saat(s)}/${pid}`);
+
+/* Wie gut liegt eine einzelne Antwort? anteil zwischen 0 und 1. zahl: beim Pumpen die meisten Tipps, bei
+   „Was denkt die Klasse?“ der Ja-Anteil der Klasse in Prozent */
+function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], zahl = 0): Wertung {
+  const maxTipps = zahl;
   const liste = Array.isArray(w) ? w : [];
   switch (rd.art) {
     case "urteil": {
@@ -892,6 +1073,25 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps 
       const anteil = Math.max(0, 1 - fehler / (kv.max - kv.min) / KURVE.grenze);
       return { anteil, richtig: anteil >= 0.9 ? 1 : 0, von: 1, wert: Math.round(fehler * 10 ** (kv.stellen + 1)) / 10 ** (kv.stellen + 1) };
     }
+    case "detektiv": {
+      if (!fr.ziel || !detektivOk(w)) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      const d = abstandZiel(fr.ziel, w[0], w[1]);
+      return { anteil: d === 0 ? 1 : Math.max(0, 1 - d / DETEKTIV.grenze), richtig: d === 0 ? 1 : 0, von: 1, wert: Math.round(d) };
+    }
+    case "meinung": {
+      if (!Array.isArray(w) || w.length !== 2) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      const d = Math.abs(w[1] - zahl);
+      return { anteil: Math.max(0, 1 - d / MEINUNG.grenze), richtig: d <= 5 ? 1 : 0, von: 1, wert: d };
+    }
+    case "bluff": {
+      const o = typeof w === "number" ? s.bl?.optionen?.[w] : undefined;
+      const ok = !!o && !o.weg && o.team === null;
+      return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
+    }
+    case "hoeher": {
+      const n = typeof w === "number" ? w : 0;
+      return { anteil: Math.min(1, n / HOEHER.ziel), richtig: n >= HOEHER.ziel ? 1 : 0, von: 1, wert: n };
+    }
     default: {
       const ok = w === fr.richtig;
       return { anteil: ok ? 1 : 0, richtig: ok ? 1 : 0, von: 1 };
@@ -902,7 +1102,7 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], maxTipps 
 /* Auswertung einer Frage je Einheit (Team oder Spieler): anteilig danach, wie gut die Mitglieder lagen.
    Beim Schätzen zählt der Median jeder Einheit: Teams bekommen 15, 10, 6, 3, 1 Punkte, einzeln gibt es
    15 Punkte für den nächsten Tipp und dann gleichmäßig weniger bis 1 Punkt. */
-function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler: Spieler[], extra?: { tresor?: TresorEintrag[] }): Ergebnis {
+function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler: Spieler[], extra?: { tresor?: TresorEintrag[]; hoeher?: HoeherStand[] }): Ergebnis {
   const ids = einheiten(s, spieler);
   const teams: Record<string, TeamErgebnis> = {};
   for (const id of ids) teams[id] = { n: 0, richtig: 0, punkte: 0 };
@@ -914,6 +1114,105 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
     e.tresor = liste.map((t, i) => ({ team: t.team, zeit: t.zeit, versuche: t.versuche, platz: i + 1 }));
     liste.forEach((t, i) => { teams[t.team].punkte = TRESOR.punkte[i] ?? 2; teams[t.team].richtig = 1; teams[t.team].platz = i + 1; });
     e.antworten = liste.length;
+    return e;
+  }
+  // Im Teamspiel steht jedes Team nur einmal in der Bestenliste (mit seinem besten Handy)
+  const nurBeste = (l: Bestwert[]) => (s.modus === "teams" ? l.filter((w, i) => l.findIndex((x) => x.id === w.id) === i) : l);
+  // Anteilige Punkte: Schnitt der Handys einer Einheit (wer nicht mitmacht, zählt mit 0)
+  const anteilig = (summe2: Record<string, number>, beantw: Record<string, number>) => {
+    for (const id of ids) {
+      const n = Math.max(teams[id].n, beantw[id] ?? 0);
+      teams[id].n = n;
+      teams[id].anteil = n ? (summe2[id] ?? 0) / n : 0;
+      teams[id].punkte = n ? Math.round((10 * (summe2[id] ?? 0)) / n) : 0;
+    }
+  };
+  if (rd.art === "bluff") {
+    // Echte Erklärung gefunden: Anteil der Handys im Team. Reingelegt: Stimmen anderer Teams für die eigene Erklärung.
+    const opts = s.bl?.optionen ?? [];
+    const stimmen = opts.map(() => 0), erkannt: Record<string, number> = {}, reingelegt: Record<string, number> = {}, beantw: Record<string, number> = {};
+    for (const a of antworten) {
+      const o = typeof a.w === "number" ? opts[a.w] : undefined;
+      if (!o || o.weg || o.team === a.team) continue;
+      stimmen[a.w as number]++;
+      if (o.team !== null) reingelegt[o.team] = (reingelegt[o.team] ?? 0) + 1;
+      if (!teams[a.team]) continue;
+      beantw[a.team] = (beantw[a.team] ?? 0) + 1;
+      if (o.team === null) { erkannt[a.team] = (erkannt[a.team] ?? 0) + 1; teams[a.team].richtig++; }
+    }
+    for (const id of ids) {
+      const n = Math.max(teams[id].n, beantw[id] ?? 0);
+      teams[id].n = n;
+      teams[id].anteil = n ? (erkannt[id] ?? 0) / n : 0;
+      teams[id].punkte = Math.round(BLUFF.erkannt * teams[id].anteil!) + Math.min(BLUFF.maxStimmen, BLUFF.proStimme * (reingelegt[id] ?? 0));
+    }
+    e.bluff = { optionen: opts.map((o, i) => ({ text: o.text, team: o.team, stimmen: stimmen[i], weg: !!o.weg })) };
+    return e;
+  }
+  if (rd.art === "hoeher") {
+    // Serie je Handy: Wer bei Zeitablauf noch spielt, bekommt seine Serie bis dahin
+    const stand = new Map<string, HoeherStand>();
+    for (const x of extra?.hoeher ?? []) stand.set(x.pid, x);
+    for (const a of antworten) if (typeof a.w === "number" && !stand.has(a.pid)) stand.set(a.pid, { pid: a.pid, team: a.team, schritt: 0, serie: a.w, aus: true, fertig: false, ts: a.ts });
+    const summe2: Record<string, number> = {}, beantw: Record<string, number> = {}, tipps: Bestwert[] = [];
+    e.serien = [];
+    for (const x of stand.values()) {
+      const wt = bewerte(s, rd, fr, x.serie);
+      e.serien.push([x.team, x.serie]);
+      tipps.push({ id: x.team, pid: x.pid, wert: x.serie });
+      if (!teams[x.team]) continue;
+      beantw[x.team] = (beantw[x.team] ?? 0) + 1;
+      summe2[x.team] = (summe2[x.team] ?? 0) + wt.anteil;
+      if (wt.richtig) teams[x.team].richtig++;
+    }
+    anteilig(summe2, beantw);
+    tipps.sort((a, b) => b.wert - a.wert);
+    e.top = nurBeste(tipps).slice(0, 5);
+    e.schnittSerie = tipps.length ? Math.round((tipps.reduce((x, y) => x + y.wert, 0) / tipps.length) * 10) / 10 : null;
+    e.antworten = stand.size;
+    return e;
+  }
+  if (rd.art === "detektiv") {
+    const summe2: Record<string, number> = {}, beantw: Record<string, number> = {}, tipps: Bestwert[] = [];
+    e.taps = []; e.treffer = 0;
+    for (const a of antworten) {
+      const wt = bewerte(s, rd, fr, a.w);
+      if (detektivOk(a.w)) {
+        if (e.taps.length < 120) e.taps.push([a.team, a.w[0], a.w[1], wt.wert ?? 0]);
+        tipps.push({ id: a.team, pid: a.pid, wert: wt.wert ?? 0 });
+        if (wt.richtig) e.treffer++;
+      }
+      if (!teams[a.team]) continue;
+      beantw[a.team] = (beantw[a.team] ?? 0) + 1;
+      summe2[a.team] = (summe2[a.team] ?? 0) + wt.anteil;
+      if (wt.richtig) teams[a.team].richtig++;
+    }
+    anteilig(summe2, beantw);
+    tipps.sort((a, b) => a.wert - b.wert);
+    e.top = nurBeste(tipps).slice(0, 5);
+    return e;
+  }
+  if (rd.art === "meinung") {
+    // Meinungen zählen nur zusammen (Ja-Anteil), einzeln bleibt nur die Schätzung sichtbar
+    const gueltig = antworten.filter((a) => Array.isArray(a.w) && a.w.length === 2);
+    const ja = gueltig.filter((a) => (a.w as number[])[0] === 1).length;
+    const prozent = gueltig.length ? Math.round((100 * ja) / gueltig.length) : null;
+    const summe2: Record<string, number> = {}, beantw: Record<string, number> = {}, tipps: Bestwert[] = [];
+    const schaetzungen: [string, number, number][] = [];
+    for (const a of gueltig) {
+      const wt = bewerte(s, rd, fr, a.w, prozent ?? 0);
+      if (schaetzungen.length < 120) schaetzungen.push([a.team, (a.w as number[])[1], wt.wert ?? 0]);
+      tipps.push({ id: a.team, pid: a.pid, wert: wt.wert ?? 0 });
+      if (!teams[a.team]) continue;
+      beantw[a.team] = (beantw[a.team] ?? 0) + 1;
+      summe2[a.team] = (summe2[a.team] ?? 0) + wt.anteil;
+      if (wt.richtig) teams[a.team].richtig++;
+    }
+    anteilig(summe2, beantw);
+    tipps.sort((a, b) => a.wert - b.wert);
+    e.top = nurBeste(tipps).slice(0, 5);
+    e.meinung = { ja, nein: gueltig.length - ja, prozent, schaetzungen,
+      schnitt: gueltig.length ? Math.round(gueltig.reduce((x, a) => x + (a.w as number[])[1], 0) / gueltig.length) : null };
     return e;
   }
   if (rd.art === "jahr" || rd.art === "kurve") {
@@ -1073,7 +1372,7 @@ const antwortCache = new Map<string, { va: string | null; liste: Antwort[]; zeit
 const ergebnisCache = new Map<string, { zeit: number; wert: Ergebnis }>();
 function aufraeumen() {
   const grenze = Date.now() - ABLAUF;
-  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache, geraetCache, buzzCache, tresorCache, versuchCache] as Map<string, { zeit: number }>[]) {
+  for (const m of [spielCache, versionCache, spielerCache, antwortCache, ergebnisCache, geraetCache, buzzCache, tresorCache, versuchCache, bluffCache, hoeherCache] as Map<string, { zeit: number }>[]) {
     for (const [c, x] of m) if (x.zeit < grenze) m.delete(c);
   }
 }
@@ -1203,11 +1502,39 @@ function meineHinweise(t: Tresor, spieler: Spieler[], ich: Spieler): number[] {
 }
 const nurTeams = (r: Runde | undefined) => !!r && NUR_TEAMS.includes(r.art);
 
+/* ---------- Bluffen und Höher oder tiefer ---------- */
+const bluffCache = new Map<string, { zeit: number; liste: BluffText[] }>();
+const hoeherCache = new Map<string, { zeit: number; liste: HoeherStand[] }>();
+async function bluffListe(kv: Deno.Kv, code: string, q: string, frisch = false): Promise<BluffText[]> {
+  const schluessel = `${code}/${q}`, c = bluffCache.get(schluessel);
+  if (!frisch && c && Date.now() - c.zeit < CACHE_MS) return c.liste;
+  const liste: BluffText[] = [];
+  for await (const e of kv.list<BluffText>({ prefix: ["quiz", code, "bl", q] })) liste.push(e.value);
+  liste.sort((a, b) => a.ts - b.ts);
+  bluffCache.set(schluessel, { zeit: Date.now(), liste });
+  return liste;
+}
+async function hoeherListe(kv: Deno.Kv, code: string, q: string, frisch = false): Promise<HoeherStand[]> {
+  const schluessel = `${code}/${q}`, c = hoeherCache.get(schluessel);
+  if (!frisch && c && Date.now() - c.zeit < CACHE_MS) return c.liste;
+  const liste: HoeherStand[] = [];
+  for await (const e of kv.list<HoeherStand>({ prefix: ["quiz", code, "h", q] })) liste.push(e.value);
+  hoeherCache.set(schluessel, { zeit: Date.now(), liste });
+  return liste;
+}
+/* Höher oder tiefer: was ein Handy sieht (oben mit Zahl, unten ohne) */
+function hoeherSicht(s: Spiel, kt: HoeherKette, pid: string, st: HoeherStand | null) {
+  const n = kt.glieder.length, reihe = hoeherReihe(s, pid, n), schritt = Math.min(st?.schritt ?? 0, n - 1);
+  const oben = kt.glieder[reihe[schritt]], unten = schritt + 1 < n ? kt.glieder[reihe[schritt + 1]] : null;
+  return { schritt, serie: st?.serie ?? 0, aus: !!st?.aus, fertig: !!st?.fertig, max: n - 1,
+    oben: { name: oben.name, e: oben.e, wert: oben.wert }, unten: unten ? { name: unten.name, e: unten.e } : null };
+}
+
 async function loescheAlles(kv: Deno.Kv, code: string, mitSpielern: boolean) {
   for (const schl of [...buzzCache.keys()]) if (schl.startsWith(`${code}/`)) buzzCache.delete(schl);
-  for (const m of [tresorCache, versuchCache]) for (const schl of [...m.keys()]) if (schl.startsWith(`${code}/`)) m.delete(schl);
+  for (const m of [tresorCache, versuchCache, bluffCache, hoeherCache] as Map<string, unknown>[]) for (const schl of [...m.keys()]) if (schl.startsWith(`${code}/`)) m.delete(schl);
   geraetCache.delete(code);
-  for (const prefix of mitSpielern ? ["a", "e", "z", "t", "tv", "s", "n", "b"] : ["a", "e", "z", "t", "tv"]) {
+  for (const prefix of mitSpielern ? ["a", "e", "z", "t", "tv", "bl", "h", "s", "n", "b"] : ["a", "e", "z", "t", "tv", "bl", "h"]) {
     for await (const e of kv.list({ prefix: ["quiz", code, prefix] })) await kv.delete(e.key);
   }
   for (const [kk] of ergebnisCache) if (kk.startsWith(`${code}/`)) ergebnisCache.delete(kk);
@@ -1284,6 +1611,20 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     o.tresor = { n: t.hinweise.length, stellen: t.code.length,
       ...(mitLoesung ? { code: t.code, weg: t.weg, hinweise: t.hinweise.map((h) => ({ zahl: h.zahl, text: hinweisText(h) })) } : {}) };
   }
+  // Bild-Detektiv: Die Szene zeichnen Beamer und Handys selbst, die gesuchte Stelle kommt erst bei der Auflösung
+  if (rd.art === "detektiv") Object.assign(o, { szene: fr.szene ?? null, ...(mitLoesung ? { ziel: fr.ziel ?? null } : {}) });
+  // Bluffen: In der Wahl nur die Texte ohne Teams; welche echt ist und wer was geschrieben hat, erst bei der Auflösung
+  if (rd.art === "bluff") {
+    Object.assign(o, { begriff: fr.begriff ?? null, teil: s.bl?.teil ?? "schreiben" });
+    if (s.bl?.teil === "waehlen") o.wahl = (s.bl.optionen ?? []).map((x, i) => ({ i, text: x.text, weg: !!x.weg })).filter((x) => !x.weg);
+    if (mitLoesung) o.erklaerung = fr.erklaerung ?? null;
+  }
+  // Höher oder tiefer: Jedes Handy holt sich sein Paar selbst (siehe zustand), alle Werte erst bei der Auflösung
+  if (rd.art === "hoeher" && fr.kette) {
+    const kt = fr.kette;
+    o.kette = { verb: kt.verb, nach: kt.nach, vergleich: kt.vergleich, einheit: kt.einheit, n: kt.glieder.length, ziel: HOEHER.ziel,
+      ...(mitLoesung ? { glieder: [...kt.glieder].sort((a, b) => b.wert - a.wert) } : {}) };
+  }
   // Wo bin ich?: Das Foto zeigt nur der Beamer (der Dateiname verrät den Ort); Ort und Lösung erst bei der Auflösung
   if (rd.art === "geo" && mitLoesung) Object.assign(o, { foto: fr.foto ?? null, ort: fr.ort ?? null, lat: fr.lat ?? null, lon: fr.lon ?? null });
   if (rd.art === "toepfe") {
@@ -1322,12 +1663,27 @@ async function lehrerStand(kv: Deno.Kv, s: Spiel) {
     tresor = { geknackt: geknackt.map((t, i) => ({ team: t.team, zeit: t.zeit, versuche: t.versuche, platz: i + 1 })),
       versuche: Object.fromEntries(Object.entries(versuche).map(([t, v]) => [t, v.n])) };
   }
+  // Bluffen: welche Teams schon eine Erklärung haben (ohne den Text: der Beamer hängt an der Wand)
+  let bluff: { teil: string; geschrieben: string[] } | null = null;
+  if (imSpiel && runde(s)?.art === "bluff") {
+    const texte = await bluffListe(kv, s.code, qKey(s));
+    bluff = { teil: s.bl?.teil ?? "schreiben", geschrieben: texte.filter((t) => s.teams.includes(t.team)).map((t) => t.team) };
+  }
+  // Höher oder tiefer: die längsten Serien gerade, wie viele noch spielen
+  let hoeher: { spielen: number; fertig: number; top: { id: string; name: string; e: string; c: string; serie: number; aus: boolean }[] } | null = null;
+  if (s.phase === "frage" && runde(s)?.art === "hoeher") {
+    const alle = await hoeherListe(kv, s.code, qKey(s));
+    const sortiert = [...alle].sort((a, b) => b.serie - a.serie || a.ts - b.ts);
+    const beste = s.modus === "teams" ? sortiert.filter((x, i) => sortiert.findIndex((y) => y.team === x.team) === i) : sortiert;
+    hoeher = { spielen: alle.filter((x) => !x.aus && !x.fertig).length, fertig: alle.filter((x) => x.aus || x.fertig).length,
+      top: beste.slice(0, 5).map((x) => { const z = liste.find((y) => y.id === x.team); return { id: x.team, name: z?.name ?? "?", e: z?.e ?? "?", c: z?.c ?? FARBEN[0], serie: x.serie, aus: x.aus }; }) };
+  }
   return {
     code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(), teams: s.teams,
     runden: s.runden.map((id) => ({ id, titel: RUNDE.get(id)!.titel, zeichen: RUNDE.get(id)!.zeichen })),
     runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), spieler: spieler.length, antworten: antworten.length,
     liste, ergebnis, bestwerte: ergebnis ? mitNamen(liste, ergebnis.top) : [],
-    hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s), tresor,
+    hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s), tresor, bluff, hoeher,
   };
 }
 
@@ -1401,7 +1757,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const alt = normalisiere(eintrag.value);
     const von = b.von as Record<string, unknown> | undefined;
     // Bei Buzzerfragen gehört der Durchgang dazu: Ein zweites R oder F nach einem Falsch wertet nicht das nächste Team
-    const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f && (von.v === undefined || von.v === alt.bz?.versuch));
+    const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f && (von.v === undefined || von.v === alt.bz?.versuch) &&
+      (von.t === undefined || von.t === alt.bl?.teil));
     const neu: Spiel = structuredClone(alt);
     const jetzt = Date.now();
     const atomar = kv.atomic().check(eintrag);
@@ -1411,7 +1768,8 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       if (!rd || !fr) return;
       const q = qKey(neu);
       if (!neu.geloest.includes(q)) {
-        const extra = rd.art === "tresor" ? { tresor: await tresorListe(kv, code, q, true) } : undefined;
+        const extra = rd.art === "tresor" ? { tresor: await tresorListe(kv, code, q, true) }
+          : rd.art === "hoeher" ? { hoeher: await hoeherListe(kv, code, q, true) } : undefined;
         const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true), extra);
         atomar.set(k.ergebnis(code, q), e, { expireIn: ABLAUF });
         for (const [id, x] of Object.entries(e.teams)) neu.punkte[id] = (neu.punkte[id] ?? 0) + x.punkte;
@@ -1419,6 +1777,17 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       }
       neu.phase = "aufloesung";
     };
+    /* Bluffen: Schreiben vorbei, jetzt wählen. Die echte Erklärung und die der Teams werden gemischt (fest je Frage). */
+    const bluffWaehlen = async () => {
+      const fr = frage(neu), q = qKey(neu);
+      if (!fr) return;
+      const texte = (await bluffListe(kv, code, q, true)).filter((t) => neu.teams.includes(t.team) && t.text);
+      const roh: BluffOption[] = [{ text: fr.erklaerung ?? "", team: null }, ...texte.map((t) => ({ text: t.text, team: t.team }))];
+      const a = mischung(roh.length, saat(neu));
+      neu.bl = { q, teil: "waehlen", optionen: a.map((i) => roh[i]) };
+      neu.start = jetzt; neu.zusatz = 0;
+    };
+    const frageZuEnde = async () => { if (neu.bl?.teil === "schreiben") await bluffWaehlen(); else await loesen(); };
     switch (b.aktion) {
       case "weiter":
         if (!passt) return h.json(await lehrerStand(kv, alt));
@@ -1429,7 +1798,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
           if (neu.bz.frei) return h.json(await lehrerStand(kv, alt));
           neu.bz.frei = jetzt + BUZZ.countdown;
         }
-        else if (neu.phase === "frage") await loesen();
+        else if (neu.phase === "frage") await frageZuEnde();
         else if (neu.phase === "aufloesung") {
           if (neu.f + 1 < (runde(neu)?.fragen.length ?? 0)) { neu.f++; frageStarten(neu, jetzt); }
           else neu.phase = "stand";
@@ -1440,8 +1809,18 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         break;
       case "aufloesen":
         if (!passt || neu.phase !== "frage") return h.json(await lehrerStand(kv, alt));
-        await loesen();
+        await frageZuEnde();
         break;
+      case "bluffweg": {
+        // Unpassende Erklärung: fällt aus der Wahl, Stimmen dafür zählen nicht
+        const i = Number.isInteger(b.i) ? (b.i as number) : -1;
+        const o = neu.bl?.optionen?.[i];
+        if (neu.phase !== "frage" || neu.bl?.teil !== "waehlen" || !o) return h.fehler("Diese Erklärung gibt es nicht mehr.");
+        // Die echte Erklärung bleibt stehen, ohne Meldung: Die stünde sonst am Beamer und verriete sie
+        if (o.team === null || o.weg) return h.json(await lehrerStand(kv, alt));
+        o.weg = true;
+        break;
+      }
       case "zeit":
         if (neu.phase !== "frage") return h.fehler("Mehr Zeit gibt es nur während einer Frage.");
         if (istBuzzer(neu)) return h.fehler("Bei Buzzerfragen läuft keine Uhr.");
@@ -1539,8 +1918,25 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         out.ergebnis = e?.teams[ich.team] ?? null;
         if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
           schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten,
-          schnittKm: e.schnittKm ?? null, schnittJahre: e.schnittJahre ?? null, schnittFehler: e.schnittFehler ?? null, median: e.median ?? null };
-        if (meine && rd && fr && rd.art !== "schaetzen" && rd.art !== "buzzer") out.mein = bewerte(s, rd, fr, meine.w, e?.maxTipps ?? 0);
+          schnittKm: e.schnittKm ?? null, schnittJahre: e.schnittJahre ?? null, schnittFehler: e.schnittFehler ?? null, median: e.median ?? null,
+          treffer: e.treffer ?? null, schnittSerie: e.schnittSerie ?? null,
+          meinung: e.meinung ? { ja: e.meinung.ja, nein: e.meinung.nein, prozent: e.meinung.prozent, schnitt: e.meinung.schnitt } : null };
+        if (meine && rd && fr && rd.art !== "schaetzen" && rd.art !== "buzzer" && rd.art !== "hoeher") {
+          out.mein = bewerte(s, rd, fr, meine.w, rd.art === "meinung" ? e?.meinung?.prozent ?? 0 : e?.maxTipps ?? 0);
+        }
+        if (rd?.art === "hoeher" && fr) {
+          // Auch wer bei Zeitablauf noch spielte, bekommt seine Serie bis dahin
+          const st = (await kv.get<HoeherStand>(k.hoeher(code, qKey(s), pid))).value;
+          out.serie = st ? st.serie : null;
+          out.mein = st ? bewerte(s, rd, fr, st.serie) : null;
+        }
+        if (rd?.art === "bluff" && e?.bluff) {
+          const eigene = e.bluff.optionen.findIndex((o) => o.team === ich.team);
+          out.bluffErgebnis = { eigene, reingelegt: eigene >= 0 ? e.bluff.optionen[eigene].stimmen : 0,
+            gewaehlt: typeof meine?.w === "number" ? meine.w : null,
+            optionen: e.bluff.optionen.map((o) => { const z = o.team ? liste.find((x) => x.id === o.team) : undefined;
+              return { text: o.text, echt: o.team === null, stimmen: o.stimmen, weg: o.weg, team: z ? kurzeZeile(z) : null }; }) };
+        }
         if (rd?.art === "buzzer") {
           const z = e?.buzz?.richtig ? liste.find((x) => x.id === e.buzz!.richtig) : undefined;
           out.buzzRichtig = z ? kurzeZeile(z) : null;
@@ -1555,6 +1951,17 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       }
       // Team-Tresor: die eigenen Hinweise und wie weit das eigene Team ist
       const rdT = runde(s), frT = frage(s);
+      // Bluffen: beim Schreiben die Erklärung des eigenen Teams, beim Wählen die Auswahl (die eigene ist gesperrt)
+      if (s.phase === "frage" && rdT?.art === "bluff") {
+        const texte = await bluffListe(kv, code, qKey(s));
+        const meinT = texte.find((t) => t.team === ich.team) ?? null;
+        out.bluff = { teil: s.bl?.teil ?? "schreiben", text: meinT?.text ?? "", vonMir: !!meinT && meinT.pid === pid,
+          wahl: s.bl?.teil === "waehlen" ? (s.bl.optionen ?? []).map((x, i) => ({ i, text: x.text, eigen: x.team === ich.team, weg: !!x.weg })).filter((x) => !x.weg) : null };
+      }
+      // Höher oder tiefer: eigener Stand
+      if (s.phase === "frage" && rdT?.art === "hoeher" && frT?.kette) {
+        out.hoeher = hoeherSicht(s, frT.kette, pid, (await kv.get<HoeherStand>(k.hoeher(code, qKey(s), pid))).value);
+      }
       if (s.phase === "frage" && rdT?.art === "tresor" && frT?.tresor) {
         const q = qKey(s);
         const [geknackt, versuche] = await Promise.all([tresorListe(kv, code, q), tresorVersuche(kv, code, q)]);
@@ -1602,6 +2009,58 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const res = await kv.atomic().check({ key: tk, versionstamp: null }).set(tk, eintrag, { expireIn: ABLAUF }).commit();
     tresorCache.delete(`${code}/${q}`);
     return h.json({ ok: true, offen: true, schon: !res.ok });
+  }
+
+  /* Bluffen: Das Team schreibt eine erfundene Erklärung. Jedes Handy im Team darf schreiben, die zuletzt gespeicherte zählt. */
+  if (aktion === "bluff" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    const pid = b.pid as string;
+    const ich = (await kv.get<Spieler>(k.spieler(code, pid))).value;
+    if (!ich) return h.fehler("Bitte zuerst ein Team wählen.", 409);
+    const aktuell = await holeSpiel(kv, code);
+    if (!aktuell || aktuell.phase !== "frage" || runde(aktuell)?.art !== "bluff" || aktuell.bl?.teil !== "schreiben") return h.fehler("Gerade wird nicht geschrieben. Schauen Sie zum Beamer.", 409);
+    if (aktuell.modus !== "teams") return h.fehler("Bluffen gibt es nur im Teamspiel.", 409);
+    if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
+    const text = bereinigeText(b.text, BLUFF.max);
+    if (Array.from(text).length < BLUFF.min) return h.fehler("Bitte eine Erklärung mit ein paar Wörtern schreiben.");
+    const q = qKey(aktuell);
+    await kv.set(k.bluff(code, q, ich.team), { team: ich.team, pid, text, ts: Date.now() } satisfies BluffText, { expireIn: ABLAUF });
+    bluffCache.delete(`${code}/${q}`);
+    return h.json({ ok: true, text });
+  }
+
+  /* Höher oder tiefer: Das Handy tippt „Mehr“ (1) oder „Weniger“ (−1) für das untere Glied. Richtig geht es weiter,
+     falsch ist die Serie vorbei. Gleich große Zahlen zählen immer als richtig. Wer fertig ist, hat eine Antwort. */
+  if (aktion === "hoeher" && req.method === "POST") {
+    const b = await h.leseBody(req);
+    if (!b || !pidOk(b.pid)) return h.fehler("Bitte die Seite neu laden.", 400);
+    const pid = b.pid as string;
+    const ich = (await kv.get<Spieler>(k.spieler(code, pid))).value;
+    if (!ich) return h.fehler(s.modus === "teams" ? "Bitte zuerst ein Team wählen." : "Bitte zuerst einen Namen eingeben.", 409);
+    const aktuell = await holeSpiel(kv, code);
+    const kt = aktuell ? frage(aktuell)?.kette : undefined;
+    if (!aktuell || aktuell.phase !== "frage" || runde(aktuell)?.art !== "hoeher" || !kt) return h.fehler("Gerade läuft kein „Höher oder tiefer?“. Schauen Sie zum Beamer.", 409);
+    if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
+    const wahl = b.wahl === 1 ? 1 : b.wahl === -1 ? -1 : 0;
+    if (!wahl || !Number.isInteger(b.schritt)) return h.fehler("Bitte „Mehr“ oder „Weniger“ antippen.");
+    const q = qKey(aktuell), hk = k.hoeher(code, q, pid), alt = await kv.get<HoeherStand>(hk);
+    const st: HoeherStand = alt.value ?? { pid, team: ich.team, schritt: 0, serie: 0, aus: false, fertig: false, ts: Date.now() };
+    if (st.aus || st.fertig || b.schritt !== st.schritt) return h.json({ ok: true, schon: true, ...hoeherSicht(aktuell, kt, pid, st) });
+    const n = kt.glieder.length, reihe = hoeherReihe(aktuell, pid, n);
+    const oben = kt.glieder[reihe[st.schritt]], unten = kt.glieder[reihe[st.schritt + 1]];
+    const richtig = unten.wert === oben.wert || (wahl > 0 ? unten.wert > oben.wert : unten.wert < oben.wert);
+    const neu: HoeherStand = { ...st, ts: Date.now() };
+    if (richtig) { neu.serie++; neu.schritt++; if (neu.schritt + 1 >= n) neu.fertig = true; } else neu.aus = true;
+    const atomar = kv.atomic().check(alt).set(hk, neu, { expireIn: ABLAUF });
+    if (neu.aus || neu.fertig) {
+      const ak = k.antwort(code, q, pid);
+      atomar.check({ key: ak, versionstamp: null }).set(ak, { pid, team: ich.team, w: neu.serie, ts: Date.now() }, { expireIn: ABLAUF }).set(...zaehler(k.vAntworten(code)));
+    }
+    const res = await atomar.commit();
+    hoeherCache.delete(`${code}/${q}`);
+    if (!res.ok) return h.json({ ok: true, schon: true, ...hoeherSicht(aktuell, kt, pid, (await kv.get<HoeherStand>(hk)).value) });
+    return h.json({ ok: true, richtig, wert: unten.wert, ...hoeherSicht(aktuell, kt, pid, neu) });
   }
 
   /* Teammodus: Team wählen (wechseln nur vor dem Start) */
@@ -1671,6 +2130,23 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       w = roh.map((y) => Math.round(Math.min(ku.max + spanne * 0.1, Math.max(ku.min - spanne * 0.1, y)) * st) / st);
     } else if (rd.art === "tresor") {
       return h.fehler("Beim Tresor tippen Sie den Code ein.", 409);
+    } else if (rd.art === "hoeher") {
+      return h.fehler("Bei „Höher oder tiefer?“ tippen Sie „Mehr“ oder „Weniger“.", 409);
+    } else if (rd.art === "detektiv") {
+      if (!detektivOk(b.w)) return h.fehler("Bitte auf eine Stelle im Bild tippen.");
+      w = [Math.round((b.w as number[])[0] * 10) / 10, Math.round((b.w as number[])[1] * 10) / 10];
+    } else if (rd.art === "meinung") {
+      const roh = Array.isArray(b.w) && b.w.length === 2 ? (b.w as unknown[]) : null;
+      if (!roh || (roh[0] !== 0 && roh[0] !== 1) || !Number.isInteger(roh[1]) || (roh[1] as number) < 0 || (roh[1] as number) > 100) {
+        return h.fehler("Bitte Ja oder Nein wählen und eine Zahl von 0 bis 100 einstellen.");
+      }
+      w = [roh[0] as number, roh[1] as number];
+    } else if (rd.art === "bluff") {
+      if (aktuell.bl?.teil !== "waehlen") return h.fehler("Erst wird geschrieben, dann gewählt.", 409);
+      const i = Number(b.w), o = Number.isInteger(i) ? aktuell.bl.optionen?.[i] : undefined;
+      if (!o || o.weg) return h.fehler("Diese Erklärung gibt es nicht.");
+      if (o.team === ich.team) return h.fehler("Die eigene Erklärung zählt nicht. Bitte eine andere wählen.");
+      w = i;
     } else if (rd.art === "reaktion" || rd.art === "tippen") {
       // Reaktionstest: beste Zeit in ms (0 = nur Fehlstarts), Pumpen: Zahl der Tipps
       w = Number(b.w);

@@ -224,6 +224,32 @@ Spielepool (Dezember 2026, im Set „Sozialassistenz“, zuerst abgewählt): dre
   sperrt das Team 5 Sekunden. Punkte nach Reihenfolge: 10, 8, 6, 5, 4, 3. Sind alle Teams fertig, löst der Beamer auf;
   die Auflösung zeigt den Code und den Lösungsweg.
 
+Zweiter Teil des Spielepools (Dezember 2026, ebenfalls zuerst abgewählt):
+
+- Bild-Detektiv (Art `detektiv`, 4 Bilder, je 25 Sekunden): eigene Zeichnungen in `public/quiz/szenen.js` (Zimmer im
+  Seniorenheim mit hochgeklappter Teppichecke, Advent mit brennender Kerze am Vorhang, Paket-SMS mit fremdem Link,
+  Dienstplan mit zu kurzer Ruhezeit). Beamer und Handys zeichnen dieselbe Szene (1000 × 625 Einheiten), die Handys tippen
+  die Stelle an. Punkte: im Zielfeld 10, daneben weniger, ab 180 Einheiten Abstand 0. Die Auflösung legt einen Schatten
+  über alles außer dem Zielfeld und zeigt alle Tipps als Punkte.
+- Bluffen (Art `bluff`, nur im Teamspiel, 3 Begriffe, 75 Sekunden zum Schreiben, 35 zum Wählen), Spielprinzip wie bei
+  „Nobody is perfect“: Jedes Team erfindet am Handy eine Erklärung zu einem seltenen Begriff (es zählt die zuletzt
+  gespeicherte). Haben alle Teams geschrieben, geht es nach 3 Sekunden zum Wählen, sonst nach Ablauf der Zeit oder mit →
+  bzw. „Zum Wählen“. Dann stehen alle Erklärungen gemischt mit der echten am Beamer, ohne Teams; die eigene ist am Handy
+  gesperrt. Unpassende nimmt die Lehrkraft mit dem × an der Karte heraus (die echte bleibt stehen, ohne Meldung). Punkte:
+  6 anteilig für die Handys im Team, die die echte finden, dazu 2 für jedes Handy aus einem anderen Team, das auf die
+  eigene reinfällt (höchstens 4). Die Auflösung zeigt die echte groß und die erfundenen mit Team und Stimmen.
+- Höher oder tiefer? (Art `hoeher`, 3 Ketten, je 60 Sekunden), Gestaltung nach The Higher Lower Game: zwei Hälften mit
+  abgedunkeltem Bild (hier Emoji statt Fotos), Begriff in Anführungszeichen, Zahl in Hellgelb, weißer VS-Kreis, der grün
+  oder rot wird, Knöpfe „Mehr“ und „Weniger“ mit weißem Rand, Schrift Nunito statt der Schrift des Originals. Jedes Handy
+  spielt die Kette in eigener Reihenfolge, der Server prüft jeden Tipp (gleich große Zahlen zählen als richtig). Punkte:
+  10 × Serie / 8, höchstens 10; wer bei Zeitablauf noch spielt, behält seine Serie. Ketten: Gehälter von 14 Berufen
+  (Entgeltatlas, Stichtag 31.12.2025), Einwohner der 11 Orte im Tecklenburger Land (IT.NRW, 31.12.2024), Kalorien von
+  15 Weihnachtsessen (Bundeslebensmittelschlüssel 4.0). Der Beamer zeigt live die längsten Serien, die Auflösung die
+  ganze Kette.
+- Was denkt die Klasse? (Art `meinung`, 4 Aussagen, je 30 Sekunden): erst Ja oder Nein (geheim, am Beamer steht nur das
+  Ergebnis), dann schätzen, wie viel Prozent Ja sagen. Punkte nur für die Schätzung: genau 10, ab 40 Prozentpunkten
+  daneben 0. Wer gewählt, aber nicht abgeschickt hat, dessen Handy schickt kurz vor Schluss ab (Schätzung sonst 50 %).
+
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.
 Die Auflösung zeigt alle Tipps als Punkte mit Linien zum Ziel und die fünf Nächsten. Die Fotos lädt nur der Beamer direkt
@@ -244,8 +270,8 @@ mit Pfeilen, wer seit dem letzten Stand auf- oder abgestiegen ist.
 Technik: `quiz.ts`. Das Spiel ist ein KV-Eintrag, jede Antwort, jeder Name und jedes Ergebnis ein eigener. Zwei
 Versionszähler (Spieler, Antworten) und Zwischenspeicher von 0,5 Sekunden je Instanz halten die Lesezugriffe klein; die
 Steuerung schreibt mit Versionsprüfung, damit nichts doppelt zählt. Gestaltung: dunkles Pflaume, Creme, Pastellkacheln,
-Schrift DM Sans; für den Spielepool Bungee, Jockey One und Libre Franklin (alle SIL Open Font License, unverändert in
-`public/quiz/fonts/`). Alles läuft nach 12 Stunden ab.
+Schrift DM Sans; für den Spielepool Bungee, Jockey One, Libre Franklin und Nunito (alle SIL Open Font License, unverändert
+in `public/quiz/fonts/`). Alles läuft nach 12 Stunden ab.
 
 ## Debatte im Feed (Streitfall „Deckel drauf?“, Politik KFZ)
 | Wer | Adresse |

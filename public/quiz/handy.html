@@ -8,6 +8,7 @@
 <title>Weihnachtsquiz</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preload" href="/quiz/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/quiz/szenen.js"></script>
 <style>
 /* DM Sans (SIL Open Font License, siehe /quiz/fonts/OFL-DM-Sans.txt) */
 @font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
@@ -29,6 +30,11 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Franklin Q"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/quiz/fonts/libre-franklin-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+/* Nunito (SIL Open Font License, siehe /quiz/fonts/OFL-Nunito.txt), unverändert: „Höher oder tiefer?“ im Stil von The Higher Lower Game */
+@font-face { font-family: "Nunito Q"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("/quiz/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Nunito Q"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("/quiz/fonts/nunito-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 :root {
   --grund: #22101C; --flaeche: #301628; --flaeche2: #43223A; --rand: rgba(246, 240, 220, .16);
   --text: #F6F0DC; --leise: rgba(246, 240, 220, .66); --gold: #FFC24B; --tinte: #2A1222;
@@ -218,6 +224,108 @@ svg.z1 .namen .s0, svg.z1 .namen .s1, svg.z2 .namen .s1, svg.z2 .namen .s2, svg.
 .rz.ich { background: var(--flaeche2); outline: 2px solid var(--gold); }
 .lucke { text-align: center; color: var(--leise); font-weight: 900; line-height: .6; }
 
+/* ---------- Bild-Detektiv ---------- */
+.dbox { border-radius: 16px; overflow: hidden; background: #fff; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: var(--druck); }
+.dbox svg { width: 100%; height: auto; display: block; font-family: "DM Sans Q", system-ui, sans-serif; cursor: crosshair; touch-action: manipulation; }
+.dbox.klein { margin-top: 12px; box-shadow: none; }
+.dmarke { pointer-events: none; animation: markeRein .3s cubic-bezier(.2, 1.5, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes markeRein { from { transform: scale(.3); opacity: 0; } }
+.dhinweis { text-align: center; font-weight: 700; color: var(--leise); margin: 10px 0 0; font-size: 15px; }
+
+/* ---------- Was denkt die Klasse? ---------- */
+.maussage { background: var(--text); color: var(--tinte); border-radius: 20px; padding: 16px 18px; font-size: 21px; font-weight: 850; line-height: 1.24; text-align: center; box-shadow: var(--druck); margin-bottom: 14px; text-wrap: balance; }
+.maussage.klein { font-size: 17px; padding: 12px 14px; box-shadow: none; }
+.mwahl { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-weight: 700; margin-bottom: 6px; }
+.mwahl .link { padding: 4px 0; }
+.mschaetzen { text-align: center; background: var(--flaeche); border-radius: 20px; padding: 14px 16px 16px; }
+.mschaetzen p { font-weight: 800; line-height: 1.3; }
+.mprozent { font-size: 60px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--gold); margin-top: 8px; }
+.mprozent small { display: block; font-size: 14px; letter-spacing: 0; color: var(--leise); font-weight: 700; margin-top: 4px; }
+.mregler { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 12px 0 4px; background: transparent; cursor: pointer; touch-action: pan-y; }
+.mregler::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; background: linear-gradient(to right, var(--gold) var(--p), var(--flaeche2) var(--p)); }
+.mregler::-moz-range-track { height: 12px; border-radius: 99px; background: linear-gradient(to right, var(--gold) var(--p), var(--flaeche2) var(--p)); }
+.mregler::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: var(--text); border: 4px solid var(--gold); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.mregler::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--text); border: 4px solid var(--gold); }
+.mfein { display: flex; justify-content: center; gap: 8px; }
+.mfein button { min-width: 54px; height: 42px; border-radius: 13px; border: 0; background: var(--flaeche2); font-size: 18px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; }
+.mbalken2 { position: relative; height: 34px; border-radius: 12px; overflow: hidden; background: var(--nein); margin: 12px 0 4px; }
+.mbalken2 i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ja); transition: width 1s .2s cubic-bezier(.3, .8, .3, 1); }
+.mbalken2 span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; color: var(--tinte); font-size: 15px; }
+
+/* ---------- Bluffen ---------- */
+.bbegriff { text-align: center; background: var(--text); color: var(--tinte); border-radius: 20px; padding: 12px 16px 16px; font-size: 34px; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; box-shadow: var(--druck); margin-bottom: 14px; overflow-wrap: anywhere; }
+.bbegriff small { display: block; font-size: 13px; font-weight: 800; letter-spacing: 0; color: rgba(42, 18, 34, .55); margin-bottom: 4px; }
+.bbegriff.klein { font-size: 24px; padding: 10px 14px; }
+.btext { display: block; width: 100%; font: inherit; font-size: 18px; font-weight: 650; line-height: 1.35; color: var(--tinte); background: var(--text); border: 3px solid transparent; border-radius: 16px; padding: 12px 14px; resize: none; min-height: 116px; }
+.btext:focus { outline: none; border-color: var(--gold); }
+.bzaehler { text-align: right; font-size: 13px; color: var(--leise); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.bstatus { margin-top: 10px; background: var(--flaeche); border-radius: 14px; padding: 10px 12px; font-size: 15px; line-height: 1.38; }
+.bstatus b { color: var(--ja); font-weight: 800; }
+.bwahl { display: grid; gap: 10px; }
+.bopt { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; width: 100%; text-align: left; background: var(--f); color: var(--tinte); border: 0; border-radius: 18px; padding: 12px 14px;
+  font-size: 16.5px; font-weight: 700; line-height: 1.3; box-shadow: var(--druck); cursor: pointer; }
+.bopt .bu { width: 34px; height: 34px; border-radius: 10px; background: rgba(42, 18, 34, .13); display: grid; place-items: center; font-weight: 900; }
+.bopt:disabled { background: var(--flaeche); color: var(--leise); box-shadow: none; cursor: default; }
+.bopt small { display: block; font-size: 13px; font-weight: 800; margin-top: 4px; }
+.bopt.gewaehlt { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .32); }
+.bloes { display: grid; gap: 8px; margin: 12px 0 14px; }
+.bl { background: var(--flaeche); border-radius: 14px; padding: 10px 12px; font-size: 15px; line-height: 1.36; }
+.bl.echt { background: var(--ja); color: var(--tinte); }
+.bl.meins { outline: 3px solid var(--gold); outline-offset: 1px; }
+.bl .bkopf { display: flex; align-items: center; gap: 7px; font-weight: 900; margin-bottom: 4px; font-size: 13.5px; }
+.bl .bkopf .av { width: 24px; height: 24px; font-size: 12px; }
+.bl .bkopf em { margin-left: auto; font-style: normal; font-weight: 800; opacity: .8; white-space: nowrap; }
+
+/* ---------- Höher oder tiefer? Gestaltung nach The Higher Lower Game: zwei Hälften übereinander mit abgedunkeltem
+   Bild, Knöpfe mit weißem Rand, weißer VS-Kreis, Zahlen in Hellgelb, Nunito statt der Schrift des Originals ---------- */
+body.thema-hl { --grund: #121318; --flaeche: rgba(255, 255, 255, .09); --flaeche2: #2A2C36; --rand: rgba(255, 255, 255, .2); --text: #FFFFFF; --leise: rgba(255, 255, 255, .66);
+  --gold: #FFF989; --tinte: #000000; font-family: "Nunito Q", "DM Sans Q", system-ui, sans-serif; }
+body.thema-hl .kopf { background: rgba(0, 0, 0, .95); border-bottom-color: #000; }
+body.thema-hl .rundenscheibe { background: #fff; }
+body.thema-hl .ergebnis.gut { background: rgb(89, 172, 81); color: #fff; }
+body.thema-hl .ergebnis.mittel { background: #FFF989; color: #000; }
+body.thema-hl .plus { background: #000; color: #FFF989; }
+.hl { position: fixed; left: 0; right: 0; top: var(--kopfh, 61px); bottom: 0; z-index: 4; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #000; color: #fff; font-family: "Nunito Q", system-ui, sans-serif; }
+.hlfenster { position: relative; overflow: hidden; }
+.hlscroller { position: absolute; left: 0; right: 0; top: 0; height: 150%; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.hlscroller.faehrt { transition: transform .4s ease-out; transform: translateY(-33.3333%); }
+.hlp { position: relative; overflow: hidden; display: grid; place-items: center; text-align: center; padding: 26px 18px 16px; background: var(--hg); }
+.hlp::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .6); z-index: 1; }
+.hlp .hlbild { position: absolute; inset: -30%; display: grid; place-items: center; font-size: 210px; transform: rotate(-9deg); opacity: .9; line-height: 1; }
+.hlp .hlinhalt { position: relative; z-index: 2; display: grid; justify-items: center; gap: 3px; max-width: 100%; }
+.hlwort { font-size: 27px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
+.hlklein { font-size: 15.5px; line-height: 1.35; }
+.hlzahl { font-size: 46px; font-weight: 800; color: #FFF989; line-height: 1.08; font-variant-numeric: tabular-nums; }
+.hlzahl.neu { animation: einRutschen .5s ease-in both; }
+@keyframes einRutschen { from { opacity: 0; transform: translateY(20px); } }
+.hlknoepfe { display: flex; gap: 12px; margin: 10px 0 6px; }
+.hlknopf { width: 138px; height: 52px; border: 2px solid #fff; border-radius: 40px; background: transparent; color: #FFF989; font-family: inherit; font-size: 18px; font-weight: 800; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; box-shadow: rgba(0, 0, 0, .1) 0 15px 40px; cursor: pointer; transition: background .2s, color .2s, transform .1s; }
+.hlknopf:active { background: #fff; color: #000; transform: scale(.95); }
+.hlknopf:disabled { opacity: .55; }
+.hlknopf svg { width: 13px; height: 11px; }
+.hlvs { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 22px; font-weight: 800;
+  text-transform: uppercase; z-index: 5; overflow: hidden; animation: vsrein .3s cubic-bezier(.24, -.17, .45, 1.99) both; }
+@keyframes vsrein { from { transform: scale(0); } }
+.hlvs i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transition: height .5s; }
+.hlvs.richtig i { height: 100%; background: rgb(89, 172, 81); }
+.hlvs.falsch i { height: 100%; background: rgb(199, 85, 85); }
+.hlvs span { position: relative; z-index: 1; transition: opacity .2s; }
+.hlvs.richtig span, .hlvs.falsch span { opacity: 0; }
+.hlvs .zeichen { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; opacity: 0; transition: opacity .3s .35s; color: #fff; font-size: 30px; font-weight: 900; }
+.hlvs.richtig .zeichen, .hlvs.falsch .zeichen { opacity: 1; }
+.hlfrage { position: absolute; left: 0; right: 0; top: 0; z-index: 6; text-align: center; font-size: 13.5px; font-weight: 700; padding: 6px 12px; color: rgba(255, 255, 255, .85); background: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.hlleiste { display: flex; justify-content: space-between; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); font-size: 19px; font-weight: 800; background: #000; }
+.hlende { position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, .94); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; padding: 24px; animation: hlEin .4s both; }
+@keyframes hlEin { from { opacity: 0; } }
+.hlende .hlzahl { font-size: 92px; }
+.hlende p { font-size: 17px; max-width: 22em; line-height: 1.4; }
+.hlreihe2 { display: grid; gap: 0; margin: 4px 0 16px; background: #1D1F27; border-radius: 16px; padding: 10px 14px; }
+.hlr2 { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .12); font-weight: 700; font-size: 15.5px; }
+.hlr2:last-child { border-bottom: 0; }
+.hlr2 .nm { line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.hlr2 b { color: #FFF989; font-weight: 800; font-variant-numeric: tabular-nums; }
+
 #fehler { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: var(--nein); color: var(--tinte); font-weight: 800; padding: 12px 16px; border-radius: 16px; display: none; text-align: center; max-width: 500px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* ---------- Wann war das? Gestaltung nach Chronophoto ---------- */
@@ -323,7 +431,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   var SCHLUESSEL = 'quiz-' + CODE;
   var BU = ['A', 'B', 'C', 'D'], FARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
   var PAARFARBE = ['#FFB38A', '#9FE0D4', '#C9B7F2', '#F2E58A', '#FFA3BE', '#A9D2FF', '#BCE39F', '#F0C48E'];
-  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1, geo: 1, jahr: 1, kurve: 1 };
+  var MINI = { urteil: 1, reihenfolge: 1, paare: 1, reaktion: 1, tippen: 1, geo: 1, jahr: 1, kurve: 1, detektiv: 1, meinung: 1 };
   var WIKI = ['https://upload.wikimedia.org/wikipedia/commons/thumb/', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/'];
   var inhalt = document.getElementById('inhalt'), kopfEl = document.getElementById('kopf'), fehlerEl = document.getElementById('fehler');
   var z = null, letzterSchluessel = '', versatz = 0, sendet = false, umbenennen = false, warDabei = false, vorigerPlatz = null, standPlatz = null;
@@ -389,7 +497,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     /* Nach „?“ oder „!“ am Ende des Rundentitels kein Komma */
     var t = /[?!]$/.test(r.titel) ? ' ' : ', ';
     if (r.mini) return esc(r.titel) + (f.von > 1 ? t + 'Durchgang ' + f.nr + ' von ' + f.von : '');
-    var wort = { jahr: 'Foto', kurve: 'Kurve', tresor: 'Tresor' }[f.art] || 'Frage';
+    var wort = { jahr: 'Foto', kurve: 'Kurve', tresor: 'Tresor', detektiv: 'Bild', bluff: 'Begriff', hoeher: 'Kette', meinung: 'Aussage' }[f.art] || 'Frage';
     return esc(r.titel) + t + wort + ' ' + f.nr + ' von ' + f.von;
   }
   function kopfzeile() { return '<div class="ort">' + ortZeile() + '</div><h2 class="ftext">' + esc(z.frage.text) + '</h2>'; }
@@ -400,7 +508,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     if (!entwurf || entwurf.key !== key) {
       entwurf = { key: key, pos: 0, teil: false, reihe: [], urteil: (f.karten || []).map(function () { return -1; }),
         paare: (f.links || []).map(function () { return -1; }), wahlL: null, wahlR: null,
-        reakt: { z: 'bereit', versuche: [], t0: 0, timer: null, gesperrt: 0 }, tipps: 0, gesendet: false };
+        reakt: { z: 'bereit', versuche: [], t0: 0, timer: null, gesperrt: 0 }, tipps: 0, gesendet: false,
+        detektivPin: null, meinung: { ja: null, p: 50, bewegt: false }, bluffText: null };
     }
     return entwurf;
   }
@@ -419,6 +528,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     else if (f.art === 'geo') titel = 'Tipp gespeichert';
     else if (f.art === 'jahr') titel = 'Ihr Tipp: ' + esc(m);
     else if (f.art === 'kurve') { titel = 'Kurve gespeichert'; text = '<div class="kzeichnen" style="margin-top:12px">' + kurveSvgHandy(f.kurve, m, false, true) + '</div>'; }
+    else if (f.art === 'detektiv') { titel = 'Tipp gespeichert'; text = '<div class="dbox klein">' + szeneSvg(f.szene, detektivMarke(m)) + '</div>'; }
+    else if (f.art === 'meinung') { titel = 'Gespeichert'; text = '<p style="margin-top:8px">Ihre Meinung: <b>' + (m[0] ? 'Ja' : 'Nein') + '</b><br>Ihre Schätzung: <b>' + m[1] + ' %</b> sagen Ja</p>'; }
     else titel = 'Gespeichert: ' + (f.art === 'schaetzen' ? zahl(m) + (f.einheit ? ' ' + esc(f.einheit) : '') : esc(f.optionen[m]));
     return kopfzeile() + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">' + titel + '</h2>' + text +
       '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
@@ -435,8 +546,10 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var f = z.frage;
     if (f.art === 'buzzer') return buzzerHinweis();
     if (f.art === 'tresor') return tresorAnsicht();
+    if (f.art === 'bluff') return bluffAnsicht();
+    if (f.art === 'hoeher') return hoeherAnsicht();
     if (hatGeantwortet()) return gespeichertAnsicht();
-    if (MINI[f.art]) return kopfzeile() + '<div id="spiel"></div>';
+    if (MINI[f.art]) return (f.art === 'meinung' ? '<div class="ort">' + ortZeile() + '</div>' : kopfzeile()) + '<div id="spiel"></div>';
     if (f.art === 'schaetzen') {
       return kopfzeile() + '<form class="zahlrein" id="schaetzen"><input class="feld" id="zahl" type="text" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Ihre Schätzung' + (f.einheit ? ' in ' + esc(f.einheit) : '') + '">' +
         (f.einheit ? '<p class="leise mitte">in ' + esc(f.einheit) + '</p>' : '') + '<div class="unten"><button class="senden" type="submit">Schätzung senden</button></div></form>';
@@ -464,6 +577,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     else if (art === 'geo') maleGeo(feld);
     else if (art === 'jahr') maleJahr(feld);
     else if (art === 'kurve') maleKurve(feld);
+    else if (art === 'detektiv') maleDetektiv(feld);
+    else if (art === 'meinung') maleMeinung(feld);
   }
   function maleUrteil(feld) {
     var f = z.frage, e = entwurfFuer(), u = labels(), n = f.karten.length, k = Math.min(e.pos, n - 1), p = f.karten[k];
@@ -1040,6 +1155,211 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       platzzeile() + infoBlock(f);
   }
 
+  /* ---------- Bild-Detektiv ---------- */
+  function szeneSvg(name, extra) {
+    var sz = (window.QUIZ_SZENEN || {})[name] || '<rect width="1000" height="625" fill="#43223A"/><text x="500" y="320" text-anchor="middle" font-size="44" fill="#F6F0DC">Das Bild lädt nicht. Bitte neu laden.</text>';
+    return '<svg viewBox="0 0 1000 625" role="img" aria-label="Bild zur Frage"><defs><clipPath id="dclip"><rect width="1000" height="625" rx="26"/></clipPath></defs><g clip-path="url(#dclip)">' + sz + '</g>' + (extra || '') + '</svg>';
+  }
+  function detektivMarke(pk, farbe) {
+    var c = farbe || '#FFC24B';
+    return '<g class="dmarke"><circle cx="' + pk[0] + '" cy="' + pk[1] + '" r="36" fill="none" stroke="#fff" stroke-width="12"/><circle cx="' + pk[0] + '" cy="' + pk[1] + '" r="36" fill="none" stroke="' + c + '" stroke-width="7"/>' +
+      '<circle cx="' + pk[0] + '" cy="' + pk[1] + '" r="8" fill="' + c + '" stroke="#fff" stroke-width="3"/></g>';
+  }
+  function maleDetektiv(feld) {
+    var f = z.frage, e = entwurfFuer();
+    feld.innerHTML = '<div class="dbox" id="dbox">' + szeneSvg(f.szene, e.detektivPin ? detektivMarke(e.detektivPin) : '') + '</div>' +
+      '<p class="dhinweis">' + (e.detektivPin ? 'Markiert. Sie können auch noch woanders tippen.' : 'Tippen Sie genau auf die Stelle im Bild.') + '</p>' +
+      '<div class="unten"><button class="senden" type="button" id="detektivSenden"' + (e.detektivPin ? '' : ' disabled') + '>Hier ist es!</button></div>';
+  }
+  function detektivLoesung(f, e, m, hatte) {
+    var zl = f.ziel || { x: -100, y: -100, b: 0, h: 0 }, x0 = zl.x - zl.b / 2, y0 = zl.y - zl.h / 2, info = z.info || {};
+    var extra = '<path d="M0 0H1000V625H0Z M' + x0 + ' ' + y0 + 'v' + zl.h + 'h' + zl.b + 'v' + (-zl.h) + 'Z" fill="rgba(20, 8, 16, .5)" fill-rule="evenodd"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + zl.b + '" height="' + zl.h + '" rx="14" fill="none" stroke="#FFC24B" stroke-width="10"/>' + (hatte ? detektivMarke(z.meine, '#9FE0D4') : '');
+    var pk = m ? Math.round(10 * m.anteil) : 0, treffer = !!(m && m.richtig);
+    var klasse = treffer ? 'gut' : pk >= 5 ? 'mittel' : 'schlecht';
+    var titel = !hatte ? 'Kein Tipp abgegeben.' : treffer ? 'Getroffen!' : pk > 0 ? 'Knapp daneben.' : 'Leider daneben.';
+    var zeile = info.treffer != null ? '<p>' + info.treffer + ' von ' + (info.antworten || 0) + ' haben die Stelle getroffen.</p>' : '';
+    var team = teams() && e.punkte != null ? '<p>Ihr Team bekommt +' + e.punkte + ' Punkte (Schnitt aller Handys im Team).</p>' : '';
+    return kopfzeile() + '<div class="dbox">' + szeneSvg(f.szene, extra) + '</div><p class="dhinweis">Gelber Rahmen: die gesuchte Stelle' + (hatte ? '. Türkiser Kreis: Ihr Tipp.' : '.') + '</p>' +
+      '<div class="ergebnis ' + klasse + '" style="margin-top:12px"><div class="gross">' + (treffer ? '🎯' : '🔍') + '</div><b class="titel">' + titel + '</b>' + zeile + plus(teams() ? pk : e.punkte) + team + '</div>' +
+      platzzeile() + infoBlock(f);
+  }
+
+  /* ---------- Was denkt die Klasse? ---------- */
+  function maleMeinung(feld) {
+    var f = z.frage, mm = entwurfFuer().meinung;
+    var aussage = '<div class="maussage">„' + esc(f.text) + '“</div>';
+    if (mm.ja === null) {
+      feld.innerHTML = aussage + '<p class="leise mitte" style="margin-bottom:12px">Schritt 1 von 2: Was meinen Sie? Das sieht niemand.</p>' +
+        '<div class="opts zwei"><button class="opt" type="button" data-mj="1" style="--f:var(--ja)"><span class="bu">👍</span><span>Ja</span></button>' +
+        '<button class="opt" type="button" data-mj="0" style="--f:var(--nein)"><span class="bu">👎</span><span>Nein</span></button></div>';
+      return;
+    }
+    feld.innerHTML = aussage + '<div class="mwahl"><span>Ihre Meinung: <b>' + (mm.ja ? '👍 Ja' : '👎 Nein') + '</b></span><button class="link" type="button" id="meinungZurueck">ändern</button></div>' +
+      '<div class="mschaetzen"><p>Schritt 2 von 2: Wie viel Prozent der Klasse sagen Ja?</p><div class="mprozent" id="mprozent">' + mm.p + ' %</div>' +
+      '<input class="mregler" id="mregler" type="range" min="0" max="100" step="1" value="' + mm.p + '" aria-label="Geschätzter Anteil Ja in Prozent" style="--p:' + mm.p + '%">' +
+      '<div class="mfein"><button type="button" data-md="-5">−5</button><button type="button" data-md="-1">−1</button><button type="button" data-md="1">+1</button><button type="button" data-md="5">+5</button></div></div>' +
+      '<div class="unten"><button class="senden" type="button" id="meinungSenden">Schätzung senden</button></div>';
+  }
+  function meinungZeigen() {
+    var mm = entwurfFuer().meinung, pr = document.getElementById('mprozent'), rg = document.getElementById('mregler');
+    if (pr) pr.textContent = mm.p + ' %';
+    if (rg) { if (Number(rg.value) !== mm.p) rg.value = mm.p; rg.style.setProperty('--p', mm.p + '%'); }
+  }
+  function meinungLoesung(f, e, m, hatte) {
+    var info = z.info || {}, mi = info.meinung || {}, pr = mi.prozent;
+    var pk = m ? Math.round(10 * m.anteil) : 0, d = m ? m.wert : null;
+    var klasse = !hatte ? 'schlecht' : pk >= 8 ? 'gut' : pk >= 4 ? 'mittel' : 'schlecht';
+    var titel = pr == null ? 'Niemand hat geantwortet.' : pr + ' % der Klasse sagen Ja.';
+    var zeile = hatte ? '<p>Ihre Schätzung: <b>' + z.meine[1] + ' %</b>' + (d === 0 ? ', genau richtig!' : ', ' + d + (d === 1 ? ' Prozentpunkt' : ' Prozentpunkte') + ' daneben.') + '</p>' : '<p>Sie haben nicht geschätzt.</p>';
+    var balken = pr == null ? '' : '<div class="mbalken2"><i data-w="' + pr + '"></i><span>' + mi.ja + ' Ja, ' + mi.nein + ' Nein</span></div>';
+    var team = teams() && e.punkte != null ? '<p>Ihr Team bekommt +' + e.punkte + ' Punkte (Schnitt aller Handys im Team).</p>' : '';
+    return '<div class="ort">' + ortZeile() + '</div><div class="maussage klein">„' + esc(f.text) + '“</div>' +
+      '<div class="ergebnis ' + klasse + '"><b class="titel">' + titel + '</b>' + balken + zeile + plus(teams() ? pk : e.punkte) + team + '</div>' + platzzeile() + infoBlock(f);
+  }
+
+  /* ---------- Bluffen ---------- */
+  var BUCH = 'ABCDEFGH', BFARBE = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', '#FFA3BE', '#A9D2FF', '#BCE39F', '#F0C48E'];
+  function zeichenZahl(t) { return Array.from(t || '').length; }
+  function bluffAnsicht() {
+    var f = z.frage, b = z.bluff || { teil: f.teil || 'schreiben', text: '', vonMir: false, wahl: null };
+    var kopf = '<div class="ort">' + ortZeile() + '</div><h2 class="ftext">' + esc(f.text) + '</h2>';
+    if (b.teil !== 'waehlen') {
+      var en = entwurfFuer(), wert = en.bluffText != null ? en.bluffText : (b.text || '');
+      return kopf + '<div class="bbegriff"><small>Der Begriff</small>' + esc(f.begriff) + '</div>' +
+        '<p style="margin-bottom:10px">Denken Sie sich mit Ihrem Team eine Erklärung aus, die echt klingt. Kurz und sachlich wirkt am echtesten.</p>' +
+        '<form id="bluffform" autocomplete="off"><textarea class="btext" id="blufftext" maxlength="120" rows="3" enterkeyhint="send" placeholder="Ein ' + esc(f.begriff) + ' ist …" aria-label="Erfundene Erklärung">' + esc(wert) + '</textarea>' +
+        '<div class="bzaehler" id="bluffzahl">' + zeichenZahl(wert) + ' von 120 Zeichen</div><div class="bstatus" id="bluffstatus"></div>' +
+        '<div class="unten"><button class="senden" type="submit" id="bluffknopf">Für mein Team speichern</button></div></form>';
+    }
+    var wahl = b.wahl || [];
+    if (hatGeantwortet()) {
+      var k = -1;
+      wahl.forEach(function (o, j) { if (o.i === z.meine) k = j; });
+      return kopf + '<div class="karte"><div class="gross">✓</div><h2 style="font-size:21px;font-weight:900">Ihre Wahl: ' + (k >= 0 ? BUCH[k] : '–') + '</h2>' +
+        (k >= 0 ? '<p style="margin-top:8px">' + esc(wahl[k].text) + '</p>' : '') + '<p class="leise" style="margin-top:10px">Warten Sie auf die Auflösung am Beamer.</p></div>';
+    }
+    return kopf + '<div class="bbegriff klein">' + esc(f.begriff) + '</div><p class="leise" style="margin-bottom:10px">Welche Erklärung ist echt? Die Ihres Teams ist gesperrt.</p>' +
+      '<div class="bwahl">' + wahl.map(function (o, j) {
+        return '<button class="bopt" type="button" data-bi="' + o.i + '" style="--f:' + BFARBE[j % BFARBE.length] + '"' + (o.eigen ? ' disabled' : '') + '><span class="bu">' + BUCH[j] + '</span><span>' + esc(o.text) +
+          (o.eigen ? '<small>Die Erklärung Ihres Teams</small>' : '') + '</span></button>';
+      }).join('') + '</div>';
+  }
+  function bluffAktualisieren() {
+    if (!z || z.phase !== 'frage' || !z.frage || z.frage.art !== 'bluff' || !z.bluff || z.bluff.teil === 'waehlen') return;
+    var st = document.getElementById('bluffstatus');
+    if (!st) return;
+    var b = z.bluff;
+    var html = b.text ? 'Gespeichert für Ihr Team' + (b.vonMir ? '' : ' (von einem anderen Handy)') + ':<br><b>„' + esc(b.text) + '“</b><br><span class="leise">Bis zum Wählen kann Ihr Team noch ändern.</span>'
+      : '<span class="leise">Ihr Team hat noch keine Erklärung gespeichert.</span>';
+    if (st.dataset.html !== html) { st.innerHTML = html; st.dataset.html = html; }
+  }
+  function bluffLoesung(f, e) {
+    var be = z.bluffErgebnis || { optionen: [], eigene: -1, reingelegt: 0, gewaehlt: null };
+    var gewaehlt = be.gewaehlt != null ? be.optionen[be.gewaehlt] : null, richtig = !!(gewaehlt && gewaehlt.echt);
+    var titel = !gewaehlt ? 'Sie haben nicht gewählt.' : richtig ? 'Richtig erkannt!' : 'Reingefallen!';
+    var rein = be.eigene < 0 ? '<p>Ihr Team hatte keine eigene Erklärung.</p>' : be.reingelegt ? '<p>Ihre Erklärung hat ' + (be.reingelegt === 1 ? 'ein Handy' : be.reingelegt + ' Handys') + ' reingelegt.</p>'
+      : '<p>Auf Ihre Erklärung ist niemand reingefallen.</p>';
+    var j = 0, liste = be.optionen.map(function (o, i) {
+      if (o.weg) return '';
+      var kopf2 = BUCH[j++] + ' ' + (o.echt ? '✓ Echt' : o.team ? av(o.team) + 'erfunden von ' + esc(o.team.name) : '');
+      return '<div class="bl' + (o.echt ? ' echt' : '') + (i === be.gewaehlt ? ' meins' : '') + '"><div class="bkopf">' + kopf2 + '<em>' + o.stimmen + (o.stimmen === 1 ? ' Stimme' : ' Stimmen') + '</em></div>' + esc(o.text) + '</div>';
+    }).join('');
+    return kopfzeile() + '<div class="ergebnis ' + (richtig ? 'gut' : 'schlecht') + '"><div class="gross">' + (richtig ? '🎉' : '🃏') + '</div><b class="titel">' + titel + '</b>' + rein + plus(e.punkte) + '</div>' +
+      platzzeile() + '<div class="bloes">' + liste + '</div>' + infoBlock(f);
+  }
+
+  /* ---------- Höher oder tiefer? (gestaltet nach The Higher Lower Game) ---------- */
+  var HL_HG = ['#2C3B5E', '#4B2E4D', '#22493A', '#5B3A2A', '#2D4B5E', '#4E4426', '#3A2D5E', '#5E2D3A'], HL = null;
+  var PFEIL = { hoch: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 0l6 10H0z" fill="currentColor"/></svg>', runter: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0 0h12L6 10z" fill="currentColor"/></svg>' };
+  function hlFarbe(name) { var h = 7; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0; return HL_HG[h % HL_HG.length]; }
+  function hlWert(k, w) { return zahl(w, 0) + (k.einheit ? '\u00a0' + k.einheit : ''); }
+  function hlNach(k) { return k.nach + (/^pro /.test(k.verb || '') ? ' ' + k.verb : ''); }
+  function hlKey() { return z.runde.nr + '|' + z.frage.nr; }
+  function hlPanel(g, k, art, obenName) {
+    if (!g) return '<div class="hlp" style="--hg:#15161B"></div>';
+    var inhalt = '<div class="hlwort">„' + esc(g.name) + '“</div><div class="hlklein">' + esc(k.verb) + '</div>';
+    if (art === 'oben') inhalt += '<div class="hlzahl">' + hlWert(k, g.wert) + '</div><div class="hlklein">' + esc(k.nach) + '</div>';
+    else inhalt += '<div class="hlunten"><div class="hlknoepfe"><button class="hlknopf" type="button" data-hl="1">Mehr ' + PFEIL.hoch + '</button>' +
+      '<button class="hlknopf" type="button" data-hl="-1">Weniger ' + PFEIL.runter + '</button></div></div><div class="hlklein hlvergleich">' + esc(String(k.vergleich || '').replace('{name}', obenName || '')) + '</div>';
+    return '<div class="hlp" style="--hg:' + hlFarbe(g.name) + '"><div class="hlbild" aria-hidden="true">' + g.e + '</div><div class="hlinhalt">' + inhalt + '</div></div>';
+  }
+  function hlEnde(st) {
+    var ziel = (z.frage.kette || {}).ziel || 8;
+    return '<div class="hlende"><div class="hlklein">' + (st.fertig ? 'Geschafft! Die ganze Kette.' : 'Ihre Serie') + '</div><div class="hlzahl">' + st.serie + '</div>' +
+      '<p>' + (st.serie >= ziel ? 'Volle Punktzahl!' : 'Jede richtige Antwort bringt Punkte, ' + ziel + ' am Stück die volle Punktzahl.') + '</p>' +
+      '<p class="hlklein" style="opacity:.75">Warten Sie auf die Auflösung am Beamer.</p></div>';
+  }
+  function hoeherAnsicht() {
+    var f = z.frage, k = f.kette || {};
+    if (!HL || HL.key !== hlKey()) HL = { key: hlKey(), sicht: z.hoeher || null, laeuft: false };
+    var st = HL.sicht;
+    if (!st) return kopfzeile() + '<p class="leise">Gleich geht es los.</p>';
+    return '<div class="hl" id="hl"><div class="hlfenster"><div class="hlfrage">' + esc(f.text) + '</div><div class="hlscroller" id="hlscroller">' +
+      hlPanel(st.oben, k, 'oben') + hlPanel(st.unten, k, 'unten', st.oben.name) + hlPanel(null, k) + '</div>' +
+      '<div class="hlvs" id="hlvs"><i></i><span>VS</span><b class="zeichen"></b></div>' + (st.aus || st.fertig ? hlEnde(st) : '') + '</div>' +
+      '<div class="hlleiste"><span>Ziel: ' + (k.ziel || 8) + ' am Stück</span><span>Serie: <b id="hlserie">' + st.serie + '</b></span></div></div>';
+  }
+  function hlGroesse() {
+    if (document.getElementById('hl')) document.documentElement.style.setProperty('--kopfh', Math.round(kopfEl.getBoundingClientRect().height) + 'px');
+  }
+  addEventListener('resize', hlGroesse);
+  function hlNeu() { letzterSchluessel = ''; zeichnen(); }
+  function hlTippen(wahl) {
+    var st = HL.sicht, key = HL.key;
+    HL.laeuft = true;
+    [].forEach.call(document.querySelectorAll('.hlknopf'), function (b) { b.disabled = true; });
+    if (navigator.vibrate) navigator.vibrate(15);
+    post('hoeher', { schritt: st.schritt, wahl: wahl }).then(function (j) {
+      if (!HL || HL.key !== key) return;
+      if (j.schon || j.richtig === undefined) { HL.sicht = j; HL.laeuft = false; hlNeu(); return; }
+      hlAufdecken(j, key);
+    }).catch(function (err) { fehler(err.message); if (HL) HL.laeuft = false; hlNeu(); });
+  }
+  /* Wie im Original: Die Zahl zählt hoch, der VS-Kreis wird grün oder rot, dann rutscht das nächste Paar nach oben */
+  function hlAufdecken(j, key) {
+    var k = z.frage.kette || {}, sc = document.getElementById('hlscroller'), vs = document.getElementById('hlvs');
+    var unten = sc && sc.children[1];
+    if (unten) {
+      var u = unten.querySelector('.hlunten'), vg = unten.querySelector('.hlvergleich');
+      if (u) u.outerHTML = '<div class="hlzahl neu" id="hlzaehler">' + hlWert(k, 0) + '</div>';
+      if (vg) vg.textContent = k.nach;
+    }
+    var el = document.getElementById('hlzaehler'), t0 = performance.now();
+    (function zaehlen(t) {
+      var a = Math.min(1, (t - t0) / 1000);
+      if (el) el.textContent = hlWert(k, Math.round(j.wert * (1 - Math.pow(1 - a, 3))));
+      if (a < 1) requestAnimationFrame(zaehlen);
+    })(t0);
+    setTimeout(function () {
+      if (vs) { vs.classList.add(j.richtig ? 'richtig' : 'falsch'); vs.querySelector('.zeichen').textContent = j.richtig ? '✓' : '✗'; }
+      if (navigator.vibrate) navigator.vibrate(j.richtig ? 30 : [60, 40, 60]);
+      var se = document.getElementById('hlserie');
+      if (se && j.richtig) se.textContent = j.serie;
+    }, 1050);
+    setTimeout(function () {
+      if (!HL || HL.key !== key) return;
+      HL.sicht = j;
+      var sc2 = document.getElementById('hlscroller');
+      if (j.richtig && !j.fertig && j.unten && sc2 && sc2.children[2]) {
+        sc2.children[2].outerHTML = hlPanel(j.unten, k, 'unten', j.oben.name);
+        [].forEach.call(sc2.querySelectorAll('.hlknopf'), function (b) { b.disabled = true; });
+        void sc2.offsetWidth;
+        sc2.classList.add('faehrt');
+        setTimeout(function () { if (HL && HL.key === key) { HL.laeuft = false; hlNeu(); } }, 450);
+      } else { HL.laeuft = false; hlNeu(); }
+    }, 2300);
+  }
+  function hoeherLoesung(f, e, m) {
+    var k = f.kette || {}, g = k.glieder || [], serie = z.serie, ziel = k.ziel || 8, pk = m ? Math.round(10 * m.anteil) : 0;
+    var klasse = serie == null ? 'schlecht' : serie >= ziel ? 'gut' : serie >= 3 ? 'mittel' : 'schlecht';
+    var titel = serie == null ? 'Nicht mitgespielt.' : serie + (serie === 1 ? ' richtige' : ' richtige') + ' am Stück';
+    var team = teams() && e.punkte != null ? '<p>Ihr Team bekommt +' + e.punkte + ' Punkte (Schnitt aller Handys im Team).</p>' : '';
+    var reihe = g.map(function (x) { return '<div class="hlr2"><span>' + x.e + '</span><span class="nm">' + esc(x.name) + '</span><b>' + hlWert(k, x.wert) + '</b></div>'; }).join('');
+    return kopfzeile() + '<div class="ergebnis ' + klasse + '"><div class="gross">' + (serie != null && serie >= ziel ? '🏆' : '↕️') + '</div><b class="titel">' + titel + '</b>' +
+      plus(teams() ? pk : e.punkte) + team + '</div>' + platzzeile() + '<div class="ort">Die ganze Kette: ' + esc(hlNach(k)) + '</div><div class="hlreihe2">' + reihe + '</div>' + infoBlock(f);
+  }
+
   /* ---------- Team-Tresor ---------- */
   var tresorSperre = 0;
   function uhrzeit(ms) { var sk = Math.max(0, Math.round(ms / 1000)); return Math.floor(sk / 60) + ':' + String(sk % 60).padStart(2, '0'); }
@@ -1092,6 +1412,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     else if (f.art === 'geo' && e.geoPin) w = e.geoPin.slice();
     else if (f.art === 'jahr' && e.jahrBewegt) w = e.jahr;
     else if (f.art === 'kurve' && e.kurve) w = kurveFertig(e.kurve, f.kurve);
+    else if (f.art === 'detektiv' && e.detektivPin) w = e.detektivPin.slice();
+    else if (f.art === 'meinung' && e.meinung && e.meinung.ja !== null) w = [e.meinung.ja, e.meinung.p];
     if (w !== null) abschicken(w);
   }
 
@@ -1115,6 +1437,10 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     if (f.art === 'jahr') return jahrLoesung(f, e, m, hatte);
     if (f.art === 'kurve') return kurveLoesung(f, e, m, hatte);
     if (f.art === 'tresor') return tresorLoesung(f, e);
+    if (f.art === 'detektiv') return detektivLoesung(f, e, m, hatte);
+    if (f.art === 'meinung') return meinungLoesung(f, e, m, hatte);
+    if (f.art === 'bluff') return bluffLoesung(f, e);
+    if (f.art === 'hoeher') return hoeherLoesung(f, e, m);
     var klasse = 'schlecht', gross = hatte ? '💪' : '⏰', titel = 'Keine Antwort.', zeile = '', liste = '';
     var team = '';
     if (teams() && e.n && { wahr: 1, wahl: 1, zoom: 1 }[f.art]) team = '<p>' + e.richtig + ' von ' + e.n + ' in Ihrem Team lagen richtig.</p>';
@@ -1180,12 +1506,13 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   function platzKreis() { return '<div class="platzgross"><div><b>' + z.ich.platz + '.</b><small>von ' + z.von + '</small></div></div>'; }
 
   /* ---------- Zeichnen ---------- */
-  var THEMA = { jahr: ['thema-chrono', '#000000'], kurve: ['thema-kurve', '#FDFDFC'] };
+  var THEMA = { jahr: ['thema-chrono', '#000000'], kurve: ['thema-kurve', '#FDFDFC'], hoeher: ['thema-hl', '#000000'] };
   function zeichnen() {
     // Eigenes Aussehen für „Wann war das?“ (dunkel wie das Vorbild) und „Wie geht die Kurve weiter?“ (hell)
     var art = z && z.runde && ['runde', 'frage', 'aufloesung'].indexOf(z.phase) >= 0 ? z.runde.art : '';
     document.body.classList.toggle('thema-chrono', art === 'jahr');
     document.body.classList.toggle('thema-kurve', art === 'kurve');
+    document.body.classList.toggle('thema-hl', art === 'hoeher');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEMA[art] ? THEMA[art][1] : '#22101C');
     kopf();
@@ -1193,8 +1520,12 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var ich = z.ich;
     if (ich) warDabei = true;
     var tr = z.phase === 'frage' && z.tresor ? JSON.stringify([z.tresor.hinweise, !!z.tresor.geknackt]) : '';
-    var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', JSON.stringify(z.meine), umbenennen,
-      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr].join('|');
+    // Bluffen: neu aufbauen nur beim Wechsel zum Wählen oder wenn eine Erklärung herausgenommen wird, nicht beim Schreiben
+    var bl = z.phase === 'frage' && z.bluff ? JSON.stringify([z.bluff.teil, z.bluff.wahl]) : '';
+    // Höher oder tiefer: Das Spiel läuft am Handy weiter, die eigene Antwort baut nichts neu auf
+    var hl = z.phase === 'frage' && z.frage && z.frage.art === 'hoeher';
+    var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', hl ? '' : JSON.stringify(z.meine), umbenennen,
+      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr, bl].join('|');
     // Beim Tippen des Namens nicht neu zeichnen, sonst ist das Eingabefeld leer
     if ((!ich || umbenennen) && z.phase !== 'ende') schluessel = 'anmelden|' + umbenennen + '|' + (ich ? ich.name : '');
     if (schluessel === letzterSchluessel) return;
@@ -1217,11 +1548,11 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     } else if (z.phase === 'frage') {
       inhalt.innerHTML = frageAnsicht();
       if (!hatGeantwortet()) spielZeichnen();
-      tresorAktualisieren();
+      tresorAktualisieren(); bluffAktualisieren(); hlGroesse();
     } else if (z.phase === 'aufloesung') {
       inhalt.innerHTML = aufloesung();
       if (z.frage && z.frage.art === 'geo') zeichneGeoLoesung();
-      var balken = inhalt.querySelector('.cbalken i');
+      var balken = inhalt.querySelector('.cbalken i, .mbalken2 i');
       if (balken) requestAnimationFrame(function () { requestAnimationFrame(function () { balken.style.width = balken.dataset.w + '%'; }); });
     } else if (z.phase === 'stand') {
       if (standPlatz !== null && letzterStand !== z.runde.nr) vorigerPlatz = standPlatz;
@@ -1249,7 +1580,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var img = document.getElementById('zoombild');
     if (img && z.frage && z.frage.bild) img.style.transform = 'scale(' + (1 + (z.frage.bild.zoom - 1) * Math.pow(anteil, 1.6)).toFixed(3) + ')';
     if (restMs <= 1200 && restMs > -1000) teilAbgabe();
-    tresorAktualisieren();
+    tresorAktualisieren(); bluffAktualisieren();
   }
   function abschicken(w) {
     if (sendet) return;
@@ -1305,6 +1636,21 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
         .then(function () { knT.dataset.sendet = ''; knT.disabled = false; tresorAktualisieren(); });
       return;
     }
+    if (e.target.id === 'bluffform') {
+      var feldB = document.getElementById('blufftext'), knB = document.getElementById('bluffknopf'), textB = feldB.value.replace(/\s+/g, ' ').trim();
+      if (zeichenZahl(textB) < 3) { fehler('Bitte eine Erklärung mit ein paar Wörtern schreiben.'); return; }
+      if (knB.disabled) return;
+      knB.disabled = true;
+      post('bluff', { text: textB }).then(function (j) {
+        entwurfFuer().bluffText = j.text;
+        if (z.bluff) { z.bluff.text = j.text; z.bluff.vonMir = true; }
+        if (navigator.vibrate) navigator.vibrate(25);
+        bluffAktualisieren();
+        knB.textContent = 'Gespeichert ✓';
+        setTimeout(function () { var k2 = document.getElementById('bluffknopf'); if (k2) k2.textContent = 'Für mein Team speichern'; }, 1800);
+      }).catch(function (err) { fehler(err.message); }).then(function () { var k3 = document.getElementById('bluffknopf'); if (k3) k3.disabled = false; });
+      return;
+    }
     if (e.target.id === 'schaetzen') {
       var roh = document.getElementById('zahl').value.trim().replace(/\s|\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
       var w = Number(roh);
@@ -1319,6 +1665,16 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   });
   inhalt.addEventListener('keydown', function (e) {
     if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'reakt') { e.preventDefault(); reaktTippen(null); }
+    // Bluffen: Enter speichert, ein Zeilenumbruch ist in der Erklärung nicht nötig
+    if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'blufftext') { e.preventDefault(); var fb = document.getElementById('bluffform'); if (fb && fb.requestSubmit) fb.requestSubmit(); }
+  });
+  inhalt.addEventListener('input', function (e) {
+    if (e.target.id === 'blufftext') {
+      entwurfFuer().bluffText = e.target.value;
+      var zz = document.getElementById('bluffzahl'); if (zz) zz.textContent = zeichenZahl(e.target.value) + ' von 120 Zeichen';
+    } else if (e.target.id === 'mregler') {
+      var mm = entwurfFuer().meinung; mm.p = Number(e.target.value); mm.bewegt = true; meinungZeigen();
+    }
   });
   inhalt.addEventListener('click', function (e) {
     var t = e.target.closest('.teamknopf');
@@ -1329,16 +1685,43 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     }
     if (e.target.closest('#umbenennen')) { umbenennen = true; letzterSchluessel = ''; zeichnen(); return; }
     if (e.target.closest('#abbrechen')) { umbenennen = false; letzterSchluessel = ''; zeichnen(); return; }
-    var o = e.target.closest('.opt');
+    var o = e.target.closest('.opt[data-w]');
     if (o && !sendet && !hatGeantwortet()) {
       o.classList.add('gewaehlt');
       if (navigator.vibrate) navigator.vibrate(25);
       abschicken(Number(o.dataset.w));
       return;
     }
+    // Höher oder tiefer: Mehr oder Weniger
+    var hk = e.target.closest('[data-hl]');
+    if (hk) { if (HL && !HL.laeuft && !hk.disabled && z && z.phase === 'frage') hlTippen(Number(hk.dataset.hl)); return; }
+    // Bluffen: die echte Erklärung wählen (die eigene ist gesperrt)
+    var bo = e.target.closest('.bopt[data-bi]');
+    if (bo) {
+      if (!bo.disabled && !sendet && !hatGeantwortet()) { bo.classList.add('gewaehlt'); if (navigator.vibrate) navigator.vibrate(25); abschicken(Number(bo.dataset.bi)); }
+      return;
+    }
     if (!z || z.phase !== 'frage' || hatGeantwortet() || sendet) return;
     var feld = document.getElementById('spiel');
     if (!feld) return;
+    // Bild-Detektiv: Tipp ins Bild, umgerechnet in Szenen-Einheiten (1000 × 625)
+    var dsvg = e.target.closest('#dbox svg');
+    if (dsvg && z.frage.art === 'detektiv') {
+      var rr = dsvg.getBoundingClientRect();
+      var px = Math.min(1000, Math.max(0, (e.clientX - rr.left) / Math.max(rr.width, 1) * 1000)), py = Math.min(625, Math.max(0, (e.clientY - rr.top) / Math.max(rr.height, 1) * 625));
+      entwurfFuer().detektivPin = [Math.round(px * 10) / 10, Math.round(py * 10) / 10];
+      if (navigator.vibrate) navigator.vibrate(15);
+      maleDetektiv(feld);
+      return;
+    }
+    if (e.target.closest('#detektivSenden')) { var ed = entwurfFuer(); if (ed.detektivPin) abschicken(ed.detektivPin.slice()); return; }
+    // Was denkt die Klasse?: erst Ja oder Nein, dann schätzen
+    var mj = e.target.closest('[data-mj]');
+    if (mj) { entwurfFuer().meinung.ja = Number(mj.dataset.mj); if (navigator.vibrate) navigator.vibrate(20); maleMeinung(feld); return; }
+    if (e.target.closest('#meinungZurueck')) { entwurfFuer().meinung.ja = null; maleMeinung(feld); return; }
+    var md = e.target.closest('[data-md]');
+    if (md) { var mm2 = entwurfFuer().meinung; mm2.p = Math.min(100, Math.max(0, mm2.p + Number(md.dataset.md))); mm2.bewegt = true; meinungZeigen(); return; }
+    if (e.target.closest('#meinungSenden')) { var mm3 = entwurfFuer().meinung; if (mm3.ja !== null) abschicken([mm3.ja, mm3.p]); return; }
     // Echt oder Fake: Urteil für die aktuelle Karte, dann die nächste; nach der letzten wird abgeschickt
     var u = e.target.closest('.uk');
     if (u) {

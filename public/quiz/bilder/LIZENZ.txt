@@ -29,5 +29,9 @@ Anzeige unten die Bildleiste mit dem Datum ab (sonst verrät sie die Lösung), s
 Lizenztexte: https://creativecommons.org/licenses/by-sa/3.0/de, https://creativecommons.org/licenses/by/3.0,
 https://creativecommons.org/publicdomain/zero/1.0
 
-Schriften des Spielepools (../fonts): Bungee, Jockey One und Libre Franklin, SIL Open Font License 1.1, unverändert
-über die Pakete @fontsource/bungee, @fontsource/jockey-one und @fontsource-variable/libre-franklin (Lizenztexte OFL-*.txt).
+Schriften des Spielepools (../fonts): Bungee, Jockey One, Libre Franklin und Nunito, SIL Open Font License 1.1, unverändert
+über die Pakete @fontsource/bungee, @fontsource/jockey-one, @fontsource-variable/libre-franklin und
+@fontsource-variable/nunito (Lizenztexte OFL-*.txt).
+
+Runde „Bild-Detektiv“: Die Szenen (../szenen.js) sind eigene Zeichnungen, keine fremden Bilder. SMS, Link, Absender und
+Dienstplan sind erfunden.
