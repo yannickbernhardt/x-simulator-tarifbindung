@@ -9,7 +9,6 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preload" href="/quiz/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="/quiz/szenen.js"></script>
 <style>
 /* DM Sans (SIL Open Font License, siehe /quiz/fonts/OFL-DM-Sans.txt) */
 @font-face { font-family: "DM Sans Q"; font-style: normal; font-weight: 100 1000; font-display: swap;
@@ -511,7 +510,7 @@ body.thema-kurve .zeile.p1 .platz { background: #FF9900; }
 .trang .av { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); font-size: calc(var(--u) * 1.1); background: rgba(255, 255, 255, .55); }
 .trang .leer { background: var(--flaeche); color: var(--leise); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); }
 
-/* ---------- Bild-Detektiv: eigene Zeichnungen (szenen.js), am Ende Scheinwerfer auf die gesuchte Stelle ---------- */
+/* ---------- Bild-Detektiv (zurzeit ohne Runde, die Bilder sollen echte Fotos werden): Scheinwerfer auf die gesuchte Stelle ---------- */
 .dbild { height: 100%; min-height: 0; display: grid; }
 .dbild svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 calc(var(--u) * .5) calc(var(--u) * 1.2) rgba(0, 0, 0, .35)); font-family: "DM Sans Q", system-ui, sans-serif; }
 .dloes { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 28); gap: calc(var(--u) * 2.4); height: 100%; min-height: 0; }

@@ -32,6 +32,3 @@ https://creativecommons.org/publicdomain/zero/1.0
 Schriften des Spielepools (../fonts): Bungee, Jockey One, Libre Franklin und Nunito, SIL Open Font License 1.1, unverändert
 über die Pakete @fontsource/bungee, @fontsource/jockey-one, @fontsource-variable/libre-franklin und
 @fontsource-variable/nunito (Lizenztexte OFL-*.txt).
-
-Runde „Bild-Detektiv“: Die Szenen (../szenen.js) sind eigene Zeichnungen, keine fremden Bilder. SMS, Link, Absender und
-Dienstplan sind erfunden.

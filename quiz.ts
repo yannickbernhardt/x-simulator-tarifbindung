@@ -22,10 +22,11 @@
  * Spielepool (Dezember 2026, bei der Sozialassistenz zum Dazuwählen): „Wann war das?“ (Foto am Beamer, Jahr am Regler,
  * gestaltet nach Chronophoto), „Wie geht die Kurve weiter?“ (Kurve am Handy weiterzeichnen, gestaltet nach „You Draw It“)
  * und Team-Tresor (jedes Handy eines Teams zeigt andere Hinweise, nur zusammen ergibt sich der Code; nur im Teamspiel).
- * Dazu vier weitere: Bild-Detektiv (selbst gezeichnete Szene, auf die Stelle mit dem Fehler tippen), Bluffen (Teams erfinden
- * Erklärungen zu einem seltenen Begriff, alle suchen die echte; nur im Teamspiel), „Höher oder tiefer?“ (gestaltet nach
- * The Higher Lower Game, jedes Handy spielt seine eigene Kette) und „Was denkt die Klasse?“ (Meinung geheim, Punkte für
- * die Schätzung, wie viele Ja sagen).
+ * Dazu drei weitere: Bluffen (Teams erfinden Erklärungen zu einem seltenen Begriff, alle suchen die echte; nur im
+ * Teamspiel), „Höher oder tiefer?“ (gestaltet nach The Higher Lower Game, jedes Handy spielt seine eigene Kette) und
+ * „Was denkt die Klasse?“ (Meinung geheim, Punkte für die Schätzung, wie viele Ja sagen). Die Technik für Bild-Detektiv
+ * (auf die Stelle mit dem Fehler tippen) ist da, aber zurzeit ohne Runde: Die Bilder sollen echte Fotos aus dem Internet
+ * sein, keine Zeichnungen.
  *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
  * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
@@ -99,7 +100,7 @@ export type Frage = {
   ausschnitt?: number;            // Wann war das?: so viel vom unteren Rand abschneiden (Bildleiste des Bundesarchivs mit Datum)
   kurve?: Kurve;                  // Wie geht die Kurve weiter?
   tresor?: Tresor;                // Team-Tresor
-  szene?: string;                 // Bild-Detektiv: gezeichnete Szene (public/quiz/szenen.js)
+  szene?: string;                 // Bild-Detektiv: Bild zur Frage (zurzeit ohne Runde)
   ziel?: Ziel;                    // Bild-Detektiv: gesuchte Stelle in Szenen-Einheiten
   begriff?: string;               // Bluffen: der Begriff
   erklaerung?: string;            // Bluffen: die echte Erklärung, so kurz wie die erfundenen
@@ -633,27 +634,8 @@ const RUNDEN_PFLEGE: Runde[] = [
         info: "Jeder einzelne Hinweis war nötig. Ohne auch nur einen davon passen mehrere Codes." },
     ],
   },
-  /* Spielepool, zweiter Teil (Dezember 2026). Bild-Detektiv: eigene Zeichnungen (public/quiz/szenen.js). Höher oder
-     tiefer: Zahlen aus amtlichen Quellen, geprüft am 18.12.2026. Bluffen: Begriffe und Erklärungen nach Duden, Bundestag
-     und Fachliteratur. */
-  {
-    id: "detektiv-p", titel: "Bild-Detektiv", zeichen: "🔍", art: "detektiv", dauer: 25,
-    regel: "In jedem Bild steckt ein Fehler oder eine Gefahr. Tippen Sie am Handy genau auf diese Stelle. Je näher dran, desto mehr Punkte.",
-    fragen: [
-      { text: "Wo lauert in diesem Zimmer eine Sturzgefahr?", szene: "zimmer", ziel: { x: 672, y: 546, b: 108, h: 104 },
-        info: "Die hochgeklappte Ecke des Teppichs. Im Alter lässt das Reaktionsvermögen nach, darum werden Stolperfallen wie abstehende Teppichkanten oder lose Kabel gefährlicher. Also: Teppichkanten festkleben oder lose Teppiche weglassen.",
-        quelle: "AOK, Sturzprophylaxe im Alter; gesund.bund.de, Stürze bei älteren Menschen" },
-      { text: "Was ist hier brandgefährlich?", szene: "advent", ziel: { x: 296, y: 262, b: 84, h: 124 },
-        info: "Die brennende Kerze auf der Fensterbank, direkt am Vorhang. Kerzen gehören nicht in die Nähe von Vorhängen oder Geschenkpapier und dürfen nie unbeaufsichtigt brennen. Unachtsamkeit ist die häufigste Brandursache.",
-        quelle: "Feuerwehr Hannover, Brandgefahren in der Advents- und Weihnachtszeit" },
-      { text: "Woran erkennen Sie, dass diese SMS ein Betrug ist?", szene: "sms", ziel: { x: 326, y: 386, b: 470, h: 60 },
-        info: "Am Link: Er führt nicht zum Paketdienst, sondern zu einer fremden Adresse, die nur ähnlich klingt. Auch der Zeitdruck („innerhalb von 24 Stunden“) ist typisch. Nicht tippen, sondern die Sendung direkt in der App oder auf der Seite des Paketdienstes prüfen.",
-        quelle: "KIT, Forschungsgruppe SECUSO: Betrügerische Nachrichten erkennen; Polizeiliche Kriminalprävention (polizei-beratung.de)" },
-      { text: "Wo verstößt dieser Dienstplan gegen das Arbeitszeitgesetz?", szene: "dienstplan", ziel: { x: 540, y: 220, b: 240, h: 70 },
-        info: "Lena hat am Dienstag Spätdienst bis 22 Uhr und am Mittwoch Frühdienst ab 6 Uhr. Dazwischen liegen nur 8 Stunden. Vorgeschrieben sind 11 Stunden Ruhezeit. In der Pflege darf sie mit Ausgleich auf 10 Stunden sinken, per Tarifvertrag auf 9. Acht Stunden sind zu wenig.",
-        quelle: "Arbeitszeitgesetz, § 5 Abs. 1 und 2, § 7 Abs. 1 Nr. 3" },
-    ],
-  },
+  /* Spielepool, zweiter Teil (Dezember 2026). Höher oder tiefer: Zahlen aus amtlichen Quellen, geprüft am 18.12.2026.
+     Bluffen: Begriffe und Erklärungen nach Duden, Bundestag und Fachliteratur. */
   {
     id: "bluff-p", titel: "Bluffen", zeichen: "🃏", art: "bluff", dauer: 75,
     regel: "Am Beamer steht ein seltener Begriff. Ihr Team erfindet eine Erklärung, die echt klingt, und schreibt sie am Handy auf. Dann stehen alle Erklärungen und die echte am Beamer: Wählen Sie die echte. Punkte gibt es für die richtige Wahl und für jedes Handy, das auf Ihre Erklärung reinfällt.",
@@ -756,8 +738,8 @@ export const SETS: Fragenset[] = [
     runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
     runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p",
-      "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
-    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
+      "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
 ];
 export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
