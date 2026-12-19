@@ -210,6 +210,8 @@ h1, h2, p { margin: 0; }
 .emojifeld { background: var(--flaeche); border-radius: calc(var(--u) * 2); display: grid; place-items: center; font-size: calc(var(--u) * 6.4); letter-spacing: .08em; padding: calc(var(--u) * 2); line-height: 1.3; text-align: center; min-height: calc(var(--u) * 20); }
 .zoomrahmen { background: #FBF7EC; border-radius: calc(var(--u) * 2); overflow: hidden; aspect-ratio: 1; max-height: 100%; justify-self: center; height: min(100%, calc(var(--u) * 30)); }
 .zoomrahmen img { width: 100%; height: 100%; object-fit: contain; display: block; will-change: transform; transition: transform .25s linear; }
+.zoomrahmen.foto { height: auto; max-height: none; background: #15090F; }
+.zoomrahmen.foto img { object-fit: cover; }
 
 /* Echt oder Fake */
 .posts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.2); align-content: center; }
@@ -1117,6 +1119,16 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
 
   /* ---------- Wo bin ich? ---------- */
   var WIKI = ['https://upload.wikimedia.org/wikipedia/commons/thumb/', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/'];
+  /* Zoom-Rätsel: gezeichnetes Bild aus /quiz/bilder oder Foto von Wikimedia Commons. Ein Foto bekommt einen Rahmen im
+     eigenen Seitenverhältnis, damit nichts abgeschnitten wird; x und y zählen dann im ganzen Foto. Klappt der erste
+     Server nicht, holt bindeFotos() das Foto vom zweiten. */
+  function zoomBildHtml(b, aufg) {
+    var stil = 'transform-origin:' + b.x + '% ' + b.y + '%;transform:scale(' + (aufg ? 1 : b.zoom) + ')';
+    if (!b.foto) return '<div class="zoomrahmen"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(b.datei) + '" style="' + stil + '"></div>';
+    var f = b.format || [1, 1], quer = f[0] / f[1];
+    return '<div class="zoomrahmen foto" style="aspect-ratio:' + f[0] + ' / ' + f[1] + ';width:min(100%, calc(var(--u) * ' + (30 * quer).toFixed(2) + '))">' +
+      '<img id="zoombild" alt="" src="' + WIKI[0] + esc(b.foto) + '" data-pfad="' + esc(b.foto) + '" style="' + stil + '"></div>';
+  }
   function fotoHtml(f, klein) {
     if (!f.foto) return '';
     return '<img ' + (klein ? '' : 'id="geofoto" ') + 'alt="" src="' + WIKI[0] + esc(f.foto) + '" data-pfad="' + esc(f.foto) + '">';
@@ -1946,8 +1958,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     else if (f.art === 'schaetzen') inhalt = schaetzHtml(s, aufg);
     else if (f.art === 'geo') inhalt = geoHtml(s, aufg);
     else if (f.emoji) inhalt = '<div class="mitbild"><div class="emojifeld">' + f.emoji + '</div>' + kachelnHtml(s, aufg, true) + '</div>';
-    else if (f.bild) inhalt = '<div class="mitbild"><div class="zoomrahmen"><img id="zoombild" alt="" src="/quiz/bilder/' + encodeURIComponent(f.bild.datei) + '" style="transform-origin:' +
-      f.bild.x + '% ' + f.bild.y + '%;transform:scale(' + (aufg ? 1 : f.bild.zoom) + ')"></div>' + kachelnHtml(s, aufg, true) + '</div>';
+    else if (f.bild) inhalt = '<div class="mitbild">' + zoomBildHtml(f.bild, aufg) + kachelnHtml(s, aufg, true) + '</div>';
     else inhalt = kachelnHtml(s, aufg, false);
     var hinweise = { urteil: 'Am Handy jede Karte prüfen: <b>' + esc((r.urteil || {}).ja || 'Ja') + '</b> oder <b>' + esc((r.urteil || {}).nein || 'Nein') + '</b>?',
       reihenfolge: 'Am Handy der Reihe nach antippen: <b>das Früheste zuerst</b>.',

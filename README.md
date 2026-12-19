@@ -194,6 +194,18 @@ und Politik statt Autogeschichte), Schneeball rollen! (Tipp-Spiel mit `motiv: "s
 statt Werkstatt im Winter und beim Schätzen die Zahl der Pflegebedürftigen statt der Pkw. „Wo bin ich? Teil 2“ ist dort
 zuerst abgewählt (`aus`), dann passt das Quiz in 45 Minuten. Ohne Angabe eines Sets legt die Schnittstelle das KFZ-Quiz an.
 
+Viertes Fragenset „Elektroniker“ (ELT-O, Elektroniker für Energie- und Gebäudetechnik, Oberstufe, Doppelstunde,
+Dezember 2026): 14 Runden vorgewählt, zusammen rund 70 Minuten. Eigene Runden: Stimmt das? (Blitz statt Benzin),
+Schneller als der FI? (Reaktionstest mit dem Vergleich zur Abschaltzeit eines FI), Was ist das? mit echten Fotos
+(Rentier, Hebelklemme, Christbaumkugeln, FI-Schutzschalter), Was kommt zuerst? (Stille Nacht, Dynamo, erster elektrisch
+beleuchteter Weihnachtsbaum, Schuko, Mondlandung, erste SMS), Strom im Advent (FI 30 mA, IP44, Stromkosten einer
+Lichterkette, Wallbox nach NAV, Feiertagszuschlag), Buzzer-Runde mit Fragen zu Strom und Beruf, Wann war das? mit einer
+Elektromonteurin bei Robotron 1979, Bluffen mit Elmsfeuer, Was denkt die Klasse? (Meister, Ausbildungsbetrieb) und beim
+Schätzen die Zahl der Betriebe im E-Handwerk. Fragen aus den Pflege-Runden übernimmt `pflegeFrage()`. Zoom-Rätsel mit
+Foto: `bild.foto` ist der Pfad der 1920er-Vorschau auf Wikimedia Commons, `bild.format` die Größe des Originals. Der
+Rahmen hat das Seitenverhältnis des Fotos, `x` und `y` zählen im ganzen Foto. Der Beamer zeigt 1920 Pixel, die Handys
+höchstens 1280; beide laden die Fotos schon während der Rundenkarte vor, der Bildnachweis steht bei der Auflösung.
+
 Buzzer-Runde (Art `buzzer`, nur im Teamspiel, im Set „Sozialassistenz“, Dezember 2026): wie das Buzzer-Spiel im
 Weihnachtsquiz der FSL13, nur mit Geräten als Buzzer. Jedes Team sitzt in einer Stuhlreihe, gut zwei Meter vor jeder Reihe
 liegt ein Gerät mit `/quiz/<code>/buzzer` (kleiner QR-Code in der Lobby und auf der Rundenkarte). Buzzern darf nur, wer

@@ -81,7 +81,7 @@ export type Paar = { links: string; rechts: string };
 export type Frage = {
   text: string;
   emoji?: string;                 // Emoji-Rätsel, groß am Beamer und am Handy
-  bild?: { datei: string; x: number; y: number; zoom: number }; // Zoom-Rätsel: Bild in public/quiz/bilder, Startpunkt in %
+  bild?: ZoomBild;                // Zoom-Rätsel: gezeichnetes Bild oder Foto, Startpunkt in %
   optionen?: string[];
   richtig?: number;
   wert?: number;                  // Schätzfrage: richtige Zahl
@@ -114,6 +114,10 @@ export type Frage = {
   erklaerung?: string;            // Bluffen: die echte Erklärung, so kurz wie die erfundenen
   kette?: HoeherKette;            // Höher oder tiefer
 };
+/* Zoom-Rätsel: entweder ein gezeichnetes Bild in public/quiz/bilder (datei) oder ein Foto von Wikimedia Commons
+   (foto: Pfad der 1920er-Vorschau wie bei „Wo bin ich?“, format: Breite und Höhe des Originals). x und y sind der
+   Startpunkt des Zooms in Prozent des ganzen Bildes. */
+export type ZoomBild = { datei?: string; foto?: string; format?: [number, number]; x: number; y: number; zoom: number };
 /* Bild-Detektiv: Rechteck um die gesuchte Stelle (Mitte, Breite, Höhe) */
 export type Ziel = { x: number; y: number; b: number; h: number };
 /* Höher oder tiefer: alle Glieder in derselben Einheit; „vergleich“ steht unter den Knöpfen, {name} wird ersetzt */
@@ -768,9 +772,203 @@ const RUNDEN_PFLEGE: Runde[] = [
   },
 ];
 
+/* Elektroniker*innen (ELT-O, Elektroniker für Energie- und Gebäudetechnik, Oberstufe), Dezember 2026. Die
+   Weihnachtsrunden und der Spielepool kommen aus den anderen Sets; neu sind Strom im Advent statt Werkstatt und
+   Pflege, echte Fotos im Zoom-Rätsel, Elektro-Fragen im Zeitstrahl, in der Buzzer-Runde, beim Bluffen und beim
+   Schätzen. Neue Fakten geprüft am 19.12.2026, Quellen stehen bei der Frage. */
+const pflegeFrage = (id: string, i: number): Frage => {
+  const f = RUNDEN_PFLEGE.find((r) => r.id === id)?.fragen[i];
+  if (!f) throw new Error(`Quiz: Frage ${i} der Runde ${id} fehlt.`);
+  return f;
+};
+const RUNDEN_ELT: Runde[] = [
+  {
+    id: "stimmt-e", titel: "Stimmt das?", zeichen: "👍", art: "wahr", dauer: 15,
+    regel: "Tippen Sie: Stimmt oder stimmt nicht. Vorsicht, hier stecken Fallen drin.",
+    fragen: [
+      kfzFrage("stimmt", 0),
+      kfzFrage("stimmt", 1),
+      { text: "Ein Blitz ist heißer als die Oberfläche der Sonne.", optionen: STIMMT, richtig: 0,
+        info: "Stimmt. Ein Blitz erhitzt die Luft auf bis zu 30.000 Grad. Die Oberfläche der Sonne hat nur etwa 5.500 bis 6.000 Grad.",
+        quelle: "Deutscher Wetterdienst, Thema des Tages" },
+      kfzFrage("stimmt", 3),
+      kfzFrage("stimmt", 4),
+      kfzFrage("stimmt", 5),
+    ],
+  },
+  {
+    id: "blitz-e", titel: "Schneller als der FI?", zeichen: "⚡", art: "reaktion", dauer: 35,
+    regel: "Ihr Handy wird rot. Sobald es grün wird: sofort tippen! Zu früh getippt heißt Fehlstart. Drei Versuche, der beste zählt.",
+    fragen: [
+      { text: "Wie schnell reagieren Sie?",
+        info: "Ein FI-Schutzschalter schaltet bei einem Fehlerstrom meist schon nach 20 bis 40 Millisekunden ab. So schnell reagiert kein Mensch. Vergleichen Sie mit Ihrer besten Zeit!",
+        quelle: "Baunetz Wissen: Fehlerstrom-Schutzeinrichtungen" },
+    ],
+  },
+  /* Fotos von Wikimedia Commons, Bildnachweis bei der Auflösung. x und y: Startpunkt des Zooms im Foto */
+  {
+    id: "zoom-e", titel: "Was ist das?", zeichen: "🔍", art: "zoom", dauer: 20,
+    regel: "Das Foto zoomt langsam heraus, am Beamer und am Handy. Wer früh tippt, ist mutig.",
+    fragen: [
+      { text: "Was ist das?",
+        bild: { foto: "a/af/20070818-0001-strolling_reindeer.jpg/1920px-20070818-0001-strolling_reindeer.jpg", format: [2482, 1650], x: 73, y: 38, zoom: 6 },
+        optionen: ["Reh", "Rentier", "Elch", "Ziege"], richtig: 1,
+        info: "Ein Rentier in Lappland im Norden von Schweden.",
+        quelle: "Foto: Alexandre Buisse (Nattfodd), CC BY-SA 3.0, Wikimedia Commons" },
+      { text: "Was ist das?",
+        bild: { foto: "6/61/Wago_221-413_splicing_connector_with_stranded_wire.jpg/1920px-Wago_221-413_splicing_connector_with_stranded_wire.jpg", format: [5263, 3509], x: 47, y: 64, zoom: 6 },
+        optionen: ["Lüsterklemme", "Steckklemme", "Hebelklemme", "Aderendhülse"], richtig: 2,
+        info: "Eine Hebelklemme von Wago (Serie 221): Hebel hoch, Leiter rein, Hebel runter. Daneben liegt eine abisolierte Ader.",
+        quelle: "Foto: Lucasbosch, CC BY-SA 4.0, Wikimedia Commons" },
+      { text: "Was ist das?",
+        bild: { foto: "b/b2/Weihnachtsbaumkugeln_--_2021_--_9190.jpg/1920px-Weihnachtsbaumkugeln_--_2021_--_9190.jpg", format: [6637, 4148], x: 50, y: 58, zoom: 6 },
+        optionen: ["Christbaumkugeln", "Glühbirnen", "Orangen", "Türknäufe"], richtig: 0,
+        info: "Zwei Christbaumkugeln, dahinter leuchtet eine Lichterkette.",
+        quelle: "Foto: Dietmar Rabich, CC BY-SA 4.0, Wikimedia Commons" },
+      { text: "Was ist das?",
+        bild: { foto: "a/af/Moeller_Xpole_PXF-40-4-003-A-2288.jpg/1920px-Moeller_Xpole_PXF-40-4-003-A-2288.jpg", format: [3092, 3092], x: 25, y: 77, zoom: 6 },
+        optionen: ["Leitungsschutzschalter", "Motorschutzschalter", "Zeitschaltuhr", "FI-Schutzschalter"], richtig: 3,
+        info: "Ein vierpoliger FI-Schutzschalter: 40 A Bemessungsstrom und 30 mA Bemessungsfehlerstrom (I∆n = 0,03 A). Mit der Taste T prüft man, ob er auslöst.",
+        quelle: "Foto: Raimond Spekking, CC BY-SA 4.0, Wikimedia Commons" },
+    ],
+  },
+  {
+    id: "zuerst-e", titel: "Was kommt zuerst?", zeichen: "📅", art: "reihenfolge", dauer: 45,
+    regel: "Tippen Sie die Karten am Handy der Reihe nach an: das Früheste zuerst.",
+    fragen: [
+      kfzFrage("zuerst", 0),
+      { text: "Was gab es zuerst?", schritte: [
+          { text: "„Stille Nacht“ wird zum ersten Mal gesungen.", datum: "1818" },
+          { text: "Werner von Siemens entdeckt das dynamoelektrische Prinzip.", datum: "1866" },
+          { text: "Der erste Weihnachtsbaum mit elektrischem Licht leuchtet.", datum: "1882" },
+          { text: "Der Schutzkontakt-Stecker (Schuko) wird erfunden.", datum: "1926" },
+          { text: "Die erste Mondlandung", datum: "1969" },
+          { text: "Die erste SMS der Welt: „Merry Christmas“", datum: "1992" },
+        ],
+        info: "Den ersten elektrisch beleuchteten Weihnachtsbaum hatte 1882 Edward H. Johnson in New York, ein Geschäftspartner von Thomas Edison: 80 Glühlampen in Weiß, Rot und Blau, und der Baum drehte sich sogar.",
+        quelle: "Salzburger Nachrichten; Siemens Historical Institute; Guinness World Records; Deutsches Patent- und Markenamt; Vodafone" },
+    ],
+  },
+  {
+    id: "elektro", titel: "Strom im Advent", zeichen: "🔌", art: "wahl", dauer: 25,
+    regel: "Jetzt sind Sie die Profis. Aber Vorsicht: Die falschen Antworten klingen richtig.",
+    fragen: [
+      { text: "Steckdosen bis 32 A, die Laien benutzen, brauchen einen FI-Schutzschalter. Wie groß darf sein Bemessungsfehlerstrom höchstens sein?",
+        optionen: ["10 mA", "30 mA", "100 mA", "300 mA"], richtig: 1,
+        info: "Höchstens 30 mA, das ist der zusätzliche Schutz. Seit der Ausgabe 2018 gilt er für Steckdosen bis 32 A statt bis 20 A, in Wohnungen auch für alle Beleuchtungsstromkreise.",
+        quelle: "DIN VDE 0100-410 (VDE 0100-410):2018-10, Abschnitte 411.3.3 und 411.3.4; DKE, Erläuterungen" },
+      { text: "Die Lichterkette soll draußen ans Carport. Welche Schutzart braucht sie mindestens?",
+        optionen: ["IP20", "IP44", "IP65", "IP68"], richtig: 1,
+        info: "IP44: geschützt gegen Fremdkörper ab 1 Millimeter und gegen Spritzwasser. Lichterketten mit dem Haus-Symbol dürfen nur drinnen hängen.",
+        quelle: "VDE: Weihnachtsbeleuchtung (Verbraucherschutz); DIN EN 60529" },
+      { text: "Eine LED-Lichterkette hat 5 Watt. Sie leuchtet im Advent 30 Tage lang 6 Stunden am Tag. Was kostet der Strom bei 37 Cent pro Kilowattstunde?",
+        optionen: ["Etwa 3 Cent", "Etwa 33 Cent", "Etwa 3,30 Euro", "Etwa 33 Euro"], richtig: 1,
+        info: "5 W mal 180 Stunden sind 900 Wh, also 0,9 kWh. 0,9 mal 37 Cent sind gut 33 Cent. 37 Cent pro Kilowattstunde zahlen Haushalte 2026 im Schnitt.",
+        quelle: "BDEW-Strompreisanalyse 2026" },
+      { text: "Ein Kunde möchte seine neue Wallbox selbst anschließen. Wer darf das laut Gesetz?",
+        optionen: ["Jeder, der vorher die Sicherung ausschaltet", "Jede Elektrofachkraft, auch privat", "Ein Betrieb im Installateurverzeichnis des Netzbetreibers", "Nur der Hersteller der Wallbox"],
+        richtig: 2,
+        info: "Arbeiten an der Elektroanlage dürfen außer dem Netzbetreiber nur Betriebe machen, die in einem Installateurverzeichnis eingetragen sind. Jede Wallbox muss außerdem vor der Inbetriebnahme beim Netzbetreiber angemeldet werden.",
+        quelle: "Niederspannungsanschlussverordnung (NAV), § 13 Abs. 2 und § 19 Abs. 2; Bundesnetzagentur" },
+      { text: "Notdienst an Heiligabend um 16 Uhr: Bis zu wie viel Prozent Zuschlag auf den Stundenlohn bleiben steuerfrei?",
+        optionen: ["25 Prozent", "50 Prozent", "125 Prozent", "150 Prozent"], richtig: 3,
+        info: "150 Prozent: am 24. Dezember ab 14 Uhr, am 25. und 26. Dezember und am 1. Mai. Bei 20 Euro Stundenlohn sind das bis zu 30 Euro Zuschlag pro Stunde ohne Lohnsteuer.",
+        quelle: "EStG, § 3b Abs. 1 Nr. 4" },
+    ],
+  },
+  {
+    id: "schaetzen-e", titel: "Finale: Schätzen", zeichen: "🎯", art: "schaetzen", dauer: 30,
+    regel: "Tippen Sie eine Zahl ein. Wer am nächsten dran ist, bekommt 15 Punkte.",
+    fragen: [
+      { text: "Wie viele Betriebe gibt es im Elektrohandwerk in Deutschland?", wert: 49113, einheit: "Betriebe", min: 0, max: 200000,
+        info: "49.113 Betriebe im Jahr 2025, ein halbes Prozent mehr als im Jahr davor. Dort arbeiten rund 451.000 Menschen sozialversicherungspflichtig.",
+        quelle: "ZVEH, Branchenkennzahlen 2025 (Deutsches Handwerksblatt)" },
+      kfzFrage("schaetzen", 1),
+      kfzFrage("schaetzen", 2),
+    ],
+  },
+  /* Buzzer-Runde wie bei der Sozialassistenz, die Pflege-Fragen sind durch Fragen zu Strom und Beruf ersetzt */
+  {
+    id: "buzzer-e", titel: "Buzzer-Runde", zeichen: "🛎️", art: "buzzer", dauer: 15,
+    regel: "Jedes Team sitzt in einer Reihe. Buzzern darf nur, wer ganz vorne sitzt. Nach jeder Frage: Wer vorne saß, geht nach hinten.",
+    fragen: [
+      { text: "Wie viel Volt liegen an einer normalen Steckdose in Deutschland an?", antwort: "230 Volt",
+        kat: "Strom und Beruf", team: false,
+        info: "230 Volt bei 50 Hertz. Früher waren es 220 Volt. Heute darf die Spannung um bis zu 10 Prozent nach oben oder unten abweichen.",
+        quelle: "NAV, § 7; DIN EN 60038 (VDE 0175-1)" },
+      pflegeFrage("buzzer-p", 1),
+      pflegeFrage("buzzer-p", 2),
+      pflegeFrage("buzzer-p", 3),
+      pflegeFrage("buzzer-p", 4),
+      { text: "Wofür steht die Abkürzung VDE?", antwort: "Verband der Elektrotechnik Elektronik Informationstechnik (früher: Verband Deutscher Elektrotechniker)",
+        kat: "Strom und Beruf", team: true,
+        info: "Gegründet wurde der VDE 1893 als Verband Deutscher Elektrotechniker. Seit 1998 heißt er Verband der Elektrotechnik Elektronik Informationstechnik.",
+        quelle: "VDE: Geschichte" },
+      pflegeFrage("buzzer-p", 6),
+      pflegeFrage("buzzer-p", 7),
+      { text: "Welche Farbe hat der Schutzleiter?", antwort: "Grün-gelb",
+        kat: "Strom und Beruf", team: false,
+        info: "Grün-gelb ist für den Schutzleiter reserviert. Bis 1965 war der Schutzleiter in Deutschland noch rot.",
+        quelle: "DIN EN 60445 (VDE 0197); Bosch: Stromkabel-Farben" },
+      pflegeFrage("buzzer-p", 9),
+      pflegeFrage("buzzer-p", 10),
+      pflegeFrage("buzzer-p", 11),
+    ],
+  },
+  {
+    id: "jahr-e", titel: "Wann war das?", zeichen: "📷", art: "jahr", dauer: 25,
+    regel: "Schauen Sie sich das Foto am Beamer genau an. Stellen Sie am Handy das Jahr ein, in dem es aufgenommen wurde. Je näher dran, desto mehr Punkte.",
+    fragen: [
+      pflegeFrage("jahr-p", 0),
+      pflegeFrage("jahr-p", 1),
+      pflegeFrage("jahr-p", 2),
+      { text: "In welchem Jahr wurde dieses Foto aufgenommen?", jahr: 1979, format: [800, 591], ausschnitt: 0.112,
+        foto: "e/ef/Bundesarchiv_Bild_183-U0130-019%2C_VEB_Robotron_Elektronik_Dresden%2C_Computer_EC_2640.jpg",
+        info: "Die Elektromonteurin Regine Hahn verdrahtet im Januar 1979 beim VEB Robotron-Elektronik in Dresden Paneele für die Zentraleinheit eines Rechners. Woran man es erkennt: Schwarz-Weiß-Foto, Frisur und Kleidung der 1970er Jahre, Computer mit Verdrahtung von Hand.",
+        quelle: "Foto: Bundesarchiv, Bild 183-U0130-019 / Ulrich Häßler, CC BY-SA 3.0 DE, Wikimedia Commons" },
+      pflegeFrage("jahr-p", 4),
+    ],
+  },
+  {
+    id: "bluff-e", titel: "Bluffen", zeichen: "🃏", art: "bluff", dauer: 75,
+    regel: "Am Beamer steht ein seltener Begriff. Ihr Team erfindet eine Erklärung, die echt klingt, und schreibt sie am Handy auf. Dann stehen alle Erklärungen und die echte am Beamer: Wählen Sie die echte. Punkte gibt es für die richtige Wahl und für jedes Handy, das auf Ihre Erklärung reinfällt.",
+    fragen: [
+      pflegeFrage("bluff-p", 0),
+      { text: "Was ist ein Elmsfeuer?", begriff: "Elmsfeuer",
+        erklaerung: "Ein Leuchten an Masten, Turmspitzen oder Blitzableitern bei Gewitter, ausgelöst durch elektrische Entladungen.",
+        info: "Bei Gewitter ist das elektrische Feld so stark, dass es an Spitzen zu kleinen Entladungen kommt, die bläulich leuchten. Der Name kommt vom heiligen Erasmus, italienisch Elmo, dem Schutzpatron der Seeleute.",
+        quelle: "Duden; Spektrum der Wissenschaft, Lexikon der Geographie" },
+      pflegeFrage("bluff-p", 2),
+    ],
+  },
+  {
+    id: "hoeher-e", titel: "Höher oder tiefer?", zeichen: "↕️", art: "hoeher", dauer: 60,
+    regel: "Oben steht eine Zahl, unten nicht. Tippen Sie: mehr oder weniger? Richtig: Es geht weiter. Falsch: Ihre Serie ist vorbei. Jedes Handy spielt für sich, 8 richtige am Stück bringen volle 10 Punkte.",
+    fragen: [
+      { ...pflegeFrage("hoeher-p", 0),
+        info: "Gezählt ist der Median in Vollzeit: Die Hälfte verdient mehr, die Hälfte weniger. Elektroniker*innen liegen bei 3.935 Euro brutto im Monat." },
+      pflegeFrage("hoeher-p", 1),
+      pflegeFrage("hoeher-p", 2),
+    ],
+  },
+  {
+    id: "meinung-e", titel: "Was denkt die Klasse?", zeichen: "🗳️", art: "meinung", dauer: 30,
+    regel: "Erst sagen Sie Ihre Meinung: Ja oder Nein. Das sieht niemand, am Beamer steht nur das Ergebnis. Dann schätzen Sie, wie viel Prozent der Klasse Ja sagen. Punkte gibt es nur für die Schätzung.",
+    fragen: [
+      pflegeFrage("meinung-p", 0),
+      { text: "Nach der Gesellenprüfung möchte ich meinen Meister machen.",
+        info: "Das Elektrotechniker-Handwerk ist zulassungspflichtig. Wer einen eigenen Betrieb gründen will, braucht dafür in der Regel den Meisterbrief.",
+        quelle: "Handwerksordnung, Anlage A Nr. 25" },
+      pflegeFrage("meinung-p", 2),
+      { text: "Nach der Ausbildung möchte ich in meinem Ausbildungsbetrieb bleiben." },
+    ],
+  },
+];
+
 /* Fragensets: Die Lehrkraft wählt beim Anlegen die Klasse. „aus“ sind Runden, die zuerst abgewählt sind
    (mit allen zwölf Runden dauert das Quiz rund 50 Minuten). Die Buzzer-Runde gibt es nur im Teamspiel; bei der
-   Sozialassistenz sind dafür einige Runden und der ganze Spielepool zuerst abgewählt, damit alles in 45 Minuten passt. */
+   Sozialassistenz sind dafür einige Runden und der ganze Spielepool zuerst abgewählt, damit alles in 45 Minuten passt.
+   Die Elektroniker haben eine Doppelstunde: Vorgewählt sind 14 Runden mit rund 70 Minuten Spielzeit. */
 type Fragenset = { id: string; name: string; info: string; runden: string[]; aus?: string[] };
 export const SETS: Fragenset[] = [
   { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
@@ -785,13 +983,12 @@ export const SETS: Fragenset[] = [
       "detektiv-p", "formen-f", "zuerst-p", "praktikum-f", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2", "rad-f", "schaetzen-p"],
     // „Welcher Fehler ist das?“ nur für Klassen, die die Beobachtungsfehler schon hatten (die FOS 11C noch nicht, Dez 2026)
     aus: ["stimmt-p", "fehler-f", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2"] },
+  { id: "elt", name: "Elektroniker", info: "Strom und Elektrohandwerk",
+    runden: ["stimmt-e", "geo", "blitz-e", "echt", "lied", "zoom-e", "buzzer-e", "gruesse", "zuerst-e", "schnee", "elektro", "jahr-e", "kurve-p", "tresor-p",
+      "detektiv-p", "bluff-e", "hoeher-e", "meinung-e", "geo2", "schaetzen-e"],
+    aus: ["lied", "gruesse", "kurve-p", "tresor-p", "detektiv-p", "geo2"] },
 ];
-/* Fragen aus den Runden der Sozialassistenz wiederverwenden (gleiche Quellen) */
-const pflegeFrage = (id: string, i: number): Frage => {
-  const f = RUNDEN_PFLEGE.find((r) => r.id === id)?.fragen[i];
-  if (!f) throw new Error(`Quiz: Frage ${i} der Runde ${id} fehlt.`);
-  return f;
-};
+/* Fragen aus den Runden der Sozialassistenz wiederverwenden (gleiche Quellen): pflegeFrage() steht bei den Elektronikern */
 const KAMERA = { ja: "Kamera", nein: "Kopf" };
 const OKAY = { ja: "Okay", nein: "Tabu" };
 const ROLLE_ERWARTUNG = ["Muss-Erwartung", "Soll-Erwartung", "Kann-Erwartung", "Keine Erwartung"];
@@ -1101,7 +1298,7 @@ const RAD_KFZ: Runde = {
   ],
 };
 
-export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE, ...RUNDEN_FOS, RAD_KFZ, RAD_PFLEGE, RAD_FOS];
+export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE, ...RUNDEN_FOS, ...RUNDEN_ELT, RAD_KFZ, RAD_PFLEGE, RAD_FOS];
 // Beim Start: Jedes Glücksrad hat für jedes Feld Aufgaben, Quizfragen haben eine Antwort, kein Begriff doppelt
 for (const r of RUNDEN) {
   if (r.art !== "rad") continue;
@@ -2013,10 +2210,15 @@ function rundeOeffentlich(s: Spiel) {
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
     zeichen: rd.zeichen, fragen: fragenZahl(s, rd), dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
     motiv: rd.motiv ?? null, nurTeams: nurTeams(rd), paarWorte: rd.paarWorte ?? null,
-    // Bild-Detektiv: Die Fotos laden Beamer und Handys schon während der Rundenkarte vor
-    bilder: rd.art === "detektiv" ? rd.fragen.map((f) => f.foto).filter((x): x is string => !!x) : null,
+    // Bild-Detektiv und Zoom-Rätsel mit Fotos: Die Fotos laden Beamer und Handys schon während der Rundenkarte vor
+    bilder: rundenFotos(rd),
     felder: rd.art === "rad" ? RAD.felder : null, radPunkte: rd.art === "rad" ? RAD.punkte : null,
     radReihe: rd.art === "rad" ? (s.radReihe?.length ? s.radReihe : s.teams) : null };
+}
+function rundenFotos(rd: Runde): string[] | null {
+  const fotos = rd.art === "detektiv" ? rd.fragen.map((f) => f.foto) : rd.art === "zoom" ? rd.fragen.map((f) => f.bild?.foto) : [];
+  const liste = fotos.filter((x): x is string => !!x);
+  return liste.length ? liste : null;
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
