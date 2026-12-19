@@ -510,9 +510,15 @@ body.thema-kurve .zeile.p1 .platz { background: #FF9900; }
 .trang .av { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); font-size: calc(var(--u) * 1.1); background: rgba(255, 255, 255, .55); }
 .trang .leer { background: var(--flaeche); color: var(--leise); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); }
 
-/* ---------- Bild-Detektiv (zurzeit ohne Runde, die Bilder sollen echte Fotos werden): Scheinwerfer auf die gesuchte Stelle ---------- */
-.dbild { height: 100%; min-height: 0; display: grid; }
-.dbild svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 calc(var(--u) * .5) calc(var(--u) * 1.2) rgba(0, 0, 0, .35)); font-family: "DM Sans Q", system-ui, sans-serif; }
+/* ---------- Bild-Detektiv: echtes Foto (oder sein Ausschnitt), darüber eine Ebene für Tipps und Scheinwerfer ---------- */
+.dfrage .finhalt { align-content: stretch; }
+.dbild { height: 100%; min-height: 0; display: grid; place-items: center; }
+.dkasten { position: relative; overflow: hidden; border-radius: calc(var(--u) * 1.1); background: linear-gradient(205deg, #1D1F23, #17191C);
+  box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.2) rgba(0, 0, 0, .35); }
+.dkasten img { position: absolute; display: block; max-width: none; height: auto; }
+.dkasten svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dkasten .laedt { position: absolute; inset: 0; display: grid; place-items: center; font-family: "Bungee Q"; font-size: calc(var(--u) * 2); color: rgba(236, 236, 236, .45);
+  text-transform: uppercase; text-align: center; padding: 1em; }
 .dloes { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 28); gap: calc(var(--u) * 2.4); height: 100%; min-height: 0; }
 .dloes .kbeste { align-content: center; }
 .dloes .kbeste .zeile { grid-template-columns: calc(var(--u) * 2.6) auto minmax(0, 1fr) auto; }
@@ -700,7 +706,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
         if (r.art === 'tresor') return r.fragen + ' Tresore, Rätsel im Team, nur in Teams';
         if (r.art === 'jahr') return r.fragen + ' Fotos, Jahr am Regler schätzen';
         if (r.art === 'kurve') return r.fragen + ' Kurven am Handy weiterzeichnen';
-        if (r.art === 'detektiv') return r.fragen + ' Bilder, Fehler finden und antippen';
+        if (r.art === 'detektiv') return r.fragen + ' Fotos, die gesuchte Stelle antippen';
         if (r.art === 'bluff') return r.fragen + ' Begriffe, Erklärungen erfinden, nur in Teams';
         if (r.art === 'hoeher') return r.fragen + ' Ketten, mehr oder weniger?';
         if (r.art === 'meinung') return r.fragen + ' Aussagen, Klasse einschätzen';
@@ -847,7 +853,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       : r.art === 'geo' ? r.fragen + ' Fotos aus aller Welt, je ' + r.dauer + ' Sekunden'
       : r.art === 'jahr' ? r.fragen + ' Fotos, je ' + r.dauer + ' Sekunden'
       : r.art === 'kurve' ? r.fragen + ' Kurven, je ' + r.dauer + ' Sekunden zum Zeichnen'
-      : r.art === 'detektiv' ? r.fragen + ' Bilder, je ' + r.dauer + ' Sekunden'
+      : r.art === 'detektiv' ? r.fragen + ' Fotos, je ' + r.dauer + ' Sekunden'
       : r.art === 'bluff' ? r.fragen + ' Begriffe, je ' + r.dauer + ' Sekunden zum Schreiben, dann wird gewählt. Nur in Teams'
       : r.art === 'hoeher' ? r.fragen + ' Ketten, je ' + r.dauer + ' Sekunden, jedes Handy spielt für sich'
       : r.art === 'meinung' ? r.fragen + ' Aussagen, je ' + r.dauer + ' Sekunden. Ihre Meinung bleibt geheim'
@@ -1354,33 +1360,67 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
   }
 
   /* ---------- Bild-Detektiv ---------- */
-  function szeneSvg(name, extra) {
-    var sz = (window.QUIZ_SZENEN || {})[name] || '<rect width="1000" height="625" fill="#43223A"/><text x="500" y="320" text-anchor="middle" font-size="40" fill="#F6F0DC">Das Bild lädt nicht.</text>';
-    return '<svg viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bild zur Frage"><defs><clipPath id="dclip"><rect width="1000" height="625" rx="22"/></clipPath></defs>' +
-      '<g clip-path="url(#dclip)">' + sz + '</g>' + (extra || '') + '</svg>';
+  // Das Foto kommt direkt von Wikimedia; ein Ausschnitt entsteht durch Verschieben des Bilds im Kasten.
+  // Darüber liegt eine SVG-Ebene: 1000 Einheiten breit, so hoch wie der Ausschnitt (f.hoehe).
+  function detektivBild(f, extra) {
+    var z = f.zuschnitt || [0, 0, 1, 1], H = f.hoehe || 625, bw = z[2] - z[0], bh = z[3] - z[1];
+    var stil = 'width:' + (100 / bw).toFixed(3) + '%;left:' + (-z[0] / bw * 100).toFixed(3) + '%;top:' + (-z[1] / bh * 100).toFixed(3) + '%';
+    return '<div class="dkasten" data-ar="' + (1000 / H).toFixed(4) + '"><div class="laedt">Foto lädt</div>' +
+      (f.foto ? '<img alt="" src="' + esc(fotoAdresse(f.foto)) + '" data-dpfad="' + esc(f.foto) + '" style="' + stil + '">' : '') +
+      '<svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + (extra || '') + '</svg></div>';
   }
-  function detektivPunkte(d) { return d <= 0 ? 10 : Math.max(0, Math.round(10 * (1 - d / 180))); }
+  /* Der Kasten füllt den Platz, so groß es das Seitenverhältnis erlaubt */
+  function passeDetektiv() {
+    [].forEach.call(document.querySelectorAll('.dbild'), function (box) {
+      var k = box.querySelector('.dkasten'); if (!k) return;
+      var ar = Number(k.dataset.ar) || 1.6, W = box.clientWidth, H = box.clientHeight, w = W, h = W / ar;
+      if (h > H) { h = H; w = H * ar; }
+      k.style.width = Math.floor(w) + 'px'; k.style.height = Math.floor(h) + 'px';
+    });
+  }
+  addEventListener('resize', passeDetektiv);
+  function bindeDetektiv() {
+    [].forEach.call(mitte.querySelectorAll('img[data-dpfad]'), function (img) {
+      var l = img.parentNode.querySelector('.laedt');
+      var weg = function () { if (l) l.remove(); };
+      if (img.complete && img.naturalWidth) weg();
+      img.addEventListener('load', weg);
+      img.addEventListener('error', function () {
+        // Erst der zweite Server von Wikimedia, dann ein Hinweis
+        if (img.src.indexOf(WIKI[0]) === 0) { img.src = WIKI[1] + img.dataset.dpfad; return; }
+        if (l) l.textContent = 'Das Foto lädt nicht. Mit „Runde überspringen“ geht es weiter.';
+      });
+    });
+    passeDetektiv();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeDetektiv);
+  }
+  /* Fotos der Runde schon während der Rundenkarte laden */
+  var vorgeladen = {};
+  function ladeVor(liste) {
+    (liste || []).forEach(function (p) { if (vorgeladen[p]) return; var im = new Image(); im.src = fotoAdresse(p); vorgeladen[p] = im; });
+  }
+  function detektivPunkte(d, grenze) { return d <= 0 ? 10 : Math.max(0, Math.round(10 * (1 - d / (grenze || 180)))); }
   function detektivAnsicht(s) {
-    var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung', e = s.ergebnis || {};
-    var kopf = '<div class="fkopf"><div class="fort">' + esc(r.titel) + '<span>Bild ' + f.nr + ' von ' + f.von + '</span></div><h2 class="ftext">' + esc(f.text) + '</h2></div>';
+    var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung', e = s.ergebnis || {}, H = f.hoehe || 625;
+    var kopf = '<div class="fkopf"><div class="fort">' + esc(r.titel) + '<span>Foto ' + f.nr + ' von ' + f.von + '</span></div><h2 class="ftext">' + esc(f.text) + '</h2></div>';
     if (!aufg) {
-      return '<section class="frage dfrage">' + kopf + ringHtml() + '<div class="finhalt"><div class="dbild">' + szeneSvg(f.szene) + '</div></div>' +
-        '<p class="handyhinweis">Am Handy <b>genau auf die Stelle</b> im Bild tippen.</p></section>';
+      return '<section class="frage dfrage">' + kopf + ringHtml() + '<div class="finhalt"><div class="dbild">' + detektivBild(f) + '</div></div>' +
+        '<p class="handyhinweis">Am Handy <b>genau auf die Stelle</b> im Foto tippen.</p></section>';
     }
     var farbe = {}; s.liste.forEach(function (z) { farbe[z.id] = z.c; });
     var zl = f.ziel || { x: -100, y: -100, b: 0, h: 0 }, x0 = zl.x - zl.b / 2, y0 = zl.y - zl.h / 2;
-    var loch = 'M0 0H1000V625H0Z M' + x0 + ' ' + y0 + 'v' + zl.h + 'h' + zl.b + 'v' + (-zl.h) + 'Z';
+    var loch = 'M0 0H1000V' + H + 'H0Z M' + x0 + ' ' + y0 + 'v' + zl.h + 'h' + zl.b + 'v' + (-zl.h) + 'Z';
     var taps = (e.taps || []).map(function (t, i) {
       return '<circle class="dtipp" style="--v:' + (0.35 + Math.min(i, 40) * 0.025).toFixed(3) + 's" cx="' + t[1] + '" cy="' + t[2] + '" r="14" fill="' + esc(farbe[t[0]] || '#F6F0DC') + '" stroke="#22101C" stroke-width="4"/>';
     }).join('');
-    var extra = '<path class="dschatten" d="' + loch + '" fill="rgba(20, 8, 16, .55)" fill-rule="evenodd"/>' + taps +
+    var extra = '<path class="dschatten" d="' + loch + '" fill="rgba(20, 8, 16, .6)" fill-rule="evenodd"/>' + taps +
       '<rect class="dpuls" x="' + x0 + '" y="' + y0 + '" width="' + zl.b + '" height="' + zl.h + '" rx="14"/><rect class="dziel" x="' + x0 + '" y="' + y0 + '" width="' + zl.b + '" height="' + zl.h + '" rx="14"/>';
     var beste = (s.bestwerte || []).slice(0, 5).map(function (x, i) {
       return '<div class="zeile' + (i < 3 ? ' p' + (i + 1) : '') + '" style="--i:' + i + '"><span class="platz">' + (i + 1) + '</span>' + av(x) + '<span class="nm">' + esc(x.name) + '</span>' +
-        '<span class="pk">+' + detektivPunkte(x.wert) + '</span></div>';
+        '<span class="pk">+' + detektivPunkte(x.wert, f.grenze) + '</span></div>';
     }).join('');
     return '<section class="frage dfrage aufgeloest">' + kopf + bilanzHtml((e.treffer || 0) + ' von ' + (e.antworten || 0), 'haben die Stelle getroffen') +
-      '<div class="finhalt"><div class="dloes"><div class="dbild">' + szeneSvg(f.szene, extra) + '</div><div class="kbeste"><h3>Am nächsten dran</h3>' + (beste || '<p class="leer">Niemand hat getippt.</p>') + '</div></div></div>' +
+      '<div class="finhalt"><div class="dloes"><div class="dbild">' + detektivBild(f, extra) + '</div><div class="kbeste"><h3>Am nächsten dran</h3>' + (beste || '<p class="leer">Niemand hat getippt.</p>') + '</div></div></div>' +
       infoHtml(f) + '</section>';
   }
 
@@ -1765,6 +1805,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       return;
     }
     bluffLive(s); hoeherLive(s);
+    if (s.runde && s.runde.bilder) ladeVor(s.runde.bilder);
     if (ansicht === letzteAnsicht) return;
     var vorher = letzteAnsicht; letzteAnsicht = ansicht;
     if (s.phase === 'runde') mitte.innerHTML = rundenkarte(s);
@@ -1774,6 +1815,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       if (s.phase === 'aufloesung' && s.frage.art === 'geo') zeichneGeoKarte(s);
       bindeFotos();
       if (s.frage.art === 'jahr') bindeChronoFotos();
+      if (s.frage.art === 'detektiv') bindeDetektiv();
       if (s.frage.art === 'kurve') passeKurve();
       bluffLive(s); hoeherLive(s);
       if (s.phase === 'aufloesung' && s.frage.bild) { var img = document.getElementById('zoombild'); if (img) img.style.transform = 'scale(1)'; }

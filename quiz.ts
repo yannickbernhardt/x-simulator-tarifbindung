@@ -24,9 +24,8 @@
  * und Team-Tresor (jedes Handy eines Teams zeigt andere Hinweise, nur zusammen ergibt sich der Code; nur im Teamspiel).
  * Dazu drei weitere: Bluffen (Teams erfinden Erklärungen zu einem seltenen Begriff, alle suchen die echte; nur im
  * Teamspiel), „Höher oder tiefer?“ (gestaltet nach The Higher Lower Game, jedes Handy spielt seine eigene Kette) und
- * „Was denkt die Klasse?“ (Meinung geheim, Punkte für die Schätzung, wie viele Ja sagen). Die Technik für Bild-Detektiv
- * (auf die Stelle mit dem Fehler tippen) ist da, aber zurzeit ohne Runde: Die Bilder sollen echte Fotos aus dem Internet
- * sein, keine Zeichnungen.
+ * „Was denkt die Klasse?“ (Meinung geheim, Punkte für die Schätzung, wie viele Ja sagen) und Bild-Detektiv (auf echten
+ * Fotos von Wikimedia Commons die gesuchte Stelle antippen; das Foto zeigen Beamer und Handys).
  *
  * Speichern: Das Spiel (Phase, Punkte) ist ein KV-Eintrag, jede Antwort und jedes Ergebnis ein eigener. Zwei
  * Versionszähler (Spieler, Antworten) und kurze Zwischenspeicher je Instanz halten die Zahl der Lesezugriffe klein,
@@ -55,12 +54,13 @@ const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 
 const JAHR = { von: 1900, bis: 2025, grenze: 30, kurve: 1.3 };
 const KURVE = { grenze: 0.25, maxLinien: 80 };
 const TRESOR = { sperre: 5000, punkte: [10, 8, 6, 5, 4, 3] };
-/* Bild-Detektiv: Szenen 1000 × 625 Einheiten. Wer im Zielfeld tippt, bekommt 10 Punkte, daneben weniger, ab 180
-   Einheiten Abstand keine mehr. Bluffen: 6 Punkte, wenn alle im Team die echte Erklärung finden, dazu 2 Punkte für jedes
+/* Bild-Detektiv: Das Foto (oder sein Ausschnitt) ist 1000 Einheiten breit, die Höhe folgt aus dem Seitenverhältnis.
+   Wer im Zielfeld tippt, bekommt 10 Punkte, daneben weniger, ab 180 Einheiten Abstand (oder der Grenze der Frage)
+   keine mehr. Bluffen: 6 Punkte, wenn alle im Team die echte Erklärung finden, dazu 2 Punkte für jedes
    Handy aus einem anderen Team, das auf die eigene Erklärung reinfällt (höchstens 4). Höher oder tiefer: 10 Punkte ab
    8 richtigen am Stück. Was denkt die Klasse?: Wer den Ja-Anteil genau schätzt, bekommt 10 Punkte, ab 40 Prozentpunkten
    daneben keine mehr. */
-const DETEKTIV = { b: 1000, h: 625, grenze: 180 };
+const DETEKTIV = { b: 1000, grenze: 180 };
 const BLUFF = { waehlen: 35, min: 3, max: 120, erkannt: 6, proStimme: 2, maxStimmen: 4 };
 const HOEHER = { ziel: 8 };
 const MEINUNG = { grenze: 40 };
@@ -84,7 +84,7 @@ export type Frage = {
   karten?: Karte[];               // Urteil-Spiel: Karten nacheinander beurteilen
   schritte?: Schritt[];           // Zeitstrahl in richtiger Reihenfolge; die Handys bekommen die Karten gemischt
   paare?: Paar[];                 // Paare-Spiel: rechte Seite wird gemischt
-  foto?: string;                  // Wo bin ich?: Pfad des Fotos auf Wikimedia Commons (nur der Beamer zeigt es)
+  foto?: string;                  // Wo bin ich?, Wann war das?, Bild-Detektiv: Pfad des Fotos auf Wikimedia Commons
   ort?: string;                   // Wo bin ich?: Ort für die Auflösung
   lat?: number;
   lon?: number;
@@ -96,12 +96,13 @@ export type Frage = {
   kat?: string;                   // Buzzer: Kategorie
   team?: boolean;                 // Buzzer: Teamfrage (5 Sekunden flüstern) statt Solofrage
   jahr?: number;                  // Wann war das?: Jahr der Aufnahme (Foto wie bei „Wo bin ich?“ nur am Beamer)
-  format?: [number, number];      // Wann war das?: Breite und Höhe des Fotos in Pixeln
+  format?: [number, number];      // Wann war das?, Bild-Detektiv: Breite und Höhe des Fotos in Pixeln
   ausschnitt?: number;            // Wann war das?: so viel vom unteren Rand abschneiden (Bildleiste des Bundesarchivs mit Datum)
   kurve?: Kurve;                  // Wie geht die Kurve weiter?
   tresor?: Tresor;                // Team-Tresor
-  szene?: string;                 // Bild-Detektiv: Bild zur Frage (zurzeit ohne Runde)
-  ziel?: Ziel;                    // Bild-Detektiv: gesuchte Stelle in Szenen-Einheiten
+  zuschnitt?: [number, number, number, number]; // Bild-Detektiv: Ausschnitt (links, oben, rechts, unten als Anteil 0 bis 1)
+  ziel?: Ziel;                    // Bild-Detektiv: gesuchte Stelle in Einheiten des Ausschnitts (1000 breit)
+  grenze?: number;                // Bild-Detektiv: ab diesem Abstand keine Punkte mehr (sonst 180)
   begriff?: string;               // Bluffen: der Begriff
   erklaerung?: string;            // Bluffen: die echte Erklärung, so kurz wie die erfundenen
   kette?: HoeherKette;            // Höher oder tiefer
@@ -634,6 +635,34 @@ const RUNDEN_PFLEGE: Runde[] = [
         info: "Jeder einzelne Hinweis war nötig. Ohne auch nur einen davon passen mehrere Codes." },
     ],
   },
+  /* Bild-Detektiv mit echten Fotos von Wikimedia Commons (Lizenzen geprüft am 19.12.2026). Ziel und Ausschnitt in
+     Einheiten: Breite 1000, Höhe nach Seitenverhältnis des Ausschnitts. */
+  {
+    id: "detektiv-p", titel: "Bild-Detektiv", zeichen: "🔍", art: "detektiv", dauer: 30,
+    regel: "Auf jedem Foto gibt es etwas zu finden: eine Gefahr oder ein wichtiges Detail. Tippen Sie am Handy genau auf die Stelle. Je näher dran, desto mehr Punkte.",
+    fragen: [
+      { text: "Spaziergang mit Rollator: Wo droht hier am ehesten ein Sturz?", format: [3958, 2968], zuschnitt: [0.24, 0.12, 1, 0.83],
+        foto: "9/96/Stolperfalle_B%C3%BCrgersteig_in_Kiel.jpg/1920px-Stolperfalle_B%C3%BCrgersteig_in_Kiel.jpg",
+        ziel: { x: 579, y: 417.5, b: 362, h: 153 },
+        info: "Am Schachtdeckel: Er liegt schief und nicht bündig mit den Platten, ringsum klaffen Lücken. Wer mit Rollator oder unsicher geht, bleibt an solchen Kanten leicht hängen. Schäden am Gehweg kann man der Stadt melden.",
+        quelle: "Foto: Michael Brandtner, CC BY 4.0, Wikimedia Commons (Gehweg in Kiel, 2025)" },
+      { text: "Was wäre hier bei einem Brand gefährlich?", format: [4000, 2256],
+        foto: "8/82/Blocked_exit_in_Songjiang%2C_Shanghai_16_Feb_2026.jpg/1920px-Blocked_exit_in_Songjiang%2C_Shanghai_16_Feb_2026.jpg",
+        ziel: { x: 424, y: 290, b: 472, h: 540 },
+        info: "Der Notausgang ist zugestellt: Vor der Tür stehen Paletten mit Ware und ein Einkaufswagen. Im Brandfall kommt hier niemand schnell raus. In Deutschland muss der Arbeitgeber dafür sorgen, dass Fluchtwege und Notausgänge ständig frei sind.",
+        quelle: "Foto: Xzkdeng, CC0, Wikimedia Commons (Supermarkt in Shanghai, 2026); § 4 Abs. 4 Arbeitsstättenverordnung" },
+      { text: "Es brennt! Wo lösen Sie hier den Alarm aus?", format: [2736, 3648], zuschnitt: [0.06, 0, 1, 0.62],
+        foto: "a/aa/Feuermelder%2C_Defibrillator_und_Fluchtplan_im_Brauhaus_Distelhausen.jpg/1920px-Feuermelder%2C_Defibrillator_und_Fluchtplan_im_Brauhaus_Distelhausen.jpg",
+        ziel: { x: 588.3, y: 480.3, b: 112.8, h: 113.8 },
+        info: "Am roten Kasten neben dem Defibrillator: Das ist ein Handfeuermelder, auch Druckknopfmelder genannt. Scheibe einschlagen oder eindrücken, je nach Melder dann noch den Knopf drücken. Das rote Schild an der Tür ist nur das Hinweiszeichen „Brandmelder“.",
+        quelle: "Foto: Triplec85, CC BY-SA 4.0, Wikimedia Commons; ZVEI-Merkblatt Handsteuereinrichtungen (2024); ASR A1.3, Zeichen F005" },
+      { text: "Woran erkennen Sie am sichersten, dass diese SMS Betrug ist?", format: [4320, 9360], zuschnitt: [0.195, 0.655, 1, 0.785], grenze: 80,
+        foto: "a/ad/Betrugs-SMS_%28Deutschland_2023%29.jpg/1920px-Betrugs-SMS_%28Deutschland_2023%29.jpg",
+        ziel: { x: 277.5, y: 292, b: 545, h: 60 },
+        info: "Am Link: „sparkasse-spushtan.net“ ist keine Adresse der Sparkasse, auch wenn „sparkasse“ darin steht. Banken schicken keine Links per SMS, über die man sich einloggen soll. Weitere Warnzeichen: Zeitdruck („läuft ab“) und Fehler wie „lauft“ und „registrierung“.",
+        quelle: "Screenshot: gemeinfrei, Wikimedia Commons (Betrugs-SMS, 2023); Berliner Sparkasse: Sicherheit im Internet; PC-Welt: Warnungen vor Phishing-SMS zur pushTAN-Registrierung" },
+    ],
+  },
   /* Spielepool, zweiter Teil (Dezember 2026). Höher oder tiefer: Zahlen aus amtlichen Quellen, geprüft am 18.12.2026.
      Bluffen: Begriffe und Erklärungen nach Duden, Bundestag und Fachliteratur. */
   {
@@ -738,8 +767,8 @@ export const SETS: Fragenset[] = [
     runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
     runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p",
-      "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
-    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
+      "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
 ];
 export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
@@ -794,9 +823,14 @@ for (const r of RUNDEN) for (const f of r.fragen) {
     if (new Set(g.map((x) => x.name)).size !== g.length) throw new Error(`Quiz: „${f.text}“ hat einen Namen doppelt.`);
   }
   if (r.art === "detektiv") {
-    const z = f.ziel;
-    if (!f.szene || !z || z.b <= 0 || z.h <= 0 || z.x - z.b / 2 < 0 || z.x + z.b / 2 > DETEKTIV.b || z.y - z.h / 2 < 0 || z.y + z.h / 2 > DETEKTIV.h) {
-      throw new Error(`Quiz: Bild-Detektiv „${f.text}“ hat kein gültiges Ziel.`);
+    const z = f.ziel, fm = f.format, zs = f.zuschnitt ?? [0, 0, 1, 1];
+    if (!f.foto || !fm || !(fm[0] > 0 && fm[1] > 0)) throw new Error(`Quiz: Bild-Detektiv „${f.text}“ braucht Foto und Format.`);
+    if (!(zs[0] >= 0 && zs[1] >= 0 && zs[2] <= 1 && zs[3] <= 1 && zs[0] < zs[2] && zs[1] < zs[3])) {
+      throw new Error(`Quiz: Bild-Detektiv „${f.text}“ hat einen ungültigen Ausschnitt.`);
+    }
+    const hoch = detektivHoehe(f);
+    if (!z || z.b <= 0 || z.h <= 0 || z.x - z.b / 2 < 0 || z.x + z.b / 2 > DETEKTIV.b || z.y - z.h / 2 < 0 || z.y + z.h / 2 > hoch) {
+      throw new Error(`Quiz: Bild-Detektiv „${f.text}“ hat kein gültiges Ziel (Höhe ${hoch}).`);
     }
   }
   if (r.art === "bluff" && (!f.begriff || !f.erklaerung || Array.from(f.erklaerung).length > BLUFF.max)) {
@@ -994,8 +1028,14 @@ function km(lat1: number, lon1: number, lat2: number, lon2: number): number {
 const geoOk = (w: unknown): w is number[] => Array.isArray(w) && w.length === 2 && w.every((x) => typeof x === "number" && Number.isFinite(x)) &&
   Math.abs(w[0]) <= 85 && Math.abs(w[1]) <= 180;
 
-const detektivOk = (w: unknown): w is number[] => Array.isArray(w) && w.length === 2 && w.every((x) => typeof x === "number" && Number.isFinite(x)) &&
-  w[0] >= 0 && w[0] <= DETEKTIV.b && w[1] >= 0 && w[1] <= DETEKTIV.h;
+/* Bild-Detektiv: Höhe des Ausschnitts in Einheiten (die Breite ist immer 1000) */
+function detektivHoehe(fr: Frage): number {
+  const [w, h] = fr.format ?? [4, 3], [x0, y0, x1, y1] = fr.zuschnitt ?? [0, 0, 1, 1];
+  return Math.round((DETEKTIV.b * (y1 - y0) * h) / ((x1 - x0) * w) * 10) / 10;
+}
+const detektivGrenze = (fr: Frage) => fr.grenze ?? DETEKTIV.grenze;
+const detektivOk = (w: unknown, hoch: number): w is number[] => Array.isArray(w) && w.length === 2 &&
+  w.every((x) => typeof x === "number" && Number.isFinite(x)) && w[0] >= 0 && w[0] <= DETEKTIV.b && w[1] >= 0 && w[1] <= hoch;
 /* Bild-Detektiv: Abstand eines Tipps zum Zielfeld (0 = getroffen) */
 function abstandZiel(z: Ziel, x: number, y: number): number {
   return Math.hypot(Math.max(0, Math.abs(x - z.x) - z.b / 2), Math.max(0, Math.abs(y - z.y) - z.h / 2));
@@ -1056,9 +1096,9 @@ function bewerte(s: Spiel, rd: Runde, fr: Frage, w: number | number[], zahl = 0)
       return { anteil, richtig: anteil >= 0.9 ? 1 : 0, von: 1, wert: Math.round(fehler * 10 ** (kv.stellen + 1)) / 10 ** (kv.stellen + 1) };
     }
     case "detektiv": {
-      if (!fr.ziel || !detektivOk(w)) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
+      if (!fr.ziel || !detektivOk(w, detektivHoehe(fr))) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
       const d = abstandZiel(fr.ziel, w[0], w[1]);
-      return { anteil: d === 0 ? 1 : Math.max(0, 1 - d / DETEKTIV.grenze), richtig: d === 0 ? 1 : 0, von: 1, wert: Math.round(d) };
+      return { anteil: d === 0 ? 1 : Math.max(0, 1 - d / detektivGrenze(fr)), richtig: d === 0 ? 1 : 0, von: 1, wert: Math.round(d) };
     }
     case "meinung": {
       if (!Array.isArray(w) || w.length !== 2) return { anteil: 0, richtig: 0, von: 1, wert: 0 };
@@ -1157,9 +1197,10 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
   if (rd.art === "detektiv") {
     const summe2: Record<string, number> = {}, beantw: Record<string, number> = {}, tipps: Bestwert[] = [];
     e.taps = []; e.treffer = 0;
+    const hoch = detektivHoehe(fr);
     for (const a of antworten) {
       const wt = bewerte(s, rd, fr, a.w);
-      if (detektivOk(a.w)) {
+      if (detektivOk(a.w, hoch)) {
         if (e.taps.length < 120) e.taps.push([a.team, a.w[0], a.w[1], wt.wert ?? 0]);
         tipps.push({ id: a.team, pid: a.pid, wert: wt.wert ?? 0 });
         if (wt.richtig) e.treffer++;
@@ -1551,7 +1592,9 @@ function rundeOeffentlich(s: Spiel) {
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
     zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
-    motiv: rd.motiv ?? null, nurTeams: nurTeams(rd) };
+    motiv: rd.motiv ?? null, nurTeams: nurTeams(rd),
+    // Bild-Detektiv: Die Fotos laden Beamer und Handys schon während der Rundenkarte vor
+    bilder: rd.art === "detektiv" ? rd.fragen.map((f) => f.foto).filter((x): x is string => !!x) : null };
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
@@ -1593,8 +1636,11 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     o.tresor = { n: t.hinweise.length, stellen: t.code.length,
       ...(mitLoesung ? { code: t.code, weg: t.weg, hinweise: t.hinweise.map((h) => ({ zahl: h.zahl, text: hinweisText(h) })) } : {}) };
   }
-  // Bild-Detektiv: Die Szene zeichnen Beamer und Handys selbst, die gesuchte Stelle kommt erst bei der Auflösung
-  if (rd.art === "detektiv") Object.assign(o, { szene: fr.szene ?? null, ...(mitLoesung ? { ziel: fr.ziel ?? null } : {}) });
+  // Bild-Detektiv: Das Foto zeigen Beamer und Handys, die gesuchte Stelle kommt erst bei der Auflösung
+  if (rd.art === "detektiv") {
+    Object.assign(o, { foto: fr.foto ?? null, format: fr.format ?? null, zuschnitt: fr.zuschnitt ?? [0, 0, 1, 1], hoehe: detektivHoehe(fr),
+      grenze: detektivGrenze(fr), ...(mitLoesung ? { ziel: fr.ziel ?? null } : {}) });
+  }
   // Bluffen: In der Wahl nur die Texte ohne Teams; welche echt ist und wer was geschrieben hat, erst bei der Auflösung
   if (rd.art === "bluff") {
     Object.assign(o, { begriff: fr.begriff ?? null, teil: s.bl?.teil ?? "schreiben" });
@@ -2115,7 +2161,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     } else if (rd.art === "hoeher") {
       return h.fehler("Bei „Höher oder tiefer?“ tippen Sie „Mehr“ oder „Weniger“.", 409);
     } else if (rd.art === "detektiv") {
-      if (!detektivOk(b.w)) return h.fehler("Bitte auf eine Stelle im Bild tippen.");
+      if (!detektivOk(b.w, detektivHoehe(fr))) return h.fehler("Bitte auf eine Stelle im Foto tippen.");
       w = [Math.round((b.w as number[])[0] * 10) / 10, Math.round((b.w as number[])[1] * 10) / 10];
     } else if (rd.art === "meinung") {
       const roh = Array.isArray(b.w) && b.w.length === 2 ? (b.w as unknown[]) : null;

@@ -29,6 +29,16 @@ Anzeige unten die Bildleiste mit dem Datum ab (sonst verrät sie die Lösung), s
 Lizenztexte: https://creativecommons.org/licenses/by-sa/3.0/de, https://creativecommons.org/licenses/by/3.0,
 https://creativecommons.org/publicdomain/zero/1.0
 
+Runde „Bild-Detektiv“
+Die Fotos liegen nicht hier, Beamer und Handys laden sie von Wikimedia Commons und zeigen einen Ausschnitt, sonst
+unverändert. Bildnachweise:
+- Gehweg in Kiel: Michael Brandtner, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Stolperfalle_Bürgersteig_in_Kiel.jpg
+- Notausgang in Shanghai: Xzkdeng, CC0, https://commons.wikimedia.org/wiki/File:Blocked_exit_in_Songjiang,_Shanghai_16_Feb_2026.jpg
+- Handfeuermelder und Defibrillator: Triplec85, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Feuermelder,_Defibrillator_und_Fluchtplan_im_Brauhaus_Distelhausen.jpg
+- Betrugs-SMS: gemeinfrei, https://commons.wikimedia.org/wiki/File:Betrugs-SMS_(Deutschland_2023).jpg
+Lizenztexte: https://creativecommons.org/licenses/by/4.0, https://creativecommons.org/licenses/by-sa/4.0,
+https://creativecommons.org/publicdomain/zero/1.0
+
 Schriften des Spielepools (../fonts): Bungee, Jockey One, Libre Franklin und Nunito, SIL Open Font License 1.1, unverändert
 über die Pakete @fontsource/bungee, @fontsource/jockey-one, @fontsource-variable/libre-franklin und
 @fontsource-variable/nunito (Lizenztexte OFL-*.txt).

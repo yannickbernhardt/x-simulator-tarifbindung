@@ -224,10 +224,16 @@ Spielepool (Dezember 2026, im Set „Sozialassistenz“, zuerst abgewählt): dre
   sperrt das Team 5 Sekunden. Punkte nach Reihenfolge: 10, 8, 6, 5, 4, 3. Sind alle Teams fertig, löst der Beamer auf;
   die Auflösung zeigt den Code und den Lösungsweg.
 
-Zweiter Teil des Spielepools (Dezember 2026, ebenfalls zuerst abgewählt). Die Technik für Bild-Detektiv (Art `detektiv`,
-auf die Stelle mit dem Fehler tippen) ist vorhanden, aber zurzeit ohne Runde: Die Bilder sollen echte Fotos aus dem
-Internet werden.
+Zweiter Teil des Spielepools (Dezember 2026, ebenfalls zuerst abgewählt):
 
+- Bild-Detektiv (Art `detektiv`, 4 Fotos, je 30 Sekunden): Beamer und Handys zeigen dasselbe echte Foto von Wikimedia
+  Commons (am Handy höchstens 1280 Pixel breit), alle tippen auf die gesuchte Stelle (eine Gefahr oder ein wichtiges
+  Detail). Ein Ausschnitt entsteht durch Verschieben des Fotos im Kasten (`zuschnitt` als Anteile links, oben, rechts,
+  unten); der Ausschnitt ist 1000 Einheiten breit, die Höhe folgt aus dem Seitenverhältnis, darin liegt das Zielfeld.
+  Punkte: im Zielfeld 10, daneben weniger, ab 180 Einheiten Abstand 0 (je Frage einstellbar mit `grenze`). Die
+  Auflösung legt einen Scheinwerfer auf die Stelle und zeigt alle Tipps in Teamfarben. Fotos: Gehweg in Kiel,
+  zugestellter Notausgang, Handfeuermelder neben einem Defibrillator, Betrugs-SMS (Bildnachweise in
+  `public/quiz/bilder/LIZENZ.txt`). Die Fotos laden Beamer und Handys schon während der Rundenkarte vor.
 - Bluffen (Art `bluff`, nur im Teamspiel, 3 Begriffe, 75 Sekunden zum Schreiben, 35 zum Wählen), Spielprinzip wie bei
   „Nobody is perfect“: Jedes Team erfindet am Handy eine Erklärung zu einem seltenen Begriff (es zählt die zuletzt
   gespeicherte). Haben alle Teams geschrieben, geht es nach 3 Sekunden zum Wählen, sonst nach Ablauf der Zeit oder mit →
