@@ -1723,7 +1723,8 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       f.bild.x + '% ' + f.bild.y + '%;transform:scale(' + (aufg ? 1 : f.bild.zoom) + ')"></div>' + kachelnHtml(s, aufg, true) + '</div>';
     else inhalt = kachelnHtml(s, aufg, false);
     var hinweise = { urteil: 'Am Handy jede Karte prüfen: <b>' + esc((r.urteil || {}).ja || 'Ja') + '</b> oder <b>' + esc((r.urteil || {}).nein || 'Nein') + '</b>?',
-      reihenfolge: 'Am Handy der Reihe nach antippen: <b>das Früheste zuerst</b>.', paare: 'Am Handy erst den <b>Gruß</b> antippen, dann die <b>Sprache</b>.',
+      reihenfolge: 'Am Handy der Reihe nach antippen: <b>das Früheste zuerst</b>.',
+      paare: 'Am Handy erst <b>' + esc((r.paarWorte || [])[0] || 'links') + '</b> antippen, dann <b>' + esc((r.paarWorte || [])[1] || 'rechts') + '</b>.',
       geo: 'Am Handy auf die <b>Weltkarte</b> tippen: Wo ist das? Zoomen mit zwei Fingern.' };
     var unten = aufg ? infoHtml(f) : (hinweise[f.art] ? '<p class="handyhinweis">' + hinweise[f.art] + '</p>' : '<div></div>');
     return '<section class="frage' + (aufg ? ' aufgeloest' : '') + '">' + kopf + rechts + '<div class="finhalt">' + inhalt + '</div>' + unten + '</section>';

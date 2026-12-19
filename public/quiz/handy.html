@@ -601,7 +601,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   function malePaare(feld) {
     var f = z.frage, e = entwurfFuer(), offen = e.paare.filter(function (x) { return x < 0; }).length;
     var rechtsVon = {}; e.paare.forEach(function (j, i) { if (j >= 0) rechtsVon[j] = i; });
-    feld.innerHTML = '<p class="leise klein" style="margin-bottom:12px">Erst den Gruß antippen, dann die Sprache. Noch einmal antippen löst das Paar.</p><div class="paarfeld"><div class="sp">' +
+    var pw = z.runde.paarWorte || ['links', 'rechts'];
+    feld.innerHTML = '<p class="leise klein" style="margin-bottom:12px">Erst ' + esc(pw[0]) + ' antippen, dann ' + esc(pw[1]) + '. Noch einmal antippen löst das Paar.</p><div class="paarfeld"><div class="sp">' +
       f.links.map(function (t, i) {
         var gepaart = e.paare[i] >= 0;
         return '<button class="pk2 l' + (gepaart ? ' paar' : '') + (e.wahlL === i ? ' wahl' : '') + '" type="button" data-l="' + i + '" style="--pf:' + PAARFARBE[i % PAARFARBE.length] + '">' + esc(t) +
@@ -1783,7 +1784,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       return;
     }
     if (e.target.closest('#reiheSenden')) { var es = entwurfFuer(); if (es.reihe.length === z.frage.schritte.length) abschicken(es.reihe.slice()); return; }
-    // Paare: Gruß und Sprache nacheinander antippen (in beliebiger Reihenfolge)
+    // Paare: links und rechts nacheinander antippen (in beliebiger Reihenfolge)
     var l = e.target.closest('[data-l]'), r = e.target.closest('[data-r]');
     if (l || r) {
       var ep = entwurfFuer();

@@ -124,6 +124,7 @@ export type Runde = {
   art: Art;
   motiv?: "reifen" | "schnee";    // Tipp-Spiel: Reifen aufpumpen (Standard) oder Schneeball rollen
   urteil?: { ja: string; nein: string }; // Urteil-Spiel: Beschriftung der beiden Knöpfe
+  paarWorte?: [string, string];   // Paare-Spiel: was links und was rechts steht, für die Hinweise („den Gruß“, „die Sprache“)
   zeichen: string;
   dauer: number;                  // Sekunden je Frage
   fragen: Frage[];
@@ -268,7 +269,7 @@ const RUNDEN_KFZ: Runde[] = [
     ],
   },
   {
-    id: "gruesse", titel: "Frohe Weihnachten weltweit", zeichen: "💬", art: "paare", dauer: 55,
+    id: "gruesse", titel: "Frohe Weihnachten weltweit", zeichen: "💬", art: "paare", dauer: 55, paarWorte: ["den Gruß", "die Sprache"],
     regel: "Welcher Gruß gehört zu welcher Sprache? Erst den Gruß antippen, dann die Sprache.",
     fragen: [
       { text: "Welcher Gruß gehört zu welcher Sprache?", paare: [
@@ -769,8 +770,225 @@ export const SETS: Fragenset[] = [
     runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p",
       "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
     aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
+  { id: "fos", name: "FOS", info: "Gesundheit und Soziales",
+    runden: ["stimmt-p", "geo", "kamera-f", "fehler-f", "blitz", "schnee", "rollen-f", "echt", "lied", "zoom-p", "buzzer-f", "gruesse", "datenschutz-f",
+      "detektiv-p", "formen-f", "zuerst-p", "praktikum-f", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2", "schaetzen-p"],
+    aus: ["stimmt-p", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2"] },
 ];
-export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE];
+/* Fragen aus den Runden der Sozialassistenz wiederverwenden (gleiche Quellen) */
+const pflegeFrage = (id: string, i: number): Frage => {
+  const f = RUNDEN_PFLEGE.find((r) => r.id === id)?.fragen[i];
+  if (!f) throw new Error(`Quiz: Frage ${i} der Runde ${id} fehlt.`);
+  return f;
+};
+const KAMERA = { ja: "Kamera", nein: "Kopf" };
+const OKAY = { ja: "Okay", nein: "Tabu" };
+const ROLLE_ERWARTUNG = ["Muss-Erwartung", "Soll-Erwartung", "Kann-Erwartung", "Keine Erwartung"];
+const Q_FINN = "Dahrendorf, Homo Sociologicus (1958); Arbeitsblatt „Was wollen eigentlich alle von Finn?“, M1; Live-Spiel „Alle ziehen an Finn“";
+const Q_FEHLER = "Infoblätter zu den Stationen 1 bis 5 (Wahrnehmungsfehler)";
+/* FOS Gesundheit und Soziales (Dezember 2026): Wiederholung von Wahrnehmung und Beobachtung („Kamera gegen Kopf“,
+   fünf Wahrnehmungsfehler, Beobachtungsformen), Rollen nach Dahrendorf, Datenschutz im Praktikum und Praktikum in
+   Kita und Pflege. Die Fälle sind erfunden, Namen wie in den Materialien der Klasse. Gesetze und Zahlen geprüft am
+   19.12.2026. */
+const RUNDEN_FOS: Runde[] = [
+  {
+    id: "kamera-f", titel: "Kamera oder Kopf?", zeichen: "🎥", art: "urteil", dauer: 50, urteil: KAMERA,
+    regel: "Sätze aus Beobachtungsberichten. Beschreibt der Satz nur, was eine Kamera sehen und hören würde? Oder steckt schon eine Deutung aus dem Kopf drin? Prüfen Sie am Handy jede Karte.",
+    fragen: [
+      { text: "Kita: Kamera oder Kopf?", karten: [
+          { wer: "Kita", text: "Ben malt zehn Minuten lang mit dem roten Stift.", ok: true,
+            warum: "Das sieht jede Kamera: wer, was, wie lange." },
+          { wer: "Kita", text: "Lea langweilt sich im Morgenkreis.", ok: false,
+            warum: "„Langweilt sich“ ist eine Deutung. Die Kamera sieht zum Beispiel: Sie gähnt und schaut zum Fenster." },
+          { wer: "Kita", text: "Max wirft im Sandkasten zweimal Sand in Richtung von Tim.", ok: true,
+            warum: "Beobachtbar und genau beschrieben." },
+          { wer: "Kita", text: "Jana nimmt Tom das Auto weg, weil sie ihn ärgern will.", ok: false,
+            warum: "Die Kamera sieht nur, dass Jana das Auto nimmt. „Weil sie ihn ärgern will“ ist eine Vermutung." },
+        ],
+        info: "Im Beobachtungsbericht steht zuerst, was die Kamera sieht. Deutungen kommen danach und werden als Deutung gekennzeichnet, etwa mit „Ich vermute, dass …“.",
+        quelle: "Unterricht „Kamera gegen Kopf“ (Stationen 1 bis 5)" },
+      { text: "Pflege: Kamera oder Kopf?", karten: [
+          { wer: "Pflege", text: "Frau Weber isst heute die Hälfte ihres Mittagessens.", ok: true,
+            warum: "Messbar und ohne Wertung." },
+          { wer: "Pflege", text: "Herr Schulz ist ein sehr netter Patient.", ok: false,
+            warum: "„Nett“ ist ein Urteil. Die Kamera sieht zum Beispiel: Er bedankt sich und lächelt." },
+          { wer: "Pflege", text: "Frau Hoffmann geht mit dem Rollator langsam bis zum Fenster.", ok: true,
+            warum: "Genau so würde es die Kamera zeigen." },
+          { wer: "Pflege", text: "Herr Brandt ist traurig, weil seine Tochter nicht anruft.", ok: false,
+            warum: "Gefühl und Grund sind Vermutungen. Die Kamera sieht zum Beispiel: Er sitzt still am Fenster und spricht wenig." },
+        ],
+        info: "Gefühle und Gründe zeigt keine Kamera. Wer eine Vermutung aufschreibt, kennzeichnet sie als Vermutung.",
+        quelle: "Unterricht „Kamera gegen Kopf“ (Stationen 1 bis 5)" },
+    ],
+  },
+  {
+    id: "fehler-f", titel: "Welcher Fehler ist das?", zeichen: "🧠", art: "wahl", dauer: 25,
+    regel: "In jeder Szene aus dem Praktikum steckt einer der fünf Wahrnehmungsfehler aus den Stationen. Welcher ist es?",
+    fragen: [
+      { text: "Die Erzieherin sagt Ihnen vorher: „Paul ist unser Wildfang.“ Beim Freispiel fallen Ihnen danach nur die Momente auf, in denen Paul laut ist.",
+        optionen: ["Erwartungsfehler", "Halo-Effekt", "Hawthorne-Effekt", "Erster Eindruck"], richtig: 0,
+        info: "Erwartungsfehler: Man sieht, was man erwartet. Die Vorinformation lenkt den Blick, ruhige Momente gehen unter.",
+        quelle: Q_FEHLER },
+      { text: "Herr Schulz ist immer freundlich und bedankt sich. Sie schreiben: „Herr Schulz kommt mit allem gut zurecht.“ Beim Anziehen braucht er aber viel Hilfe.",
+        optionen: ["Erster Eindruck", "Halo-Effekt", "Erwartungsfehler", "Hawthorne-Effekt"], richtig: 1,
+        info: "Halo-Effekt: Eine auffällige Eigenschaft, hier die Freundlichkeit, überstrahlt alles andere.",
+        quelle: Q_FEHLER + "; Thorndike (1920)" },
+      { text: "Herr Brandt schimpft an Ihrem ersten Tag laut über das Essen. Zwei Wochen später lacht er viel mit Ihnen. Für Sie bleibt er trotzdem „der Schwierige“.",
+        optionen: ["Halo-Effekt", "Hawthorne-Effekt", "Erster Eindruck", "Erwartungsfehler"], richtig: 2,
+        info: "Erster Eindruck: Was man zuerst erlebt, prägt das Bild. Alles Spätere wird daran gemessen.",
+        quelle: Q_FEHLER + "; Asch (1946)" },
+      { text: "Mia erinnert Sie an Ihre kleine Schwester. Dass sie heute zweimal ein anderes Kind geschubst hat, schreiben Sie lieber nicht auf.",
+        optionen: ["Erster Eindruck", "Sympathie und Antipathie", "Hawthorne-Effekt", "Erwartungsfehler"], richtig: 1,
+        info: "Sympathie: Wen man mag, beurteilt man milder. Bei Antipathie ist es umgekehrt, dann fällt vor allem das Negative auf.",
+        quelle: Q_FEHLER },
+      { text: "Sie setzen sich mit Block an die Bauecke. Die Kinder spielen plötzlich ganz leise und schauen immer wieder zu Ihnen.",
+        optionen: ["Hawthorne-Effekt", "Halo-Effekt", "Erster Eindruck", "Sympathie und Antipathie"], richtig: 0,
+        info: "Hawthorne-Effekt: Wer merkt, dass er beobachtet wird, verhält sich anders als sonst.",
+        quelle: Q_FEHLER },
+    ],
+  },
+  {
+    id: "formen-f", titel: "Wie wird hier beobachtet?", zeichen: "🔭", art: "paare", dauer: 60, paarWorte: ["die Situation", "die Form"],
+    regel: "Welche Beobachtungsform passt? Erst die Situation antippen, dann die Form.",
+    fragen: [
+      { text: "Welche Beobachtungsform passt?", paare: [
+          { links: "Mitbauen und dabei Emil beobachten", rechts: "teilnehmend" },
+          { links: "Am Rand sitzen, nicht mitspielen", rechts: "nicht teilnehmend" },
+          { links: "Herr Brandt weiß, dass Sie ihn beobachten", rechts: "offen" },
+          { links: "Die Kinder merken nichts davon", rechts: "verdeckt" },
+          { links: "Mit Bogen, alle 5 Minuten ein Eintrag", rechts: "systematisch" },
+          { links: "Beim Mittagessen zufällig bemerkt", rechts: "unsystematisch" },
+        ],
+        info: "Beobachtungsformen gibt es paarweise: teilnehmend oder nicht, offen oder verdeckt, systematisch oder unsystematisch. Dazu kommen Selbst- und Fremdbeobachtung.",
+        quelle: "Infokarten 1 bis 4 „Wie beobachtet man im Praktikum?“ (nach Jaszus u. a.)" },
+    ],
+  },
+  {
+    id: "rollen-f", titel: "Was wollen alle von Finn?", zeichen: "🎭", art: "wahl", dauer: 20,
+    regel: "Finn ist 17, geht in die FOS 11 und macht sein Praktikum in der Kita Schneckenhaus. Alle erwarten etwas von ihm. Ordnen Sie ein, mit den Begriffen von Ralf Dahrendorf.",
+    fragen: [
+      { text: "Die Kita-Leitung sagt: „Was du hier über die Kinder erfährst, bleibt in der Kita.“ Welche Erwartung ist das?",
+        optionen: ROLLE_ERWARTUNG, richtig: 0,
+        info: "Muss-Erwartung: verbindlich, oft durch Gesetz oder Vertrag geregelt. Wer die Schweigepflicht bricht, muss mit rechtlichen Folgen rechnen, das Praktikum kann beendet werden.",
+        quelle: Q_FINN },
+      { text: "Das Team erwartet, dass Finn morgens alle begrüßt und beim Aufräumen mit anpackt. Welche Erwartung ist das?",
+        optionen: ROLLE_ERWARTUNG, richtig: 1,
+        info: "Soll-Erwartung: fast genauso verbindlich, aber ohne Vertrag. Wer sie nicht erfüllt, bekommt soziale Folgen: Ärger, Ausgrenzung, schlechter Ruf.",
+        quelle: Q_FINN },
+      { text: "Finn bringt in der Adventszeit selbst gebackene Plätzchen für das Team mit. Welche Erwartung erfüllt er damit?",
+        optionen: ROLLE_ERWARTUNG, richtig: 2,
+        info: "Kann-Erwartung: freiwillig. Wer sie erfüllt, bekommt Anerkennung. Wer sie nicht erfüllt, muss kaum mit Folgen rechnen.",
+        quelle: Q_FINN },
+      { text: "Die Kinder wollen, dass Finn sofort mit ihnen Fußball spielt. Das Team will, dass erst aufgeräumt wird. Welcher Konflikt ist das?",
+        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Erwartungsfehler", "Halo-Effekt"], richtig: 0,
+        info: "Intrarollenkonflikt: Zwei Bezugsgruppen erwarten an dieselbe Position Gegensätzliches, hier Kinder und Team an Finn als Praktikant.",
+        quelle: Q_FINN },
+      { text: "Finns Dienst in der Kita geht bis 16:30 Uhr. Um 16:15 Uhr beginnt aber sein Fußballtraining. Welcher Konflikt ist das?",
+        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Hawthorne-Effekt", "Sympathie und Antipathie"], richtig: 1,
+        info: "Interrollenkonflikt: Zwei Positionen derselben Person passen nicht zusammen, hier Praktikant und Spieler im Verein.",
+        quelle: Q_FINN },
+      { text: "Kinder, Eltern, Team und Anleitung erwarten etwas von Finn. Wie heißen diese Gruppen bei Dahrendorf?",
+        optionen: ["Bezugsgruppen", "Positionen", "Sanktionen", "Rollen"], richtig: 0,
+        info: "Bezugsgruppen stellen Erwartungen an eine Position. Finns Position ist „Praktikant“, seine Rolle das Bündel aller Erwartungen an diese Position.",
+        quelle: Q_FINN },
+    ],
+  },
+  {
+    id: "buzzer-f", titel: "Buzzer-Runde", zeichen: "🛎️", art: "buzzer", dauer: 15,
+    regel: "Jedes Team sitzt in einer Reihe. Buzzern darf nur, wer ganz vorne sitzt. Nach jeder Frage: Wer vorne saß, geht nach hinten.",
+    fragen: [
+      { text: "Wie heißt der Effekt, bei dem sich Menschen anders verhalten, weil sie merken, dass jemand sie beobachtet?", antwort: "Hawthorne-Effekt",
+        kat: "Beobachtung", team: false,
+        info: "Kinder und Bewohner*innen verhalten sich oft anders, wenn jemand mit Block danebensitzt.",
+        quelle: Q_FEHLER },
+      pflegeFrage("buzzer-p", 1),
+      { text: "Was gehört in einen Beobachtungsbericht zuerst: die Beobachtung oder die Deutung?", antwort: "Die Beobachtung, also nur das, was eine Kamera sehen und hören würde",
+        kat: "Beobachtung", team: false,
+        info: "Erst die Kamera, dann der Kopf. Deutungen kommen danach und werden als Deutung gekennzeichnet.",
+        quelle: "Unterricht „Kamera gegen Kopf“" },
+      { text: "Wie heißen die drei Arten von Erwartungen an eine Rolle nach Ralf Dahrendorf?", antwort: "Muss-, Soll- und Kann-Erwartungen",
+        kat: "Rollen", team: true,
+        info: "Muss-Erwartungen sind verbindlich festgelegt, Soll-Erwartungen gelten als selbstverständlich, Kann-Erwartungen sind freiwillig.",
+        quelle: "Dahrendorf, Homo Sociologicus (1958)" },
+      pflegeFrage("buzzer-p", 4),
+      pflegeFrage("buzzer-p", 3),
+      { text: "Wie heißt der Effekt, wenn eine einzige auffällige Eigenschaft das ganze Bild von einer Person überstrahlt?", antwort: "Halo-Effekt",
+        kat: "Beobachtung", team: false,
+        info: "„Halo“ heißt Heiligenschein. Beschrieben hat den Effekt der Psychologe Edward Thorndike im Jahr 1920.",
+        quelle: "Thorndike (1920), A constant error in psychological ratings" },
+      pflegeFrage("buzzer-p", 7),
+      pflegeFrage("buzzer-p", 6),
+      { text: "Sie sind Praktikantin und Tochter. Die Kita braucht Sie bis 17 Uhr, Ihre Mutter erwartet Sie um 16 Uhr zum Babysitten. Welcher Rollenkonflikt ist das?",
+        antwort: "Interrollenkonflikt (zwei Rollen einer Person)", kat: "Rollen", team: true,
+        info: "Bei einem Intrarollenkonflikt gibt es dagegen gegensätzliche Erwartungen an dieselbe Rolle.",
+        quelle: "Dahrendorf, Homo Sociologicus (1958)" },
+      pflegeFrage("buzzer-p", 10),
+      { text: "Auf einem Foto ist ein Kind ohne Namen zu sehen, aber gut zu erkennen. Sind das personenbezogene Daten?", antwort: "Ja, denn das Kind ist erkennbar",
+        kat: "Datenschutz", team: true,
+        info: "Personenbezogen sind alle Informationen über einen Menschen, der direkt oder indirekt erkennbar ist. Ein Name ist dafür nicht nötig.",
+        quelle: "Art. 4 Nr. 1 DSGVO" },
+    ],
+  },
+  {
+    id: "datenschutz-f", titel: "Okay oder tabu?", zeichen: "🔒", art: "urteil", dauer: 50, urteil: OKAY,
+    regel: "Datenschutz im Praktikum. Prüfen Sie am Handy jede Karte: okay oder tabu?",
+    fragen: [
+      { text: "Fotos und Posts: okay oder tabu?", karten: [
+          { wer: "Story", text: "Finn postet ein Foto vom Basteln. Man sieht ein Kind von der Seite, ohne Namen.", ok: false,
+            warum: "Das Kind ist trotzdem erkennbar, an Gesicht, Kleidung oder Ort. Ohne Einwilligung der Eltern bleibt das Foto offline." },
+          { wer: "Privat", text: "Finn zeigt ein Video aus der Kita nur auf seinem privaten Account mit 50 Followern.", ok: false,
+            warum: "Auch das ist eine Veröffentlichung. Bildnisse dürfen nur mit Einwilligung verbreitet werden, bei Kindern mit der der Eltern." },
+          { wer: "Kita-Flur", text: "Die Kita hängt Fotos vom Laternenfest auf. Alle Eltern haben schriftlich zugestimmt.", ok: true,
+            warum: "Mit der Einwilligung der Eltern ist das in Ordnung." },
+          { wer: "Bericht", text: "Lara schreibt im Praktikumsbericht „Kind A, 4 Jahre“ statt des echten Namens.", ok: true,
+            warum: "So bleibt das Kind geschützt. Echte Namen gehören nicht in den Bericht." },
+        ],
+        info: "Auch ohne Namen kann ein Mensch erkennbar sein. Dann sind es personenbezogene Daten, und für Fotos braucht man eine Einwilligung.",
+        quelle: "Art. 4 Nr. 1 DSGVO; § 22 Kunsturhebergesetz; Arbeitsblatt „Wer ist das Kind auf Finns Post?“" },
+      { text: "Infos aus dem Praktikum: okay oder tabu?", karten: [
+          { wer: "Pause", text: "Ben erzählt in der Pause, welche Bewohnerin Diabetes hat.", ok: false,
+            warum: "Gesundheitsdaten sind besonders geschützt. Was Ben im Praktikum erfährt, bleibt dort." },
+          { wer: "Backen", text: "Mia liest vor dem Plätzchenbacken die Allergieliste der Gruppe.", ok: true,
+            warum: "Das braucht sie für die Arbeit, damit kein Kind etwas Falsches isst. Die Liste bleibt in der Kita." },
+          { wer: "Übergabe", text: "Tom sagt in der Übergabe, dass Herr K. heute kaum gegessen hat.", ok: true,
+            warum: "Im Team gibt man weiter, was für die Pflege wichtig ist. Das gehört sogar zu seinen Aufgaben." },
+          { wer: "Abholen", text: "Eine Mutter fragt Finn, warum ein anderer Junge heute so geweint hat. Finn erzählt es ihr.", ok: false,
+            warum: "Was Finn über die Kinder erfährt, bleibt in der Kita. Auskünfte an Eltern geben nur die Fachkräfte." },
+        ],
+        info: "Gesundheitsdaten gehören zu den besonders geschützten Daten. Im Team darf weitergegeben werden, was für die Arbeit nötig ist, nach draußen nichts.",
+        quelle: "Art. 9 Abs. 1 DSGVO; Arbeitsblatt „Wer ist das Kind auf Finns Post?“, M2" },
+    ],
+  },
+  {
+    id: "praktikum-f", titel: "Praktikum im Advent", zeichen: "🧸", art: "wahl", dauer: 25,
+    regel: "Sie kommen gerade aus dem Praktikum, aus der Kita oder aus der Pflege. Jetzt sind Sie die Profis. Aber Vorsicht: Die falschen Antworten klingen richtig.",
+    fragen: [
+      { text: "Ab welchem Alter hat ein Kind in Deutschland einen Rechtsanspruch auf einen Platz in der Kita oder in der Kindertagespflege?",
+        optionen: ["Ab der Geburt", "Ab dem 1. Geburtstag", "Ab dem 3. Geburtstag", "Ab der Einschulung"], richtig: 1,
+        info: "Ab dem ersten Geburtstag, und zwar seit dem 1. August 2013. Vorher galt der Rechtsanspruch erst ab drei Jahren.",
+        quelle: "§ 24 Abs. 2 SGB VIII; Deutscher Bildungsserver" },
+      pflegeFrage("pflege", 0),
+      { text: "In wie viele Bildungsbereiche teilen die Bildungsgrundsätze NRW die Bildung von Kindern bis zehn Jahre ein?",
+        optionen: ["4", "7", "10", "16"], richtig: 2,
+        info: "Zehn Bildungsbereiche, zum Beispiel Sprache und Kommunikation, Bewegung, Körper und Gesundheit oder Mathematik. Im Januar 2026 hat das Land sie aktualisiert.",
+        quelle: "Familienministerium NRW: Bildungsgrundsätze NRW; Landesregierung NRW, Pressemitteilung vom 23.01.2026" },
+      pflegeFrage("pflege", 1),
+      pflegeFrage("pflege", 2),
+    ],
+  },
+  {
+    id: "meinung-f", titel: "Was denkt die Klasse?", zeichen: "🗳️", art: "meinung", dauer: 30,
+    regel: "Erst sagen Sie Ihre Meinung: Ja oder Nein. Das sieht niemand, am Beamer steht nur das Ergebnis. Dann schätzen Sie, wie viel Prozent der Klasse Ja sagen. Punkte gibt es nur für die Schätzung.",
+    fragen: [
+      pflegeFrage("meinung-p", 0),
+      { text: "Ich kann mir vorstellen, später in einer Kita oder in der Pflege zu arbeiten." },
+      pflegeFrage("meinung-p", 2),
+      pflegeFrage("meinung-p", 3),
+    ],
+  },
+];
+
+export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE, ...RUNDEN_FOS];
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
 if (RUNDE.size !== RUNDEN.length) throw new Error("Quiz: Eine Runden-ID kommt doppelt vor.");
 for (const set of SETS) {
@@ -1592,7 +1810,7 @@ function rundeOeffentlich(s: Spiel) {
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
     zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
-    motiv: rd.motiv ?? null, nurTeams: nurTeams(rd),
+    motiv: rd.motiv ?? null, nurTeams: nurTeams(rd), paarWorte: rd.paarWorte ?? null,
     // Bild-Detektiv: Die Fotos laden Beamer und Handys schon während der Rundenkarte vor
     bilder: rd.art === "detektiv" ? rd.fragen.map((f) => f.foto).filter((x): x is string => !!x) : null };
 }

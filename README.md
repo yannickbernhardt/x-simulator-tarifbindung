@@ -253,6 +253,17 @@ Zweiter Teil des Spielepools (Dezember 2026, ebenfalls zuerst abgewählt):
   Ergebnis), dann schätzen, wie viel Prozent Ja sagen. Punkte nur für die Schätzung: genau 10, ab 40 Prozentpunkten
   daneben 0. Wer gewählt, aber nicht abgeschickt hat, dessen Handy schickt kurz vor Schluss ab (Schätzung sonst 50 %).
 
+Drittes Fragenset „FOS“ (Gesundheit und Soziales, Dezember 2026, zuerst für die FOS 11C): Weihnachtsrunden und Spielepool
+wie bei der Sozialassistenz, dazu Wiederholungsrunden zu den Themen der Klasse. Kamera oder Kopf? (Urteil-Spiel mit den
+Knöpfen „Kamera“ und „Kopf“: Beobachtung oder Deutung, je vier Sätze aus Kita und Pflege), Welcher Fehler ist das? (die fünf
+Wahrnehmungsfehler der Stationen: Erwartung, Halo, erster Eindruck, Sympathie, Hawthorne), Wie wird hier beobachtet?
+(Paare zu den Beobachtungsformen), Was wollen alle von Finn? (Rollen nach Dahrendorf, Finn wie im Live-Spiel „Alle ziehen an
+Finn“), Okay oder tabu? (Datenschutz im Praktikum, Knöpfe „Okay“ und „Tabu“), Praktikum im Advent (Kita und Pflege, drei
+Fragen aus „Pflege im Advent“ mit `pflegeFrage()`), eine eigene Buzzer-Runde (sechs Fragen zu den Themen, sechs aus der
+Buzzer-Runde der Sozialassistenz) und Was denkt die Klasse? mit einer Aussage zu Kita und Pflege. Vorausgewählt sind 11 Runden
+(etwa 55 Minuten), der Rest des Pools ist abgewählt. Beim Paare-Spiel nennt `paarWorte` die Hinweise für links und rechts
+(„erst die Situation antippen, dann die Form“).
+
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.
 Die Auflösung zeigt alle Tipps als Punkte mit Linien zum Ziel und die fünf Nächsten. Die Fotos lädt nur der Beamer direkt
