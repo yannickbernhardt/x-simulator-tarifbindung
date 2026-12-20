@@ -82,6 +82,12 @@ h1 { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1
 .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .teamknopf { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--flaeche); border: 0; border-radius: 18px; padding: 16px 10px; font-weight: 800; font-size: 17px; cursor: pointer; }
 .teamknopf .av { width: 58px; height: 58px; font-size: 30px; }
+.teamknopf.jetzt { outline: 3px solid var(--gold); }
+/* Für sich mit Teamwertung: Spitzname und Team auf einer Seite, das Team steht unter dem eigenen Platz */
+.mixform h2 { font-size: 19px; margin: 22px 0 4px; }
+.teamzeile { margin-top: 8px; font-size: 15px; color: var(--leise); }
+.teamzeile b { color: var(--text); }
+.rang h2 { font-size: 16px; margin: 18px 0 8px; color: var(--gold); }
 .link { background: none; border: 0; color: var(--gold); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
 
 /* Karten */
@@ -462,7 +468,13 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   function fehler(t) { fehlerEl.textContent = t; fehlerEl.style.display = t ? 'block' : 'none'; clearTimeout(fehler.t); if (t) fehler.t = setTimeout(function () { fehler(''); }, 6000); }
   function av(x, klasse) { return '<span class="av' + (klasse ? ' ' + klasse : '') + '" style="--c:' + esc(x.c) + '">' + esc(x.e) + '</span>'; }
   function jetzt() { return Date.now() + versatz; }
-  function teams() { return z && z.modus === 'teams'; }
+  function teams() {
+    if (!z) return false;
+    if (z.modus === 'teams') return true;
+    // Für sich mit Teamwertung: Teamrunden (Buzzer, Glücksrad, Tresor, Bluff) spielt das Handy fürs Team
+    return z.modus === 'mix' && !!(z.runde && z.runde.nurTeams) && ['runde', 'frage', 'aufloesung'].indexOf(z.phase) >= 0;
+  }
+  function mix() { return !!(z && z.modus === 'mix'); }
   function post(aktion, body) {
     body.pid = daten.pid;
     return fetch('/api/quiz/' + CODE + '/' + aktion, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -479,7 +491,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var radOhneUhr = z && z.frage && z.frage.art === 'rad' && (!z.frage.gedreht || jetzt() < z.start);
     var ring = z && z.phase === 'frage' && !(z.frage && z.frage.art === 'buzzer') && !radOhneUhr ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
     if (ich) {
-      html = av(ich) + '<div class="wer"><span>' + (teams() ? 'Team ' : '') + esc(ich.name) + '</span><small>Platz ' + ich.platz + (z.von ? ' von ' + z.von : '') + '</small></div>' +
+      html = av(ich) + '<div class="wer"><span>' + (z.modus === 'teams' ? 'Team ' : '') + esc(ich.name) + '</span><small>Platz ' + ich.platz + (z.von ? ' von ' + z.von : '') + '</small></div>' +
         '<div class="rechts"><span class="pille">' + ich.punkte + ' P.</span>' + ring + '</div>';
     } else {
       html = '<div class="wer"><span>Weihnachtsquiz</span><small>Code ' + esc(CODE.toUpperCase()) + '</small></div><div class="rechts">' + ring + '</div>';
@@ -496,6 +508,16 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       '<form id="nameform"><input class="feld" id="name" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname" value="' + esc(alt) + '">' +
       '<p class="leise klein">2 bis 16 Zeichen. Unpassende Namen nimmt die Lehrkraft heraus.</p><div class="unten"><button class="senden" type="submit">' + (umbenennen ? 'Namen speichern' : 'Mitspielen') + '</button></div></form>' +
       (umbenennen ? '<button class="link" type="button" id="abbrechen">Abbrechen</button>' : '');
+  }
+  function mixwahl(hinweis) {
+    var alt = umbenennen && z.ich ? z.ich.name : (daten.name || ''), jetzt2 = umbenennen && z.ich ? z.ich.team : '';
+    return (hinweis ? '<p class="infotext" style="margin-bottom:16px">' + hinweis + '</p>' : '') + '<div class="marke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 16.9l-6 3.3 1.3-6.7-5-4.7 6.8-.8z" fill="#FFC24B"/></svg>Weihnachtsquiz</div>' +
+      '<div class="mixform"><h1>Wie wollen Sie im Quiz heißen?</h1><p class="leise">Sie spielen für sich. Ihre Punkte zählen auch für Ihr Team.</p>' +
+      '<input class="feld" id="name" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname" value="' + esc(alt) + '">' +
+      '<p class="leise klein">2 bis 16 Zeichen. Unpassende Namen nimmt die Lehrkraft heraus.</p>' +
+      '<h2>Dann Ihr Team antippen</h2><p class="leise">Ihr Tisch ist ein Team.</p><div class="teams">' + (z.teams || []).map(function (t) {
+        return '<button class="teamknopf' + (t.id === jetzt2 ? ' jetzt' : '') + '" type="button" data-team="' + esc(t.id) + '">' + av(t) + '<span>' + esc(t.name) + '</span></button>';
+      }).join('') + '</div></div>' + (umbenennen ? '<p class="mitte"><button class="link" type="button" id="abbrechen">Abbrechen</button></p>' : '');
   }
   function teamwahl() {
     return '<h1>Wählen Sie Ihr Team</h1><p class="leise">Ihr Tisch ist ein Team. Tippen Sie Ihr Team an.</p><div class="teams">' + z.teams.map(function (t) {
@@ -593,7 +615,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       '<p class="leise">' + T.e + ' ' + T.name + '. Schauen Sie zum Beamer und rufen Sie nicht rein.</p></div>';
   }
   function radLoesung(f) {
-    var t = radTeam(), T = RADHANDY[f.typ] || RADHANDY.quiz, richtig = f.wertung === 'richtig', meins = !!(z.ich && z.ich.id === f.team);
+    var t = radTeam(), T = RADHANDY[f.typ] || RADHANDY.quiz, richtig = f.wertung === 'richtig', meins = !!(z.ich && (z.ich.team || z.ich.id) === f.team);
     var titel = richtig ? (meins ? 'Ihr Team hat es geschafft!' : 'Punkte für Team ' + esc(t.name)) : 'Diesmal keine Punkte.';
     var loes = f.typ === 'quiz' ? '<p>' + esc(f.aufgabe || '') + '</p><p>Lösung: <b>' + esc(f.antwort || '') + '</b></p>'
       : '<p>' + T.e + ' ' + T.name + ': <b>' + esc(f.aufgabe || '') + '</b></p>';
@@ -1513,9 +1535,16 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   }
 
   /* ---------- Auflösung ---------- */
-  function plus(p) { return '<span class="plus">+' + (p || 0) + ' Punkte</span>'; }
+  // Für sich mit Teamwertung: In Teamrunden gehen die Punkte nur aufs Teamkonto
+  function plus(p) { return '<span class="plus">+' + (p || 0) + (mix() && teams() ? ' fürs Team' : ' Punkte') + '</span>'; }
   function platzzeile() {
     if (!z.ich) return '';
+    if (mix()) {
+      var t = z.team, te = z.teamErgebnis;
+      return '<p class="platzzeile">Sie sind auf <b>Platz ' + z.ich.platz + '</b> von ' + z.von + ', insgesamt <b>' + z.ich.punkte + ' Punkte</b>.' +
+        (t ? '<br>' + (te && te.punkte != null && z.phase === 'aufloesung' ? 'Ihr Team bekommt +' + te.punkte + ' (Schnitt pro Kopf). ' : '') +
+          'Team ' + esc(t.name) + ' ist auf Platz ' + t.platz + ' von ' + t.von + ' (' + t.punkte + ' Punkte).' : '') + '</p>';
+    }
     return '<p class="platzzeile">' + (teams() ? 'Ihr Team ist' : 'Sie sind') + ' auf <b>Platz ' + z.ich.platz + '</b> von ' + z.von + ', insgesamt <b>' + z.ich.punkte + ' Punkte</b>.</p>';
   }
   function infoBlock(f) { return f.info ? '<div class="infotext">' + esc(f.info) + (f.quelle ? '<small>Quelle: ' + esc(f.quelle) + '</small>' : '') + '</div>' : ''; }
@@ -1594,10 +1623,18 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       (f.foto ? '<img class="geofoto" alt="Foto zur Frage" src="' + WIKI[0] + esc(f.foto) + '" data-pfad="' + esc(f.foto) + '">' : '');
   }
   function rangliste() {
-    var top = z.top || [], ich = z.ich, html = '<div class="rang">';
+    var top = z.top || [], ich = z.ich, html = '<div class="rang">' + (mix() ? '<h2>Einzeln</h2>' : '');
     html += top.map(function (r) { return '<div class="rz' + (r.platz <= 3 ? ' p' + r.platz : '') + (ich && r.id === ich.id ? ' ich' : '') + '"><span class="p">' + r.platz + '</span>' + av(r) + '<span class="n">' + esc(r.name) + '</span><span class="pk">' + r.punkte + '</span></div>'; }).join('');
     if (ich && !top.some(function (r) { return r.id === ich.id; })) html += '<div class="lucke">⋮</div><div class="rz ich"><span class="p">' + ich.platz + '</span>' + av(ich) + '<span class="n">' + esc(ich.name) + '</span><span class="pk">' + ich.punkte + '</span></div>';
     return html + '</div>';
+  }
+  function teamRang() {
+    if (!mix() || !z.teamTop) return '';
+    var mein = z.ich && z.ich.team;
+    return '<div class="rang"><h2>Teams</h2>' + z.teamTop.map(function (r) {
+      return '<div class="rz' + (r.platz <= 3 ? ' p' + r.platz : '') + (r.id === mein ? ' ich' : '') + '"><span class="p">' + r.platz + '</span>' + av(r) +
+        '<span class="n">' + esc(r.name) + '</span><span class="pk">' + r.punkte + '</span></div>';
+    }).join('') + '</div>';
   }
   function platzKreis() { return '<div class="platzgross"><div><b>' + z.ich.platz + '.</b><small>von ' + z.von + '</small></div></div>'; }
 
@@ -1622,7 +1659,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var hl = z.phase === 'frage' && z.frage && z.frage.art === 'hoeher';
     var rad = z.phase === 'frage' && z.frage && z.frage.art === 'rad' ? JSON.stringify([z.rad, z.frage.gedreht, z.frage.typ, z.frage.team, radSteht()]) : '';
     var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', hl ? '' : JSON.stringify(z.meine), umbenennen,
-      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr, bl, rad].join('|');
+      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr, bl, rad,
+      mix() ? JSON.stringify([z.team, z.teamTop, z.teamErgebnis]) : ''].join('|');
     // Beim Tippen des Namens nicht neu zeichnen, sonst ist das Eingabefeld leer
     if ((!ich || umbenennen) && z.phase !== 'ende') schluessel = 'anmelden|' + umbenennen + '|' + (ich ? ich.name : '');
     if (z.runde && z.runde.bilder) ladeVor(z.runde.bilder);
@@ -1631,14 +1669,16 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var seite = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, !!ich].join('|');
     if (seite !== letzteSeite) { letzteSeite = seite; window.scrollTo(0, 0); }
     if ((!ich || umbenennen) && z.phase !== 'ende') {
-      inhalt.innerHTML = teams() ? teamwahl() : namensform(warDabei && !ich ? 'Ihr Name wurde entfernt. Bitte wählen Sie einen anderen.' : '');
+      var weg = warDabei && !ich ? 'Ihr Name wurde entfernt. Bitte wählen Sie einen anderen.' : '';
+      inhalt.innerHTML = mix() ? mixwahl(weg) : teams() ? teamwahl() : namensform(weg);
       var feld = document.getElementById('name'); if (feld && !('ontouchstart' in window)) feld.focus();
       return;
     }
     if (z.phase === 'lobby') {
       inhalt.innerHTML = '<div class="karte">' + av(ich, 'riesig') + '<h1>Sie sind dabei!</h1><p class="name">' + (teams() ? 'Team ' : '') + esc(ich.name) + '</p>' +
+        (mix() && z.team ? '<p class="teamzeile">für <b>Team ' + esc(z.team.name) + '</b></p>' : '') +
         '<p class="leise">Schauen Sie zum Beamer. Gleich geht es los.</p></div>' +
-        '<p class="mitte"><button class="link" type="button" id="umbenennen">' + (teams() ? 'Falsches Team? Team wechseln' : 'Namen ändern') + '</button></p>';
+        '<p class="mitte"><button class="link" type="button" id="umbenennen">' + (mix() ? 'Namen oder Team ändern' : teams() ? 'Falsches Team? Team wechseln' : 'Namen ändern') + '</button></p>';
     } else if (z.phase === 'runde') {
       var farben = ['var(--d)', 'var(--a)', 'var(--b)', 'var(--c)'];
       inhalt.innerHTML = '<div class="mitte"><div class="ort">Runde ' + z.runde.nr + ' von ' + z.runde.von + '</div><div class="rundenscheibe" style="--f:' + farben[(z.runde.nr - 1) % 4] + '">' + z.runde.zeichen + '</div>' +
@@ -1663,12 +1703,15 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       letzterStand = z.runde.nr;
       var d = vorigerPlatz ? vorigerPlatz - ich.platz : 0;
       inhalt.innerHTML = '<div class="mitte"><div class="ort">Zwischenstand nach Runde ' + z.runde.nr + '</div></div>' + platzKreis() +
-        '<p class="trend' + (d > 0 ? ' hoch' : d < 0 ? ' runter' : '') + '">' + (d > 0 ? '▲ ' + d + (d === 1 ? ' Platz' : ' Plätze') + ' nach oben' : d < 0 ? '▼ ' + (-d) + (d === -1 ? ' Platz' : ' Plätze') + ' nach unten' : (ich.platz === 1 ? 'Ganz vorn. Weiter so!' : 'Noch ist alles drin.')) + '</p>' + rangliste();
+        '<p class="trend' + (d > 0 ? ' hoch' : d < 0 ? ' runter' : '') + '">' + (d > 0 ? '▲ ' + d + (d === 1 ? ' Platz' : ' Plätze') + ' nach oben' : d < 0 ? '▼ ' + (-d) + (d === -1 ? ' Platz' : ' Plätze') + ' nach unten' : (ich.platz === 1 ? 'Ganz vorn. Weiter so!' : 'Noch ist alles drin.')) + '</p>' + rangliste() + teamRang();
       standPlatz = ich.platz;
     } else if (z.phase === 'ende') {
       var p = ich ? ich.platz : null, medaille = { 1: '🏆', 2: '🥈', 3: '🥉' }[p] || '🎄';
       inhalt.innerHTML = '<div class="karte"><div class="gross">' + medaille + '</div><h1>' + (p === 1 ? (teams() ? 'Ihr Team hat gewonnen!' : 'Sie haben gewonnen!') : p ? 'Platz ' + p + ' von ' + z.von : 'Das Quiz ist vorbei.') + '</h1>' +
-        (ich ? '<p class="leise">' + ich.punkte + ' Punkte</p>' : '') + '<p style="margin-top:12px;font-weight:800;color:var(--gold)">Frohe Weihnachten und einen guten Rutsch!</p></div>' + (z.top ? rangliste() : '');
+        (ich ? '<p class="leise">' + ich.punkte + ' Punkte</p>' : '') +
+        // Für sich mit Teamwertung: dazu, wie das eigene Team abgeschnitten hat
+        (mix() && z.team ? '<p class="teamzeile">' + (z.team.platz === 1 ? '🏆 <b>Ihr Team ' + esc(z.team.name) + ' hat gewonnen!</b>' : 'Team <b>' + esc(z.team.name) + '</b>: Platz ' + z.team.platz + ' von ' + z.team.von) + '</p>' : '') +
+        '<p style="margin-top:12px;font-weight:800;color:var(--gold)">Frohe Weihnachten und einen guten Rutsch!</p></div>' + (z.top ? rangliste() : '') + teamRang();
     }
   }
   var letzterStand = null, letzteSeite = '', radVibriert = '', imUhrZeichnen = false;
@@ -1786,7 +1829,16 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var t = e.target.closest('.teamknopf');
     if (t) {
       fehler(''); wachHalten();
-      post('team', { team: t.dataset.team }).then(function () { umbenennen = false; letzterSchluessel = ''; abfragen(); }).catch(function (err) { fehler(err.message); });
+      var mitName = {};
+      if (mix()) {
+        var nf = document.getElementById('name'), nm = nf ? nf.value.trim() : '';
+        if (nm.length < 2) { fehler('Bitte zuerst einen Spitznamen mit 2 bis 16 Zeichen eingeben.'); if (nf) nf.focus(); return; }
+        mitName = { name: nm };
+      }
+      post('team', Object.assign({ team: t.dataset.team }, mitName)).then(function (j) {
+        if (j && j.name) { daten.name = j.name; merken(); warDabei = true; }
+        umbenennen = false; letzterSchluessel = ''; abfragen();
+      }).catch(function (err) { fehler(err.message); });
       return;
     }
     if (e.target.closest('#umbenennen')) { umbenennen = true; letzterSchluessel = ''; zeichnen(); return; }

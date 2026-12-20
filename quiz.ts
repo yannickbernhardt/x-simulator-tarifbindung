@@ -1180,6 +1180,8 @@ type TeamErgebnis = { n: number; richtig: number; punkte: number; anteil?: numbe
 type Bestwert = { id: string; pid: string; wert: number };
 type Ergebnis = {
   teams: Record<string, TeamErgebnis>; // je Einheit: Team oder Spieler
+  einzeln?: Record<string, TeamErgebnis>; // für sich mit Teamwertung: je Handy, wie im Einzelspiel gewertet
+  einzelTop?: Bestwert[];                 // für sich mit Teamwertung: Bestenliste der Handys (statt nur der Teams)
   antworten: number;
   verteilung?: number[];          // Auswahl: wie oft jede Antwort
   karten?: { richtig: number; ja: number; nein: number }[]; // Urteil-Spiel je Karte
@@ -1241,6 +1243,10 @@ type Spiel = {
   radReihe?: string[];                // Glücksrad: Teams mit Handys, in dieser Reihenfolge dran (fest ab dem ersten Zug)
   radWeg?: number[];                  // Glücksrad: Aufgaben, die in diesem Spiel schon dran waren
   radVorne?: string[];                // Glücksrad: Handys, die schon vorne waren (die anderen kommen zuerst dran)
+  /* Für sich, mit Teamwertung (wie bei Mario Kart im Team): intern ein Teamspiel, dazu Spitznamen und eigene Punkte.
+     punkte zählt weiter je Team (Schnitt pro Kopf plus Teamrunden), einzelpunkte je Handy (ohne Teamrunden). */
+  mix?: boolean;
+  einzelpunkte?: Record<string, number>;
 };
 /* Ein Zug am Glücksrad: team ist dran, pid erklärt, spielt vor oder summt (beim Quiz niemand), a ist die Aufgabe,
    feld das Feld, auf dem das Rad stehen bleibt, gedreht der Zeitpunkt des Drehens (0 = noch nicht gedreht) */
@@ -1950,7 +1956,8 @@ async function loescheAlles(kv: Deno.Kv, code: string, mitSpielern: boolean) {
 }
 
 /* ---------- Bestenliste ---------- */
-type Zeile = { id: string; name: string; e: string; c: string; punkte: number; platz: number; mitglieder: number; beantwortet: number; korrektur: number };
+type Zeile = { id: string; name: string; e: string; c: string; punkte: number; platz: number; mitglieder: number; beantwortet: number; korrektur: number;
+  team?: string };
 function rangliste(s: Spiel, spieler: Spieler[], antworten: Antwort[]): Zeile[] {
   const ids = einheiten(s, spieler);
   const zeilen: Zeile[] = ids.map((id) => {
@@ -1971,6 +1978,31 @@ function rangliste(s: Spiel, spieler: Spieler[], antworten: Antwort[]): Zeile[] 
   return zeilen;
 }
 const kurzeZeile = ({ id, name, e, c, punkte, platz }: Zeile) => ({ id, name, e, c, punkte, platz });
+/* Für sich mit Teamwertung: Bestenliste der Einzelnen, Bild und Farbe vom eigenen Team */
+function einzelListe(s: Spiel, spieler: Spieler[]): Zeile[] {
+  const zeilen: Zeile[] = spieler.filter((x) => x.name).map((x) => {
+    const t = TEAMS.find((y) => y.id === x.team);
+    return { id: x.pid, name: x.name!, e: t?.e ?? "?", c: t?.c ?? farbeVon(x.pid), punkte: s.einzelpunkte?.[x.pid] ?? 0, platz: 0, mitglieder: 1,
+      beantwortet: 0, korrektur: 0, team: x.team };
+  });
+  zeilen.sort((a, b) => b.punkte - a.punkte || a.name.localeCompare(b.name, "de"));
+  zeilen.forEach((z, i) => (z.platz = i > 0 && z.punkte === zeilen[i - 1].punkte ? zeilen[i - 1].platz : i + 1));
+  return zeilen;
+}
+/* Für sich mit Teamwertung: Jedes Handy wird gewertet wie im Einzelspiel. Die Teampunkte dieser Frage sind der Schnitt
+   pro Kopf (wer im Team nicht antwortet, zählt mit 0). Teamrunden (Buzzer, Glücksrad, Tresor, Bluff) zählen nur fürs Team. */
+function mitEinzelwertung(s: Spiel, rd: Runde, fr: Frage, e: Ergebnis, antworten: Antwort[], spieler: Spieler[], extra?: { hoeher?: HoeherStand[] }) {
+  const sicht: Spiel = { ...s, modus: "einzeln" };
+  const ei = auswerten(sicht, rd, fr, antworten.map((a) => ({ ...a, team: a.pid })), spieler.map((x) => ({ ...x, team: x.pid })),
+    extra?.hoeher ? { hoeher: extra.hoeher.map((x) => ({ ...x, team: x.pid })) } : undefined);
+  e.einzeln = ei.teams;
+  e.einzelTop = ei.top;
+  for (const t of s.teams) {
+    const leute = spieler.filter((x) => x.team === t);
+    if (!e.teams[t]) continue;
+    e.teams[t].punkte = leute.length ? Math.round(leute.reduce((n, x) => n + (ei.teams[x.pid]?.punkte ?? 0), 0) / leute.length) : 0;
+  }
+}
 
 /* ---------- Antworten an Beamer und Handys ---------- */
 function rundeOeffentlich(s: Spiel) {
@@ -2101,15 +2133,20 @@ async function lehrerStand(kv: Deno.Kv, s: Spiel) {
   if (s.phase === "frage" && runde(s)?.art === "hoeher") {
     const alle = await hoeherListe(kv, s.code, qKey(s));
     const sortiert = [...alle].sort((a, b) => b.serie - a.serie || a.ts - b.ts);
-    const beste = s.modus === "teams" ? sortiert.filter((x, i) => sortiert.findIndex((y) => y.team === x.team) === i) : sortiert;
+    const beste = s.modus === "teams" && !s.mix ? sortiert.filter((x, i) => sortiert.findIndex((y) => y.team === x.team) === i) : sortiert;
     hoeher = { spielen: alle.filter((x) => !x.aus && !x.fertig).length, fertig: alle.filter((x) => x.aus || x.fertig).length,
-      top: beste.slice(0, 5).map((x) => { const z = liste.find((y) => y.id === x.team); return { id: x.team, name: z?.name ?? "?", e: z?.e ?? "?", c: z?.c ?? FARBEN[0], serie: x.serie, aus: x.aus }; }) };
+      top: beste.slice(0, 5).map((x) => {
+        // Für sich mit Teamwertung: die Serien der Einzelnen mit Spitznamen
+        const z = s.mix ? einzelListe(s, spieler).find((y) => y.id === x.pid) : liste.find((y) => y.id === x.team);
+        return { id: s.mix ? x.pid : x.team, name: z?.name ?? "?", e: z?.e ?? "?", c: z?.c ?? FARBEN[0], serie: x.serie, aus: x.aus };
+      }) };
   }
   return {
-    code: s.code, modus: s.modus, phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(), teams: s.teams,
+    code: s.code, modus: s.modus, mix: !!s.mix, einzeln: s.mix ? einzelListe(s, spieler) : null,
+    phase: s.phase, r: s.r, f: s.f, start: s.start, dauer: dauerMs(s), jetzt: Date.now(), teams: s.teams,
     runden: s.runden.map((id) => ({ id, titel: RUNDE.get(id)!.titel, zeichen: RUNDE.get(id)!.zeichen })),
     runde: rundeOeffentlich(s), frage: frageOeffentlich(s, true), spieler: spieler.length, antworten: antworten.length,
-    liste, ergebnis, bestwerte: ergebnis ? mitNamen(liste, ergebnis.top) : [],
+    liste, ergebnis, bestwerte: ergebnis ? (ergebnis.einzelTop ? mitNamen(einzelListe(s, spieler), ergebnis.einzelTop) : mitNamen(liste, ergebnis.top)) : [],
     hatBuzzer: hatBuzzer(s), geraete, buzz: await buzzStand(kv, s), tresor, bluff, hoeher,
   };
 }
@@ -2147,7 +2184,9 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   if (pfad === "/api/quiz" && req.method === "POST") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
     const b = await h.leseBody(req);
-    const modus: Modus = b?.modus === "teams" ? "teams" : "einzeln";
+    // „mix“: für sich spielen, mit Teamwertung. Intern ein Teamspiel, damit Buzzer, Glücksrad, Tresor und Bluff gehen.
+    const mix = b?.modus === "mix";
+    const modus: Modus = b?.modus === "teams" || mix ? "teams" : "einzeln";
     const anzahl = Number.isInteger(b?.teams) ? Math.min(6, Math.max(2, b!.teams as number)) : 5;
     const gewaehlt = Array.isArray(b?.runden) ? (b!.runden as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const set = SETS.find((x) => x.id === b?.set) ?? SETS[0]; // ältere Startseiten schicken kein Set: KFZ
@@ -2157,7 +2196,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     let code = "";
     do code = zufall(4); while (await holeSpiel(kv, code));
     const s: Spiel = { code, erstellt: Date.now(), modus, teams: modus === "teams" ? TEAMS.slice(0, anzahl).map((t) => t.id) : [],
-      runden, phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: 0 };
+      runden, phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: 0, ...(mix ? { mix: true, einzelpunkte: {} } : {}) };
     await kv.atomic().set(k.spiel(code), s, { expireIn: ABLAUF }).set(...zaehler(k.vSpieler(code))).set(...zaehler(k.vAntworten(code))).commit();
     spielCache.set(code, { zeit: Date.now(), wert: s }); // die Prüfung oben hat „gibt es nicht“ zwischengespeichert
     return h.json({ code }, 201);
@@ -2197,7 +2236,9 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       if (!neu.geloest.includes(q)) {
         const extra = rd.art === "tresor" ? { tresor: await tresorListe(kv, code, q, true) }
           : rd.art === "hoeher" ? { hoeher: await hoeherListe(kv, code, q, true) } : undefined;
-        const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true), extra);
+        const antworten = await alleAntworten(kv, code, q, true), spieler = await alleSpieler(kv, code, true);
+        const e = auswerten(neu, rd, fr, antworten, spieler, extra);
+        if (neu.mix && !nurTeams(rd)) mitEinzelwertung(neu, rd, fr, e, antworten, spieler, extra);
         atomar.set(k.ergebnis(code, q), e, { expireIn: ABLAUF });
         // Glücksrad: Die Aufgabe ist verbraucht, wer vorne war, kommt später wieder dran
         if (rd.art === "rad" && neu.rad && neu.rad.a >= 0) {
@@ -2205,6 +2246,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
           if (neu.rad.pid) (neu.radVorne ??= []).push(neu.rad.pid);
         }
         for (const [id, x] of Object.entries(e.teams)) neu.punkte[id] = (neu.punkte[id] ?? 0) + x.punkte;
+        if (e.einzeln) for (const [pid, x] of Object.entries(e.einzeln)) (neu.einzelpunkte ??= {})[pid] = (neu.einzelpunkte[pid] ?? 0) + x.punkte;
         neu.geloest.push(q);
       }
       neu.phase = "aufloesung";
@@ -2343,6 +2385,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         atomar.delete(k.spieler(code, pid));
         if (sp.name) atomar.delete(k.name(code, nameSchluessel(sp.name)));
         if (neu.modus === "einzeln") { delete neu.punkte[pid]; delete neu.korrektur[pid]; }
+        if (neu.einzelpunkte) delete neu.einzelpunkte[pid];
         spielerGeaendert = true;
         break;
       }
@@ -2350,6 +2393,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         await loescheAlles(kv, code, b.spieler === true);
         Object.assign(neu, { phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: alt.lauf + 1 });
         delete neu.rad; delete neu.radReihe; delete neu.radWeg; delete neu.radVorne;
+        if (neu.mix) neu.einzelpunkte = {};
         spielerGeaendert = true;
         break;
       default:
@@ -2373,7 +2417,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const antworten = imSpiel ? await alleAntworten(kv, code, qKey(s)) : [];
     const meine = ich && imSpiel ? antworten.find((a) => a.pid === pid) ?? null : null;
     const out: Record<string, unknown> = {
-      phase: s.phase, jetzt: Date.now(), start: s.start, dauer: dauerMs(s), modus: s.modus, code: s.code,
+      phase: s.phase, jetzt: Date.now(), start: s.start, dauer: dauerMs(s), modus: s.mix ? "mix" : s.modus, code: s.code,
       teams: s.modus === "teams" ? s.teams.map((id) => TEAMS.find((x) => x.id === id)!) : null,
       runde: rundeOeffentlich(s), frage: imSpiel ? frageOeffentlich(s, s.phase === "aufloesung") : null,
       meine: meine ? meine.w : null, ich: null,
@@ -2384,12 +2428,23 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       out.ich = zeile ? { ...kurzeZeile(zeile), pid } : null;
       out.von = liste.length;
       if (s.phase === "aufloesung" || s.phase === "stand" || s.phase === "ende") out.top = liste.slice(0, 5).map(kurzeZeile);
+      // Für sich mit Teamwertung: Kopfzeile, Platz und Bestenliste sind die eigenen, das Team steht extra daneben
+      const einzeln = s.mix ? einzelListe(s, spieler) : null;
+      if (einzeln) {
+        const mein = einzeln.find((x) => x.id === pid);
+        out.team = zeile ? { ...kurzeZeile(zeile), von: liste.length } : null;
+        out.ich = mein ? { ...kurzeZeile(mein), pid, team: ich.team } : null;
+        out.von = einzeln.length;
+        if (s.phase === "aufloesung" || s.phase === "stand" || s.phase === "ende") { out.top = einzeln.slice(0, 5).map(kurzeZeile); out.teamTop = liste.map(kurzeZeile); }
+      }
       if (s.phase === "aufloesung") {
         const e = await holeErgebnis(kv, s, qKey(s));
         const rd = runde(s), fr = frage(s);
         out.ergebnis = e?.teams[ich.team] ?? null;
+        if (einzeln && e?.einzeln) { out.ergebnis = e.einzeln[pid] ?? null; out.teamErgebnis = e.teams[ich.team] ?? null; }
         if (e) out.info = { bestzeit: e.bestzeit ?? null, schnittMs: e.schnittMs ?? null, maxTipps: e.maxTipps ?? null,
-          schnittTipps: e.schnittTipps ?? null, bestwerte: mitNamen(liste, e.top), perfekt: e.perfekt ?? null, antworten: e.antworten,
+          schnittTipps: e.schnittTipps ?? null, bestwerte: einzeln && e.einzelTop ? mitNamen(einzeln, e.einzelTop) : mitNamen(liste, e.top),
+          perfekt: e.perfekt ?? null, antworten: e.antworten,
           schnittKm: e.schnittKm ?? null, schnittJahre: e.schnittJahre ?? null, schnittFehler: e.schnittFehler ?? null, median: e.median ?? null,
           treffer: e.treffer ?? null, schnittSerie: e.schnittSerie ?? null,
           meinung: e.meinung ? { ja: e.meinung.ja, nein: e.meinung.nein, prozent: e.meinung.prozent, schnitt: e.meinung.schnitt } : null };
@@ -2552,6 +2607,21 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const alt = (await kv.get<Spieler>(k.spieler(code, pid))).value;
     if (alt && alt.team !== team && s.phase !== "lobby") return h.fehler("Das Team lässt sich nur vor dem Start wechseln.", 409);
     if (!alt && (await alleSpieler(kv, code, true)).length >= MAX_SPIELER) return h.fehler("Das Quiz ist voll.", 409);
+    if (s.mix) {
+      // Für sich mit Teamwertung: Spitzname und Team kommen zusammen, jeder Name nur einmal, ändern nur vor dem Start
+      const name = bereinigeName(b.name);
+      if (Array.from(name).length < NAME_MIN) return h.fehler(`Bitte zuerst einen Spitznamen mit ${NAME_MIN} bis ${NAME_MAX} Zeichen eingeben.`);
+      if (alt?.name && alt.name !== name && s.phase !== "lobby") return h.fehler("Den Namen können Sie nur vor dem Start ändern.", 409);
+      const nk = k.name(code, nameSchluessel(name));
+      const gleich = !!alt?.name && nameSchluessel(alt.name) === nameSchluessel(name);
+      const a = (gleich ? kv.atomic() : kv.atomic().check({ key: nk, versionstamp: null })).set(nk, pid, { expireIn: ABLAUF })
+        .set(k.spieler(code, pid), { pid, team, name, ts: alt?.ts ?? Date.now() }, { expireIn: ABLAUF })
+        .set(...zaehler(k.vSpieler(code)));
+      if (alt?.name && !gleich) a.delete(k.name(code, nameSchluessel(alt.name)));
+      if (!(await a.commit()).ok) return h.fehler("Diesen Namen gibt es schon. Bitte einen anderen wählen.", 409);
+      versionCache.delete(code);
+      return h.json({ ok: true, team, name });
+    }
     await kv.atomic().set(k.spieler(code, pid), { pid, team, ts: alt?.ts ?? Date.now() }, { expireIn: ABLAUF })
       .set(...zaehler(k.vSpieler(code))).commit();
     versionCache.delete(code);

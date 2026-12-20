@@ -103,6 +103,7 @@ h1, h2, p { margin: 0; }
 .wahl2 button b { display: block; font-size: calc(var(--u) * 1.25); }
 .wahl2 button small { color: var(--leise); font-size: calc(var(--u) * .95); }
 .wahl2 button[aria-pressed="true"] { border-color: var(--gold); background: #4D2A41; }
+#modus button[data-m="mix"] { grid-column: 1 / -1; }
 .klassenwahl { margin-top: calc(var(--u) * 2.6); max-width: 34em; }
 .klassenwahl h2 { font-size: calc(var(--u) * 1.25); font-weight: 800; margin-bottom: calc(var(--u) * .8); }
 .teamzahl[hidden] { display: none; }
@@ -142,6 +143,13 @@ h1, h2, p { margin: 0; }
 .teamkarte { background: var(--flaeche2); border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * .9) calc(var(--u) * 1); display: flex; align-items: center; gap: calc(var(--u) * .8); font-weight: 800; font-size: calc(var(--u) * 1.3); }
 .teamkarte .av { width: calc(var(--u) * 3); height: calc(var(--u) * 3); font-size: calc(var(--u) * 1.6); }
 .teamkarte small { display: block; font-weight: 600; color: var(--leise); font-size: calc(var(--u) * .95); }
+/* Für sich mit Teamwertung: oben die Teams mit Zahl, darunter alle Spitznamen mit dem Bild ihres Teams */
+.namen.mixnamen { display: grid; gap: calc(var(--u) * 1); max-height: none; }
+.teamreihe { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .6); }
+.teampille { display: inline-flex; align-items: center; gap: calc(var(--u) * .5); background: var(--flaeche2); border-radius: 99px; padding: calc(var(--u) * .3) calc(var(--u) * 1) calc(var(--u) * .3) calc(var(--u) * .3); font-weight: 800; font-size: calc(var(--u) * 1.15); }
+.teampille .av { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); font-size: calc(var(--u) * 1.1); }
+.teampille b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.mixchips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .6); max-height: 26vh; overflow: hidden; align-content: flex-start; }
 @keyframes rein { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Rundenkarte */
@@ -317,6 +325,13 @@ h1, h2, p { margin: 0; }
 .liste.teams .zeile .av { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); font-size: calc(var(--u) * 1.9); }
 .liste.teams .zeile .pk { font-size: calc(var(--u) * 2.3); }
 .weitere { color: var(--leise); font-size: calc(var(--u) * 1.2); }
+/* Für sich mit Teamwertung: Teams links, die besten Einzelnen rechts */
+.mixspalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 3.4); min-height: 0; align-items: start; }
+.mixspalten h2 { font-size: calc(var(--u) * 1.6); font-weight: 900; color: var(--gold); margin-bottom: calc(var(--u) * .7); display: flex; align-items: baseline; gap: calc(var(--u) * .8); }
+.mixspalten h2 small { font-size: calc(var(--u) * 1.05); font-weight: 700; color: var(--leise); }
+.mixspalten .liste { grid-auto-flow: row; }
+.mixspalten .liste.eins { width: 100%; }
+.mixspalten .weitere { margin-top: calc(var(--u) * .6); }
 
 /* Siegerehrung */
 .ende { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1); justify-items: center; text-align: center; }
@@ -333,6 +348,14 @@ h1, h2, p { margin: 0; }
 .rest span { background: var(--flaeche); border-radius: 99px; padding: calc(var(--u) * .3) calc(var(--u) * .9); font-weight: 700; }
 .rest span b { color: var(--leise); margin-right: .35em; }
 .gruss2 { font-size: calc(var(--u) * 1.9); font-weight: 800; color: var(--gold); margin-top: calc(var(--u) * .6); }
+.einzelbeste { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .5); justify-content: center; align-items: center; max-width: calc(var(--u) * 100); margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 1.15); }
+.einzelbeste .kopf { font-weight: 900; color: var(--gold); margin-right: calc(var(--u) * .4); }
+.einzelbeste span.e { display: inline-flex; align-items: center; gap: calc(var(--u) * .45); background: var(--flaeche); border-radius: 99px; padding: calc(var(--u) * .3) calc(var(--u) * 1) calc(var(--u) * .3) calc(var(--u) * .35); font-weight: 800; }
+.einzelbeste span.e .av { width: calc(var(--u) * 2); height: calc(var(--u) * 2); font-size: calc(var(--u) * 1.05); }
+.einzelbeste span.e.p1 { background: var(--gold); color: var(--tinte); }
+.einzelbeste span.e.p2 { background: var(--silber); color: var(--tinte); }
+.einzelbeste span.e.p3 { background: var(--bronze); color: var(--tinte); }
+.einzelbeste span.e i { font-style: normal; opacity: .75; font-variant-numeric: tabular-nums; }
 
 /* Buzzer-Runde */
 .bzfrage .kat { color: var(--text); background: var(--flaeche2); border-radius: 99px; padding: 0 calc(var(--u) * .7); font-weight: 700; }
@@ -783,7 +806,8 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
         }).join('') + '</div></div>' : '') +
         '</div><div class="einst"><h2>Wie wird gespielt?</h2><div class="wahl2" id="modus">' +
         '<button type="button" aria-pressed="true" data-m="einzeln"><b>Jede und jeder für sich</b><small>mit selbst gewähltem Spitznamen</small></button>' +
-        '<button type="button" aria-pressed="false" data-m="teams"><b>In Teams</b><small>Punkte aller Handys im Team zählen</small></button></div>' +
+        '<button type="button" aria-pressed="false" data-m="teams"><b>In Teams</b><small>Punkte aller Handys im Team zählen</small></button>' +
+        '<button type="button" aria-pressed="false" data-m="mix"><b>Für sich, mit Teamwertung</b><small>wie Mario Kart im Team: eigene Punkte und Bestenliste, dazu zählt der Schnitt pro Kopf fürs Team</small></button></div>' +
         '<div class="teamzahl" id="teamzahl" hidden>Teams: ' + [2, 3, 4, 5, 6].map(function (z) { return '<button type="button" aria-pressed="' + (z === anzahl) + '" data-z="' + z + '">' + z + '</button>'; }).join('') + '</div>' +
         '<h2>Welche Runden?</h2><div class="rliste" id="runden-wahl">' + rundenWahl() +
         '</div><div class="summe" id="summe"></div><button class="knopf haupt" id="anlegen" type="button">Quiz anlegen</button></div></div>';
@@ -797,7 +821,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       // Mit Buzzer-Runde oder Team-Tresor wird in Teams gespielt: dann gleich „In Teams“ mit 6 Teams vorwählen
       function teamsWennBuzzer() {
         var mitBuzzer = gewaehlt().some(function (id) { return rundeVon[id] && (rundeVon[id].nurTeams || rundeVon[id].art === 'buzzer'); });
-        if (!mitBuzzer || modus === 'teams') return;
+        if (!mitBuzzer || modus !== 'einzeln') return;
         modus = 'teams'; anzahl = 6;
         [].forEach.call(document.getElementById('modus').children, function (x) { x.setAttribute('aria-pressed', String(x.dataset.m === 'teams')); });
         var tz = document.getElementById('teamzahl'); tz.hidden = false;
@@ -819,7 +843,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
         var b = e.target.closest('button'); if (!b) return;
         modus = b.dataset.m;
         [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        document.getElementById('teamzahl').hidden = modus !== 'teams';
+        document.getElementById('teamzahl').hidden = modus === 'einzeln';
       });
       document.getElementById('teamzahl').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
@@ -878,6 +902,21 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     var dabei = document.getElementById('dabei'), namen = document.getElementById('namen');
     if (!dabei || !namen) return;
     dabei.innerHTML = s.spieler ? '<b class="zahl">' + s.spieler + '</b>' + (s.spieler === 1 ? ' ist dabei.' : ' sind dabei.') : 'Noch niemand dabei. Gleich geht es los.';
+    if (s.mix) {
+      // Für sich mit Teamwertung: Teams mit Zahl, darunter die Spitznamen (unpassende nimmt die Lehrkraft mit × heraus)
+      namen.className = 'namen mixnamen';
+      var neueB = {};
+      var chips = (s.einzeln || []).slice().reverse().map(function (z) {
+        neueB[z.id + z.name] = 1;
+        return '<span class="chip' + (bekannte[z.id + z.name] ? '' : ' neu') + '">' + av(z) + '<span>' + esc(z.name) + '</span>' +
+          '<button class="weg" type="button" data-pid="' + esc(z.id) + '" title="' + esc(z.name) + ' entfernen" aria-label="' + esc(z.name) + ' entfernen">×</button></span>';
+      }).join('');
+      bekannte = neueB;
+      namen.innerHTML = '<div class="teamreihe">' + s.liste.map(function (t) {
+        return '<span class="teampille">' + av(t) + '<span>' + esc(t.name) + '</span><b>' + t.mitglieder + '</b></span>';
+      }).join('') + '</div><div class="mixchips">' + chips + '</div>';
+      return;
+    }
     if (s.modus === 'teams') {
       namen.className = 'teamkarten';
       namen.innerHTML = s.liste.map(function (t) { return '<div class="teamkarte">' + av(t) + '<span>' + esc(t.name) + '<small>' + t.mitglieder + (t.mitglieder === 1 ? ' Handy' : ' Handys') + '</small></span></div>'; }).join('');
@@ -893,7 +932,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
   }
   function lobby(s) {
     var adr = location.origin + '/quiz/' + s.code;
-    var schritt2 = s.modus === 'teams' ? 'Ein Team antippen. Ihr Tisch ist ein Team.' : 'Einen Spitznamen eingeben.';
+    var schritt2 = s.mix ? 'Spitznamen eingeben, dann das Team antippen. Ihr Tisch ist ein Team.' : s.modus === 'teams' ? 'Ein Team antippen. Ihr Tisch ist ein Team.' : 'Einen Spitznamen eingeben.';
     return '<div class="lobby"><div class="qrkarte"><div class="qr">' + qrHtml(adr) + '</div><div class="code">' + esc(s.code.toUpperCase()) + '</div>' +
       '<div class="adr">' + esc(location.host) + '/quiz/' + esc(s.code) + '</div></div><div><h1>Weihnachts&shy;quiz</h1>' +
       '<ol class="schritte"><li><span class="nr">1</span><span>QR-Code scannen.</span></li><li><span class="nr">2</span><span>' + schritt2 + '</span></li>' +
@@ -1051,9 +1090,11 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     var f = s.frage;
     if (!aufg) return '<div class="schaetzfeld">' + scheibeSvg() + '<p>Am Handy eine Zahl eintippen' + (f.einheit ? ' (in ' + esc(f.einheit) + ')' : '') + '.</p></div>';
     var e = s.ergebnis || { teams: {} }, namen = {};
-    s.liste.forEach(function (z) { namen[z.id] = z; });
-    var tipps = Object.keys(e.teams).filter(function (id) { return e.teams[id].tipp != null && namen[id]; })
-      .map(function (id) { return { z: namen[id], x: e.teams[id].tipp, platz: e.teams[id].platz, punkte: e.teams[id].punkte }; })
+    // Für sich mit Teamwertung: Beim Schätzen zählt jeder Tipp für sich, also stehen hier die Spitznamen
+    var et = s.mix && e.einzeln ? e.einzeln : e.teams;
+    (s.mix && s.einzeln ? s.einzeln : s.liste).forEach(function (z) { namen[z.id] = z; });
+    var tipps = Object.keys(et).filter(function (id) { return et[id].tipp != null && namen[id]; })
+      .map(function (id) { return { z: namen[id], x: et[id].tipp, platz: et[id].platz, punkte: et[id].punkte }; })
       .sort(function (a, b) { return a.platz - b.platz; });
     var lo = f.min != null ? f.min : 0, hi = f.max != null ? f.max : f.wert * 2;
     tipps.forEach(function (t) { lo = Math.min(lo, t.x); hi = Math.max(hi, t.x); });
@@ -1917,7 +1958,30 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
   }
 
   /* ---------- Bestenliste und Siegerehrung ---------- */
+  function trendHtml(z) {
+    if (!vorigePlaetze || !vorigePlaetze[z.id]) return '<span class="trend"></span>';
+    var d = vorigePlaetze[z.id] - z.platz;
+    return d > 0 ? '<span class="trend hoch">▲ ' + d + '</span>' : d < 0 ? '<span class="trend runter">▼ ' + (-d) + '</span>' : '<span class="trend"></span>';
+  }
+  /* Für sich mit Teamwertung: Teams links (mit Korrektur), die besten Einzelnen rechts */
+  function mixStandAnsicht(s, titel) {
+    var korr = function (z) {
+      return '<span class="korr"><button type="button" data-id="' + esc(z.id) + '" data-d="-1" title="Einen Punkt abziehen">−1</button>' +
+        '<button type="button" data-id="' + esc(z.id) + '" data-d="1" title="Einen Punkt dazu">+1</button></span>';
+    };
+    var zeile = function (z, i, mitKorr) {
+      return '<div class="zeile' + (z.platz <= 3 ? ' p' + z.platz : '') + '" style="--i:' + i + '"><span class="platz">' + z.platz + '</span>' + av(z) + '<span class="nm">' + esc(z.name) + '</span>' +
+        trendHtml(z) + '<span class="pk">' + z.punkte + '</span>' + (mitKorr ? korr(z) : '') + '</div>';
+    };
+    var einzeln = s.einzeln || [], max = 8;
+    return '<div class="stand"><h1>' + titel + '</h1><div class="mixspalten">' +
+      '<div><h2>Teams<small>Schnitt pro Kopf und Teamrunden</small></h2><div class="liste teams eins">' + s.liste.map(function (z, i) { return zeile(z, i, true); }).join('') + '</div></div>' +
+      '<div><h2>Einzeln<small>' + einzeln.length + (einzeln.length === 1 ? ' Spitzname' : ' Spitznamen') + '</small></h2><div class="liste eins">' +
+      (einzeln.slice(0, max).map(function (z, i) { return zeile(z, i + s.liste.length, false); }).join('') || '<p class="leer">Noch niemand dabei.</p>') + '</div>' +
+      (einzeln.length > max ? '<p class="weitere">und ' + (einzeln.length - max) + ' weitere</p>' : '') + '</div></div><p></p></div>';
+  }
   function standAnsicht(s, titel) {
+    if (s.mix) return mixStandAnsicht(s, titel);
     var teams = s.modus === 'teams', max = teams ? 6 : 30, liste = s.liste.slice(0, max);
     var spalten = liste.length > 20 ? 3 : liste.length > 8 ? 2 : 1, proSpalte = Math.ceil(liste.length / spalten);
     var zeilen = liste.map(function (z, i) {
@@ -1942,14 +2006,18 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
         '<div class="block" style="height:calc(var(--u) * ' + hoehe + ')">' + z.platz + '</div></div>';
     };
     var rest = l.slice(3, 30).map(function (z) { return '<span><b>' + z.platz + '.</b>' + esc(z.name) + ' ' + z.punkte + '</span>'; }).join('');
-    return '<div class="ende"><h1>Siegerehrung</h1><div class="podest">' + stufe(l[1], 8, 1.6) + stufe(l[0], 11, 2.6) + stufe(l[2], 6, .7) + '</div>' +
-      '<div><div class="rest">' + rest + '</div><p class="gruss2">Frohe Weihnachten und einen guten Rutsch!</p></div></div>';
+    // Für sich mit Teamwertung: Auf dem Podest stehen die Teams, darunter die besten Einzelnen
+    var beste = s.mix && s.einzeln && s.einzeln.length ? '<div class="einzelbeste"><span class="kopf">Beste Einzelne:</span>' + s.einzeln.slice(0, 8).map(function (z) {
+      return '<span class="e' + (z.platz <= 3 ? ' p' + z.platz : '') + '">' + av(z) + esc(z.platz + '. ' + z.name) + ' <i>' + z.punkte + '</i></span>';
+    }).join('') + '</div>' : '';
+    return '<div class="ende"><h1>Siegerehrung' + (s.mix ? ' der Teams' : '') + '</h1><div class="podest">' + stufe(l[1], 8, 1.6) + stufe(l[0], 11, 2.6) + stufe(l[2], 6, .7) + '</div>' +
+      '<div>' + (rest ? '<div class="rest">' + rest + '</div>' : '') + beste + '<p class="gruss2">Frohe Weihnachten und einen guten Rutsch!</p></div></div>';
   }
 
   /* ---------- Zeichnen ---------- */
   function zeichnen(s) {
     kopfleiste(s);
-    var punkteJson = JSON.stringify(s.liste.map(function (z) { return [z.id, z.punkte]; }));
+    var punkteJson = JSON.stringify(s.liste.concat(s.einzeln || []).map(function (z) { return [z.id, z.punkte]; }));
     var bzFrage = istBzFrage(s), bz = s.buzz || {};
     // Eigenes Aussehen für „Wann war das?“ (dunkel wie das Vorbild) und „Wie geht die Kurve weiter?“ (hell)
     var art = s.runde && ['runde', 'frage', 'aufloesung'].indexOf(s.phase) >= 0 ? s.runde.art : '';
@@ -2018,7 +2086,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
       // Pfeile zeigen, wer seit dem letzten Zwischenstand auf- oder abgestiegen ist
       if (vorher.indexOf('stand|' + s.r + '|') !== 0) { vorigePlaetze = standPlaetze; }
       mitte.innerHTML = standAnsicht(s, s.r + 1 < s.runden.length ? 'Zwischenstand nach Runde ' + (s.r + 1) : 'Stand vor der Siegerehrung');
-      standPlaetze = {}; s.liste.forEach(function (z) { standPlaetze[z.id] = z.platz; });
+      standPlaetze = {}; s.liste.concat(s.einzeln || []).forEach(function (z) { standPlaetze[z.id] = z.platz; });
       fuellen();
     } else if (s.phase === 'ende') mitte.innerHTML = endeAnsicht(s);
     deko(s.phase === 'ende' ? 'konfetti' : null);

@@ -171,7 +171,12 @@ Das kann ich, Instrument). Keine Namen, eine Abgabe je Handy, alles läuft nach 
 Quiz für Berufsschulklassen (Anlage A), gebaut für die KFZ-Klassen im Dezember 2026. Standard: jede und jeder spielt für
 sich mit selbst gewähltem Spitznamen (2 bis 16 Zeichen, jeder Name nur einmal, umbenennen nur vor dem Start); die
 Lehrkraft nimmt unpassende Namen in der Lobby mit dem × am Namen heraus, das Handy fragt dann nach einem neuen. Wahlweise
-in 2 bis 6 Teams. Zwölf Runden, zusammen etwa 45 bis 50 Minuten: Stimmt das?, Wo bin ich? (wie GeoGuessr, siehe unten),
+in 2 bis 6 Teams, oder „Für sich, mit Teamwertung“ (wie Mario Kart im Team, Dezember 2026, Modus `mix`): Jedes Handy
+gibt Spitznamen und Team an und wird gewertet wie im Einzelspiel, mit eigener Bestenliste. Die Teampunkte jeder Frage
+sind der Schnitt pro Kopf (wer im Team nicht antwortet, zählt mit 0; `mitEinzelwertung`), dazu kommen die Teamrunden
+(Buzzer, Glücksrad, Tresor, Bluff), deren Punkte nur aufs Teamkonto gehen. Intern ist das ein Teamspiel (`modus: "teams"`,
+`mix: true`, Einzelpunkte in `einzelpunkte`); Zwischenstand mit Teams und den besten Einzelnen, Siegerehrung mit den Teams
+auf dem Podest und den besten Einzelnen darunter, am Handy eigener Platz und Teamplatz. Zwölf Runden, zusammen etwa 45 bis 50 Minuten: Stimmt das?, Wo bin ich? (wie GeoGuessr, siehe unten),
 Vollbremsung! (Reaktionstest: Handy wird rot, dann grün, drei Versuche, die beste Zeit zählt; Art `reaktion`), Echt oder
 Fake? (Art `urteil`), Wie geht das Lied
 weiter? (gemeinfreie Lieder vor 1900), Was ist das? (Bild zoomt am Beamer und am Handy heraus, Noto Emoji, Apache 2.0),
