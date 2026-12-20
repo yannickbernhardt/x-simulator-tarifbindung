@@ -261,12 +261,13 @@ Zweiter Teil des Spielepools (Dezember 2026, ebenfalls zuerst abgewählt):
 Drittes Fragenset „FOS“ (Gesundheit und Soziales, Dezember 2026, zuerst für die FOS 11C): Weihnachtsrunden und Spielepool
 wie bei der Sozialassistenz, dazu Wiederholungsrunden zu den Themen der Klasse. Kamera oder Kopf? (Urteil-Spiel mit den
 Knöpfen „Kamera“ und „Kopf“: Beobachtung oder Deutung, je vier Sätze aus Kita und Pflege), Welcher Fehler ist das? (die fünf
-Wahrnehmungsfehler der Stationen: Erwartung, Halo, erster Eindruck, Sympathie, Hawthorne), Wie wird hier beobachtet?
+Wahrnehmungsfehler der Stationen: Erwartung, Halo, erster Eindruck, Sympathie, Hawthorne; nur im Pool, weil die FOS 11C die
+Beobachtungsfehler noch nicht hatte, und sonst in keiner FOS-Runde), Wie wird hier beobachtet?
 (Paare zu den Beobachtungsformen), Was wollen alle von Finn? (Rollen nach Dahrendorf, Finn wie im Live-Spiel „Alle ziehen an
 Finn“), Okay oder tabu? (Datenschutz im Praktikum, Knöpfe „Okay“ und „Tabu“), Praktikum im Advent (Kita und Pflege, drei
 Fragen aus „Pflege im Advent“ mit `pflegeFrage()`), eine eigene Buzzer-Runde (sechs Fragen zu den Themen, sechs aus der
-Buzzer-Runde der Sozialassistenz) und Was denkt die Klasse? mit einer Aussage zu Kita und Pflege. Vorausgewählt sind 12 Runden
-mit dem Glücksrad (etwa 64 Minuten), der Rest des Pools ist abgewählt. Beim Paare-Spiel nennt `paarWorte` die Hinweise für links
+Buzzer-Runde der Sozialassistenz) und Was denkt die Klasse? mit einer Aussage zu Kita und Pflege. Vorausgewählt sind 11 Runden
+mit dem Glücksrad (etwa 59 Minuten), der Rest des Pools ist abgewählt. Beim Paare-Spiel nennt `paarWorte` die Hinweise für links
 und rechts („erst die Situation antippen, dann die Form“).
 
 Glücksrad (Art `rad`, nur im Teamspiel, Idee aus dem TikTok-Video einer Lehrkraft, Dezember 2026), je Set eine eigene Runde:

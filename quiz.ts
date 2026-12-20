@@ -783,7 +783,8 @@ export const SETS: Fragenset[] = [
   { id: "fos", name: "FOS", info: "Gesundheit und Soziales",
     runden: ["stimmt-p", "geo", "kamera-f", "fehler-f", "blitz", "schnee", "rollen-f", "echt", "lied", "zoom-p", "buzzer-f", "gruesse", "datenschutz-f",
       "detektiv-p", "formen-f", "zuerst-p", "praktikum-f", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2", "rad-f", "schaetzen-p"],
-    aus: ["stimmt-p", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2"] },
+    // „Welcher Fehler ist das?“ nur für Klassen, die die Beobachtungsfehler schon hatten (die FOS 11C noch nicht, Dez 2026)
+    aus: ["stimmt-p", "fehler-f", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2"] },
 ];
 /* Fragen aus den Runden der Sozialassistenz wiederverwenden (gleiche Quellen) */
 const pflegeFrage = (id: string, i: number): Frage => {
@@ -797,8 +798,8 @@ const ROLLE_ERWARTUNG = ["Muss-Erwartung", "Soll-Erwartung", "Kann-Erwartung", "
 const Q_FINN = "Dahrendorf, Homo Sociologicus (1958); Arbeitsblatt „Was wollen eigentlich alle von Finn?“, M1; Live-Spiel „Alle ziehen an Finn“";
 const Q_FEHLER = "Infoblätter zu den Stationen 1 bis 5 (Wahrnehmungsfehler)";
 /* FOS Gesundheit und Soziales (Dezember 2026): Wiederholung von Wahrnehmung und Beobachtung („Kamera gegen Kopf“,
-   fünf Wahrnehmungsfehler, Beobachtungsformen), Rollen nach Dahrendorf, Datenschutz im Praktikum und Praktikum in
-   Kita und Pflege. Die Fälle sind erfunden, Namen wie in den Materialien der Klasse. Gesetze und Zahlen geprüft am
+   Beobachtungsformen), Rollen nach Dahrendorf, Datenschutz im Praktikum und Praktikum in Kita und Pflege. Die
+   Beobachtungsfehler stehen nur in „Welcher Fehler ist das?“ (im Pool, nicht angehakt), sonst nirgends. Die Fälle sind erfunden, Namen wie in den Materialien der Klasse. Gesetze und Zahlen geprüft am
    19.12.2026. */
 const RUNDEN_FOS: Runde[] = [
   {
@@ -890,11 +891,11 @@ const RUNDEN_FOS: Runde[] = [
         info: "Kann-Erwartung: freiwillig. Wer sie erfüllt, bekommt Anerkennung. Wer sie nicht erfüllt, muss kaum mit Folgen rechnen.",
         quelle: Q_FINN },
       { text: "Die Kinder wollen, dass Finn sofort mit ihnen Fußball spielt. Das Team will, dass erst aufgeräumt wird. Welcher Konflikt ist das?",
-        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Erwartungsfehler", "Halo-Effekt"], richtig: 0,
+        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Soll-Erwartung", "Sanktion"], richtig: 0,
         info: "Intrarollenkonflikt: Zwei Bezugsgruppen erwarten an dieselbe Position Gegensätzliches, hier Kinder und Team an Finn als Praktikant.",
         quelle: Q_FINN },
       { text: "Finns Dienst in der Kita geht bis 16:30 Uhr. Um 16:15 Uhr beginnt aber sein Fußballtraining. Welcher Konflikt ist das?",
-        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Hawthorne-Effekt", "Sympathie und Antipathie"], richtig: 1,
+        optionen: ["Intrarollenkonflikt", "Interrollenkonflikt", "Bezugsgruppe", "Kann-Erwartung"], richtig: 1,
         info: "Interrollenkonflikt: Zwei Positionen derselben Person passen nicht zusammen, hier Praktikant und Spieler im Verein.",
         quelle: Q_FINN },
       { text: "Kinder, Eltern, Team und Anleitung erwarten etwas von Finn. Wie heißen diese Gruppen bei Dahrendorf?",
@@ -907,10 +908,10 @@ const RUNDEN_FOS: Runde[] = [
     id: "buzzer-f", titel: "Buzzer-Runde", zeichen: "🛎️", art: "buzzer", dauer: 15,
     regel: "Jedes Team sitzt in einer Reihe. Buzzern darf nur, wer ganz vorne sitzt. Nach jeder Frage: Wer vorne saß, geht nach hinten.",
     fragen: [
-      { text: "Wie heißt der Effekt, bei dem sich Menschen anders verhalten, weil sie merken, dass jemand sie beobachtet?", antwort: "Hawthorne-Effekt",
-        kat: "Beobachtung", team: false,
-        info: "Kinder und Bewohner*innen verhalten sich oft anders, wenn jemand mit Block danebensitzt.",
-        quelle: Q_FEHLER },
+      { text: "Wer eine Erwartung erfüllt, bekommt Lob. Wer sie verletzt, bekommt Ärger. Wie heißen diese Folgen bei Dahrendorf?",
+        antwort: "Sanktionen (positive und negative)", kat: "Rollen", team: false,
+        info: "Positive Sanktionen belohnen, negative bestrafen. Je verbindlicher die Erwartung, desto härter die negative Sanktion.",
+        quelle: "Dahrendorf, Homo Sociologicus (1958)" },
       pflegeFrage("buzzer-p", 1),
       { text: "Was gehört in einen Beobachtungsbericht zuerst: die Beobachtung oder die Deutung?", antwort: "Die Beobachtung, also nur das, was eine Kamera sehen und hören würde",
         kat: "Beobachtung", team: false,
@@ -922,10 +923,10 @@ const RUNDEN_FOS: Runde[] = [
         quelle: "Dahrendorf, Homo Sociologicus (1958)" },
       pflegeFrage("buzzer-p", 4),
       pflegeFrage("buzzer-p", 3),
-      { text: "Wie heißt der Effekt, wenn eine einzige auffällige Eigenschaft das ganze Bild von einer Person überstrahlt?", antwort: "Halo-Effekt",
-        kat: "Beobachtung", team: false,
-        info: "„Halo“ heißt Heiligenschein. Beschrieben hat den Effekt der Psychologe Edward Thorndike im Jahr 1920.",
-        quelle: "Thorndike (1920), A constant error in psychological ratings" },
+      { text: "Im Praktikum erfahren Sie, dass ein Kind eine Allergie hat. Zu welcher Art von Daten gehört das?",
+        antwort: "Gesundheitsdaten, die die DSGVO besonders schützt", kat: "Datenschutz", team: false,
+        info: "Gesundheitsdaten gehören zu den besonderen Kategorien. Verarbeiten darf man sie nur in engen Ausnahmen, weitererzählen im Praktikum gar nicht.",
+        quelle: "Art. 9 Abs. 1 DSGVO" },
       pflegeFrage("buzzer-p", 7),
       pflegeFrage("buzzer-p", 6),
       { text: "Sie sind Praktikantin und Tochter. Die Kita braucht Sie bis 17 Uhr, Ihre Mutter erwartet Sie um 16 Uhr zum Babysitten. Welcher Rollenkonflikt ist das?",
@@ -1023,11 +1024,12 @@ const RAD_FOS: Runde = {
     radQuiz("Nennen Sie drei Bezugsgruppen, die im Kita-Praktikum etwas von Ihnen erwarten.",
       "Zum Beispiel Kinder, Eltern, Team, Anleitung, Kita-Leitung oder die Schule",
       "So nennt Dahrendorf die Gruppen, die Erwartungen an eine Rolle haben.", "Dahrendorf, Homo Sociologicus (1958)"),
-    radQuiz("Nennen Sie zwei Beobachtungsfehler.", "Zum Beispiel Halo-Effekt, Erwartungsfehler, Sympathiefehler, erster oder letzter Eindruck",
-      "Wer die Fehler kennt, bemerkt sie beim Beobachten eher.", "Infokarten 1 bis 4 „Wie beobachtet man im Praktikum?“ (nach Jaszus u. a.)"),
+    radQuiz("Was ist der Unterschied zwischen Position und Rolle?",
+      "Die Position ist der Platz in einer Gruppe (z. B. Praktikant*in), die Rolle sind alle Erwartungen an diese Position",
+      "Bezugsgruppen wie Kinder, Eltern und Team stellen die Erwartungen. Zusammen ergeben sie die Rolle.", "Dahrendorf, Homo Sociologicus (1958)"),
     radQuiz("Was ist der Unterschied zwischen offener und verdeckter Beobachtung?",
       "Bei der offenen wissen die Beobachteten davon, bei der verdeckten nicht.",
-      "Wer weiß, dass er beobachtet wird, verhält sich oft anders: der Hawthorne-Effekt.",
+      "Im Praktikum beobachten Sie meist offen: Kinder und Bewohner*innen sehen ja, dass Sie dabei sind.",
       "Infokarten 1 bis 4 „Wie beobachtet man im Praktikum?“ (nach Jaszus u. a.)"),
     radQuiz("Welche Daten schützt die DSGVO besonders? Nennen Sie zwei Beispiele.",
       "Zum Beispiel Gesundheit, Religion, ethnische Herkunft, politische Meinung, Gewerkschaft, genetische und biometrische Daten, sexuelle Orientierung",
@@ -1037,7 +1039,7 @@ const RAD_FOS: Runde = {
       "Es entspricht dem Schuljahr und endet am 31. Juli des nächsten Jahres.", "§ 1 Abs. 3 KiBiz"),
     RAD_WICHERN,
     RAD_STILLE_NACHT,
-    ...radListe("erklaeren", ["Halo-Effekt", "Hawthorne-Effekt", "Erwartungsfehler", "Bezugsgruppe", "Interrollenkonflikt", "Intrarollenkonflikt",
+    ...radListe("erklaeren", ["Muss-Erwartung", "Kann-Erwartung", "Datenschutz", "Bezugsgruppe", "Interrollenkonflikt", "Intrarollenkonflikt",
       "Schweigepflicht", "Einwilligung", "Beobachtungsbogen", "Praktikumsbericht", "Morgenkreis", "Freispiel", "Praxisanleitung", ...RAD_WEIHNACHTSWORTE]),
     ...radListe("pantomime", ["Windel wechseln", "Hände desinfizieren", "Bilderbuch vorlesen", "Mit Block beobachten", "Sandburg bauen",
       "Rollator schieben", "Blutdruck messen", "Fieber messen", "Essen anreichen", ...RAD_WEIHNACHTSSZENEN]),
