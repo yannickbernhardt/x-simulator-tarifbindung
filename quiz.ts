@@ -44,7 +44,7 @@ const NAME_MIN = 2, NAME_MAX = 16;
 const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
 type Art = "wahr" | "wahl" | "zoom" | "schaetzen" | "urteil" | "reihenfolge" | "paare" | "reaktion" | "tippen" | "toepfe" | "geo" | "buzzer"
-  | "jahr" | "kurve" | "tresor" | "detektiv" | "bluff" | "hoeher" | "meinung";
+  | "jahr" | "kurve" | "tresor" | "detektiv" | "bluff" | "hoeher" | "meinung" | "rad";
 /* Buzzer: 20 Punkte für die richtige Antwort, 3 Sekunden 3-2-1, nach dem ersten Buzz 0,4 Sekunden Fenster für
    Geräte mit langsamerem WLAN, 5 Sekunden Flüstern bei Teamfragen (zeigt nur der Beamer) */
 const BUZZ = { punkte: 20, countdown: 3000, fenster: 400, beraten: 5000, maxMs: 60000 };
@@ -64,7 +64,14 @@ const DETEKTIV = { b: 1000, grenze: 180 };
 const BLUFF = { waehlen: 35, min: 3, max: 120, erkannt: 6, proStimme: 2, maxStimmen: 4 };
 const HOEHER = { ziel: 8 };
 const MEINUNG = { grenze: 40 };
-const NUR_TEAMS: Art[] = ["buzzer", "tresor", "bluff"]; // Diese Runden gibt es nur, wenn in Teams gespielt wird
+/* Glücksrad (Idee aus einem Lehrer-Video, Dezember 2026): acht Felder, je zwei für Quiz, Erklären, Pantomime und Summen.
+   Die Teams sind reihum dran. Die Lehrkraft dreht, das Rad bleibt auf einem Feld stehen, das Team löst die Aufgabe. Wer
+   erklärt, vorspielt oder summt, sieht den Begriff nur auf dem eigenen Handy. Richtig: 20 Punkte für das Team am Zug.
+   Jedes Team ist gleich oft dran, insgesamt etwa sechs Züge. */
+type RadTyp = "quiz" | "erklaeren" | "pantomime" | "summen";
+const RAD = { punkte: 20, drehMs: 4600, zuege: 6, dauer: { quiz: 30, erklaeren: 60, pantomime: 60, summen: 45 } as Record<RadTyp, number>,
+  felder: ["quiz", "erklaeren", "pantomime", "summen", "quiz", "erklaeren", "pantomime", "summen"] as RadTyp[] };
+const NUR_TEAMS: Art[] = ["buzzer", "tresor", "bluff", "rad"]; // Diese Runden gibt es nur, wenn in Teams gespielt wird
 const MINI: Art[] = ["urteil", "reihenfolge", "paare", "reaktion", "tippen", "toepfe"];
 type Modus = "einzeln" | "teams";
 export type Karte = { wer: string; text: string; ok: boolean; warum: string }; // ok: das erste Urteil stimmt (z. B. echt)
@@ -117,6 +124,7 @@ export type Kurve = { x: number[]; y: number[]; bekannt: number; min: number; ma
 export type Tresor = { hinweise: TresorHinweis[]; code: string; weg: string[] };
 /* stelle: so viele Ziffern stimmen und stehen richtig; sonst: so viele stimmen, stehen aber falsch */
 export type TresorHinweis = { zahl: string; stelle: number; sonst: number };
+export type RadAufgabe = { typ: RadTyp; text: string; antwort?: string; info?: string; quelle?: string };
 export type Runde = {
   id: string;
   titel: string;
@@ -125,6 +133,7 @@ export type Runde = {
   motiv?: "reifen" | "schnee";    // Tipp-Spiel: Reifen aufpumpen (Standard) oder Schneeball rollen
   urteil?: { ja: string; nein: string }; // Urteil-Spiel: Beschriftung der beiden Knöpfe
   paarWorte?: [string, string];   // Paare-Spiel: was links und was rechts steht, für die Hinweise („den Gruß“, „die Sprache“)
+  aufgaben?: RadAufgabe[];        // Glücksrad: Aufgaben je Feld (Quiz mit Antwort, Begriffe zum Erklären, Vorspielen, Summen)
   zeichen: string;
   dauer: number;                  // Sekunden je Frage
   fragen: Frage[];
@@ -765,14 +774,15 @@ const RUNDEN_PFLEGE: Runde[] = [
 type Fragenset = { id: string; name: string; info: string; runden: string[]; aus?: string[] };
 export const SETS: Fragenset[] = [
   { id: "kfz", name: "KFZ", info: "Auto und Werkstatt",
-    runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "schaetzen"] },
+    runden: ["stimmt", "geo", "bremsen", "echt", "lied", "zoom", "gruesse", "zuerst", "pumpen", "werkstatt", "geo2", "rad-k", "schaetzen"],
+    aus: ["rad-k"] },
   { id: "pflege", name: "Sozialassistenz", info: "Pflege und Praktikum",
     runden: ["stimmt-p", "geo", "blitz", "echt", "lied", "zoom-p", "buzzer-p", "gruesse", "zuerst-p", "schnee", "pflege", "jahr-p", "kurve-p", "tresor-p",
-      "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "schaetzen-p"],
-    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2"] },
+      "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "rad-p", "schaetzen-p"],
+    aus: ["blitz", "echt", "lied", "gruesse", "zuerst-p", "jahr-p", "kurve-p", "tresor-p", "detektiv-p", "bluff-p", "hoeher-p", "meinung-p", "geo2", "rad-p"] },
   { id: "fos", name: "FOS", info: "Gesundheit und Soziales",
     runden: ["stimmt-p", "geo", "kamera-f", "fehler-f", "blitz", "schnee", "rollen-f", "echt", "lied", "zoom-p", "buzzer-f", "gruesse", "datenschutz-f",
-      "detektiv-p", "formen-f", "zuerst-p", "praktikum-f", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2", "schaetzen-p"],
+      "detektiv-p", "formen-f", "zuerst-p", "praktikum-f", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2", "rad-f", "schaetzen-p"],
     aus: ["stimmt-p", "blitz", "echt", "lied", "zoom-p", "gruesse", "zuerst-p", "pflege", "jahr-p", "kurve-p", "tresor-p", "bluff-p", "hoeher-p", "meinung-f", "geo2"] },
 ];
 /* Fragen aus den Runden der Sozialassistenz wiederverwenden (gleiche Quellen) */
@@ -988,7 +998,116 @@ const RUNDEN_FOS: Runde[] = [
   },
 ];
 
-export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE, ...RUNDEN_FOS];
+/* Glücksrad (Idee aus dem Video einer Lehrkraft, Dezember 2026): je Klasse eine Runde mit eigenen Aufgaben.
+   Quizfragen mit Antwort und Quelle (Fakten geprüft am 20.12.2026), Begriffe zum Erklären und Vorspielen, Lieder zum
+   Summen (nur die Titel). */
+const radQuiz = (text: string, antwort: string, info: string, quelle?: string): RadAufgabe => ({ typ: "quiz", text, antwort, info, quelle });
+const radListe = (typ: RadTyp, texte: string[]): RadAufgabe[] => texte.map((text) => ({ typ, text }));
+const RAD_REGEL = "Die Teams sind reihum dran. Das Rad entscheidet: Quizfrage, Erklären, Pantomime oder Summen. Bei Erklären, " +
+  "Pantomime und Summen kommt eine Person aus dem Team nach vorne. Den Begriff sieht nur sie auf ihrem Handy. Ihr Team rät laut. Richtig: 20 Punkte.";
+const RAD_LIEDER = ["Stille Nacht", "Jingle Bells", "Last Christmas", "O Tannenbaum", "Alle Jahre wieder", "Feliz Navidad",
+  "All I Want for Christmas Is You", "Rudolph the Red-Nosed Reindeer", "Lasst uns froh und munter sein", "Let It Snow",
+  "Alle meine Entchen", "Bruder Jakob", "Hänschen klein"];
+const RAD_WEIHNACHTSWORTE = ["Wichteln", "Adventskalender", "Weihnachtsmarkt"];
+const RAD_WEIHNACHTSSZENEN = ["Geschenk einpacken", "Plätzchen ausstechen", "Weihnachtsbaum schmücken", "Schneeballschlacht", "Schlittschuh laufen"];
+const RAD_WICHERN = radQuiz("Wer hängte 1839 im „Rauhen Haus“ in Hamburg den ersten Adventskranz auf?", "Johann Hinrich Wichern",
+  "Der Theologe und Erzieher betreute dort Waisen und Straßenkinder. Sein Kranz war ein Wagenrad mit einer Kerze für jeden Tag bis Weihnachten.",
+  "evangelisch.de, „Woher kommt der Adventskranz?“ (2022); Stuttgarter Zeitung");
+const RAD_STILLE_NACHT = radQuiz("In welchem Land wurde „Stille Nacht“ zum ersten Mal gesungen?",
+  "In Österreich: am 24. Dezember 1818 in Oberndorf bei Salzburg", "Den Text schrieb Joseph Mohr, die Melodie Franz Xaver Gruber.",
+  "Deutsches Patent- und Markenamt, „Stille Nacht, heilige Nacht“");
+
+const RAD_FOS: Runde = {
+  id: "rad-f", titel: "Glücksrad", zeichen: "🎡", art: "rad", dauer: 50, regel: RAD_REGEL, fragen: [{ text: "Glücksrad" }],
+  aufgaben: [
+    radQuiz("Nennen Sie drei Bezugsgruppen, die im Kita-Praktikum etwas von Ihnen erwarten.",
+      "Zum Beispiel Kinder, Eltern, Team, Anleitung, Kita-Leitung oder die Schule",
+      "So nennt Dahrendorf die Gruppen, die Erwartungen an eine Rolle haben.", "Dahrendorf, Homo Sociologicus (1958)"),
+    radQuiz("Nennen Sie zwei Beobachtungsfehler.", "Zum Beispiel Halo-Effekt, Erwartungsfehler, Sympathiefehler, erster oder letzter Eindruck",
+      "Wer die Fehler kennt, bemerkt sie beim Beobachten eher.", "Infokarten 1 bis 4 „Wie beobachtet man im Praktikum?“ (nach Jaszus u. a.)"),
+    radQuiz("Was ist der Unterschied zwischen offener und verdeckter Beobachtung?",
+      "Bei der offenen wissen die Beobachteten davon, bei der verdeckten nicht.",
+      "Wer weiß, dass er beobachtet wird, verhält sich oft anders: der Hawthorne-Effekt.",
+      "Infokarten 1 bis 4 „Wie beobachtet man im Praktikum?“ (nach Jaszus u. a.)"),
+    radQuiz("Welche Daten schützt die DSGVO besonders? Nennen Sie zwei Beispiele.",
+      "Zum Beispiel Gesundheit, Religion, ethnische Herkunft, politische Meinung, Gewerkschaft, genetische und biometrische Daten, sexuelle Orientierung",
+      "Diese besonderen Daten darf man nur in engen Ausnahmen verarbeiten, z. B. mit ausdrücklicher Einwilligung.", "Art. 9 Abs. 1 und 2 DSGVO"),
+    radQuiz("Wofür steht die Abkürzung DSGVO?", "Datenschutz-Grundverordnung", "Sie gilt seit dem 25. Mai 2018 in der ganzen EU.", "Art. 99 Abs. 2 DSGVO"),
+    radQuiz("An welchem Tag beginnt in NRW das Kindergartenjahr?", "Am 1. August",
+      "Es entspricht dem Schuljahr und endet am 31. Juli des nächsten Jahres.", "§ 1 Abs. 3 KiBiz"),
+    RAD_WICHERN,
+    RAD_STILLE_NACHT,
+    ...radListe("erklaeren", ["Halo-Effekt", "Hawthorne-Effekt", "Erwartungsfehler", "Bezugsgruppe", "Interrollenkonflikt", "Intrarollenkonflikt",
+      "Schweigepflicht", "Einwilligung", "Beobachtungsbogen", "Praktikumsbericht", "Morgenkreis", "Freispiel", "Praxisanleitung", ...RAD_WEIHNACHTSWORTE]),
+    ...radListe("pantomime", ["Windel wechseln", "Hände desinfizieren", "Bilderbuch vorlesen", "Mit Block beobachten", "Sandburg bauen",
+      "Rollator schieben", "Blutdruck messen", "Fieber messen", "Essen anreichen", ...RAD_WEIHNACHTSSZENEN]),
+    ...radListe("summen", RAD_LIEDER),
+  ],
+};
+const RAD_PFLEGE: Runde = {
+  id: "rad-p", titel: "Glücksrad", zeichen: "🎡", art: "rad", dauer: 50, regel: RAD_REGEL, fragen: [{ text: "Glücksrad" }],
+  aufgaben: [
+    radQuiz("Welcher Pflegegrad steht für die schwersten Beeinträchtigungen?", "Pflegegrad 5",
+      "Es gibt fünf Pflegegrade: von geringen Beeinträchtigungen (1) bis zu den schwersten mit besonderen Anforderungen an die Pflege (5).", "§ 15 SGB XI"),
+    radQuiz("In welchem Sozialgesetzbuch steht die Pflegeversicherung?", "Im SGB XI, dem Elften Buch", "Es heißt „Soziale Pflegeversicherung“. Das Gesetz ist vom 26. Mai 1994.",
+      "SGB XI, Artikel 1 des Gesetzes vom 26. Mai 1994"),
+    radQuiz("Frühestens an welchem Tag kann der 1. Advent sein?", "Am 27. November",
+      "Der 4. Advent ist der letzte Sonntag vor Weihnachten, also zwischen dem 18. und 24. Dezember. Drei Wochen vorher liegt der 1. Advent: zwischen dem 27. November und dem 3. Dezember."),
+    radQuiz("Wie heißt die Arbeit mit der Lebensgeschichte eines Menschen, z. B. mit alten Fotos oder Liedern?", "Biografiearbeit",
+      "Wer die Geschichte eines Menschen kennt, kann besser auf ihn eingehen."),
+    radQuiz("Nennen Sie zwei Dinge, die Stürzen im Seniorenheim vorbeugen.",
+      "Zum Beispiel gutes Licht, Stolperfallen wegräumen, Haltegriffe, feste Schuhe, Gehhilfen, Bewegung",
+      "Vorbeugen heißt in der Pflege Prophylaxe, gegen Stürze also Sturzprophylaxe."),
+    radQuiz("Wie heißt die Pflege, bei der ein Pflegedienst zu den Menschen nach Hause kommt?", "Ambulante Pflege",
+      "Das Gegenteil ist die stationäre Pflege, z. B. im Pflegeheim."),
+    RAD_WICHERN,
+    RAD_STILLE_NACHT,
+    ...radListe("erklaeren", ["Demenz", "Tagespflege", "Sturzprophylaxe", "Rollator", "Hausnotruf", "Essen auf Rädern", "Pflegegrad",
+      "Schweigepflicht", "Übergabe", "Seniorenheim", "Pflegedienst", "Hörgerät", ...RAD_WEIHNACHTSWORTE]),
+    ...radListe("pantomime", ["Rollator schieben", "Rollstuhl schieben", "Blutdruck messen", "Essen anreichen", "Hände desinfizieren",
+      "Bett beziehen", "Haare kämmen", "Fieber messen", "Zähne putzen", ...RAD_WEIHNACHTSSZENEN]),
+    ...radListe("summen", RAD_LIEDER),
+  ],
+};
+const RAD_KFZ: Runde = {
+  id: "rad-k", titel: "Glücksrad", zeichen: "🎡", art: "rad", dauer: 50, regel: RAD_REGEL, fragen: [{ text: "Glücksrad" }],
+  aufgaben: [
+    radQuiz("Wie viel Prozent Mehrwertsteuer stecken im Spritpreis?", "19 Prozent",
+      "Sie kommt auf den Nettopreis oben drauf, also auch auf die Energiesteuer. Vom Preis an der Zapfsäule sind das etwa 16 Prozent.",
+      "Statista, Zusammensetzung des Benzinpreises 2025"),
+    radQuiz("Wohin müssen Tankstellen jede Preisänderung melden?", "An die Markttransparenzstelle für Kraftstoffe beim Bundeskartellamt",
+      "Innerhalb von fünf Minuten. Von dort bekommen die Spritpreis-Apps ihre Daten.", "§ 47k GWB; Bundeswirtschaftsministerium"),
+    radQuiz("Wofür stehen das E und die 10 bei Super E10?", "E für Ethanol, 10 für höchstens 10 Prozent Ethanol im Benzin",
+      "Super E5 darf höchstens 5 Prozent Ethanol enthalten.", "ADAC; Bundesumweltministerium"),
+    radQuiz("Was dürfen Tankstellen wegen der 12-Uhr-Regel nur einmal am Tag, um 12 Uhr?", "Die Preise erhöhen. Senken dürfen sie jederzeit.",
+      "Die Regel gilt seit dem 1. April 2026.", "§ 2 KPAnG"),
+    radQuiz("Seit Oktober gilt wieder ein Tankrabatt. Um wie viel Cent pro Liter soll Sprit dadurch höchstens billiger werden?", "Um rund 17 Cent",
+      "Die Energiesteuer sinkt um gut 14 Cent, dadurch sinkt auch die Mehrwertsteuer: zusammen rund 17 Cent. Der Rabatt gilt bis zum 31. Dezember 2026.",
+      "Bundesregierung; Deutscher Bundestag, hib 730/2026"),
+    radQuiz("Wie nennt man verbotene Preisabsprachen zwischen Firmen?", "Kartell", "Kartelle verfolgt in Deutschland das Bundeskartellamt.", "§ 1 GWB"),
+    radQuiz("Seit 2021 zahlt man beim Tanken einen Aufschlag fürs Klima. Wie heißt er?", "CO₂-Preis (oft „CO₂-Steuer“ genannt)",
+      "2026 kostet eine Tonne CO₂ zwischen 55 und 65 Euro. Beim Benzin sind das bis zu gut 18 Cent pro Liter.",
+      "Brennstoffemissionshandelsgesetz (BEHG); Finanztip"),
+    radQuiz("Wofür steht die Abkürzung HU beim Auto?", "Hauptuntersuchung („TÜV“)",
+      "Neuwagen müssen nach drei Jahren hin, danach alle zwei Jahre.", "§ 29 StVZO mit Anlage VIII"),
+    RAD_STILLE_NACHT,
+    ...radListe("erklaeren", ["Mehrwertsteuer", "Zylinderkopfdichtung", "Katalysator", "Zündkerze", "Ölwechsel", "Frostschutzmittel",
+      "Wagenheber", "Starthilfekabel", "Scheibenwischer", "Lichtmaschine", "Winterreifen", "Spritpreis-App", ...RAD_WEIHNACHTSWORTE]),
+    ...radListe("pantomime", ["Reifen wechseln", "Ölstand prüfen", "Tanken", "Scheibe freikratzen", "Schneeketten aufziehen",
+      "Auto anschieben", "Rückwärts einparken", "Weihnachtsbaum aufs Autodach binden", "Motorhaube öffnen", ...RAD_WEIHNACHTSSZENEN]),
+    ...radListe("summen", ["Driving Home for Christmas", ...RAD_LIEDER]),
+  ],
+};
+
+export const RUNDEN: Runde[] = [...RUNDEN_KFZ, ...RUNDEN_PFLEGE, ...RUNDEN_FOS, RAD_KFZ, RAD_PFLEGE, RAD_FOS];
+// Beim Start: Jedes Glücksrad hat für jedes Feld Aufgaben, Quizfragen haben eine Antwort, kein Begriff doppelt
+for (const r of RUNDEN) {
+  if (r.art !== "rad") continue;
+  const a = r.aufgaben ?? [];
+  for (const typ of new Set(RAD.felder)) if (a.filter((x) => x.typ === typ).length < 4) throw new Error(`Quiz: Glücksrad ${r.id} hat zu wenig Aufgaben für ${typ}.`);
+  if (a.some((x) => !x.text || (x.typ === "quiz" && !x.antwort))) throw new Error(`Quiz: Glücksrad ${r.id} hat eine unvollständige Aufgabe.`);
+  if (new Set(a.map((x) => x.typ + x.text)).size !== a.length) throw new Error(`Quiz: Glücksrad ${r.id} hat eine Aufgabe doppelt.`);
+}
 const RUNDE = new Map(RUNDEN.map((r) => [r.id, r]));
 if (RUNDE.size !== RUNDEN.length) throw new Error("Quiz: Eine Runden-ID kommt doppelt vor.");
 for (const set of SETS) {
@@ -1089,6 +1208,7 @@ type Ergebnis = {
   serien?: [string, number][];                // Höher oder tiefer: Serie je Handy (Einheit, richtige am Stück)
   schnittSerie?: number | null;
   meinung?: { ja: number; nein: number; prozent: number | null; schaetzungen: [string, number, number][]; schnitt: number | null };
+  rad?: { team: string | null; typ: RadTyp | null; wertung: "richtig" | "falsch" | null }; // Glücksrad: wer dran war, wie es ausging
 };
 type BluffOption = { text: string; team: string | null; weg?: boolean }; // team null: die echte Erklärung
 type BluffStand = { q: string; teil: "schreiben" | "waehlen"; optionen?: BluffOption[] };
@@ -1117,7 +1237,15 @@ type Spiel = {
   lauf: number;                       // zählt „Neu starten“ mit
   bz?: Buzz;                          // nur während einer Buzzerfrage
   bl?: BluffStand;                    // nur bei einer Bluff-Frage: erst schreiben, dann wählen
+  rad?: RadStand;                     // nur bei einem Zug am Glücksrad
+  radReihe?: string[];                // Glücksrad: Teams mit Handys, in dieser Reihenfolge dran (fest ab dem ersten Zug)
+  radWeg?: number[];                  // Glücksrad: Aufgaben, die in diesem Spiel schon dran waren
+  radVorne?: string[];                // Glücksrad: Handys, die schon vorne waren (die anderen kommen zuerst dran)
 };
+/* Ein Zug am Glücksrad: team ist dran, pid erklärt, spielt vor oder summt (beim Quiz niemand), a ist die Aufgabe,
+   feld das Feld, auf dem das Rad stehen bleibt, gedreht der Zeitpunkt des Drehens (0 = noch nicht gedreht) */
+type RadStand = { q: string; team: string | null; pid: string | null; typ: RadTyp | null; a: number; feld: number; gedreht: number;
+  wertung: "richtig" | "falsch" | null };
 type Spieler = { pid: string; team: string; name?: string; ts: number }; // team: Team-ID oder im Einzelmodus die eigene ID
 type Antwort = { pid: string; team: string; w: number | number[]; ts: number };
 type Wertung = { anteil: number; richtig: number; von: number; falsch?: number; wert?: number };
@@ -1157,9 +1285,19 @@ const zaehler = (key: Deno.KvKey) => [key, Date.now(), { expireIn: ABLAUF }] as 
 
 /* ---------- Hilfen zum Ablauf ---------- */
 const runde = (s: Spiel): Runde | null => RUNDE.get(s.runden[s.r]) ?? null;
-const frage = (s: Spiel): Frage | null => runde(s)?.fragen[s.f] ?? null;
+// Beim Glücksrad gibt es eine Frage als Platzhalter, die Aufgabe kommt erst beim Drehen
+const frage = (s: Spiel): Frage | null => { const rd = runde(s); return rd ? rd.fragen[rd.art === "rad" ? 0 : s.f] ?? null : null; };
+/* Züge am Glücksrad: jedes Team gleich oft, zusammen etwa sechs */
+function radZuege(s: Spiel) { const n = Math.max(1, (s.radReihe?.length || s.teams.length)); return n * Math.max(1, Math.round(RAD.zuege / n)); }
+const fragenZahl = (s: Spiel, rd: Runde) => (rd.art === "rad" ? radZuege(s) : rd.fragen.length);
+/* Wer beim Glücksrad gerade dran ist (reihum) */
+const radTeam = (s: Spiel) => { const reihe = s.radReihe?.length ? s.radReihe : s.teams; return reihe.length ? reihe[s.f % reihe.length] : null; };
 const qKey = (s: Spiel) => `${s.runden[s.r]}-${s.f}`;
-const dauerMs = (s: Spiel) => ((s.bl?.teil === "waehlen" ? BLUFF.waehlen : runde(s)?.dauer ?? 20) + s.zusatz) * 1000;
+const dauerMs = (s: Spiel) => {
+  // Glücksrad: Die Uhr läuft erst nach dem Drehen, je nach Feld unterschiedlich lang
+  if (runde(s)?.art === "rad") return s.rad?.typ ? (RAD.dauer[s.rad.typ] + s.zusatz) * 1000 : 3600000;
+  return ((s.bl?.teil === "waehlen" ? BLUFF.waehlen : runde(s)?.dauer ?? 20) + s.zusatz) * 1000;
+};
 const istBuzzer = (s: Spiel) => runde(s)?.art === "buzzer";
 /* Neue Frage: Uhr auf null, bei Buzzerfragen ein frischer Durchgang, der erst mit 3-2-1 losgeht */
 function frageStarten(s: Spiel, jetzt: number) {
@@ -1168,11 +1306,34 @@ function frageStarten(s: Spiel, jetzt: number) {
   else delete s.bz;
   if (runde(s)?.art === "bluff") s.bl = { q: qKey(s), teil: "schreiben" };
   else delete s.bl;
+  if (runde(s)?.art === "rad") s.rad = { q: qKey(s), team: radTeam(s), pid: null, typ: null, a: -1, feld: 0, gedreht: 0, wertung: null };
+  else delete s.rad;
+}
+/* Glücksrad drehen: ein Feld, dessen Art noch freie Aufgaben hat, daraus eine Aufgabe; bei Erklären, Pantomime und
+   Summen eine Person aus dem Team (wer noch nicht vorne war, zuerst). Nochmal drehen legt die Aufgabe zurück. */
+function radDrehen(s: Spiel, rd: Runde, spieler: Spieler[], jetzt: number): string | null {
+  const pool = rd.aufgaben ?? [], weg = new Set(s.radWeg ?? []), jetzige = s.rad?.a ?? -1;
+  const frei = (typ: RadTyp) => pool.map((_, i) => i).filter((i) => pool[i].typ === typ && !weg.has(i) && i !== jetzige);
+  const felder = RAD.felder.map((_, i) => i).filter((i) => frei(RAD.felder[i]).length > 0);
+  if (!felder.length) return "Alle Aufgaben waren schon dran.";
+  const feld = felder[Math.floor(Math.random() * felder.length)], typ = RAD.felder[feld];
+  const kandidaten = frei(typ), a = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+  const team = radTeam(s);
+  let pid: string | null = null;
+  if (typ !== "quiz") {
+    const leute = spieler.filter((x) => x.team === team), vorne = new Set(s.radVorne ?? []);
+    const zuerst = leute.filter((x) => !vorne.has(x.pid) && x.pid !== s.rad?.pid);
+    const wahl = zuerst.length ? zuerst : leute;
+    pid = wahl.length ? wahl[Math.floor(Math.random() * wahl.length)].pid : null;
+  }
+  s.rad = { q: qKey(s), team, pid, typ, a, feld, gedreht: jetzt, wertung: null };
+  s.start = jetzt + RAD.drehMs; s.zusatz = 0;
+  return null;
 }
 function frageNr(s: Spiel) {
   let nr = 0, von = 0;
   s.runden.forEach((id, i) => {
-    const n = RUNDE.get(id)?.fragen.length ?? 0;
+    const rr = RUNDE.get(id), n = rr ? fragenZahl(s, rr) : 0;
     if (i < s.r) nr += n;
     von += n;
   });
@@ -1487,6 +1648,13 @@ function auswerten(s: Spiel, rd: Runde, fr: Frage, antworten: Antwort[], spieler
       e.schnittFehler = schnitt === null ? null : Math.round(schnitt * st * 10) / (st * 10);
       e.median = reihen.length ? kv.y.slice(kv.bekannt).map((_, i) => Math.round((median(reihen.map((r) => r[i])) ?? 0) * st) / st) : [];
     }
+    return e;
+  }
+  if (rd.art === "rad") {
+    // Glücksrad: Punkte nur für das Team am Zug, wenn die Lehrkraft „richtig“ gedrückt hat
+    const z = s.rad;
+    if (z?.wertung === "richtig" && z.team && teams[z.team]) { teams[z.team].punkte = RAD.punkte; teams[z.team].richtig = 1; }
+    e.rad = { team: z?.team ?? null, typ: z?.typ ?? null, wertung: z?.wertung ?? null };
     return e;
   }
   if (rd.art === "buzzer") {
@@ -1809,10 +1977,12 @@ function rundeOeffentlich(s: Spiel) {
   const rd = runde(s);
   if (!rd) return null;
   return { nr: s.r + 1, von: s.runden.length, id: rd.id, titel: rd.titel, regel: rd.regel, art: rd.art,
-    zeichen: rd.zeichen, fragen: rd.fragen.length, dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
+    zeichen: rd.zeichen, fragen: fragenZahl(s, rd), dauer: rd.dauer, mini: MINI.includes(rd.art), urteil: rd.urteil ?? null,
     motiv: rd.motiv ?? null, nurTeams: nurTeams(rd), paarWorte: rd.paarWorte ?? null,
     // Bild-Detektiv: Die Fotos laden Beamer und Handys schon während der Rundenkarte vor
-    bilder: rd.art === "detektiv" ? rd.fragen.map((f) => f.foto).filter((x): x is string => !!x) : null };
+    bilder: rd.art === "detektiv" ? rd.fragen.map((f) => f.foto).filter((x): x is string => !!x) : null,
+    felder: rd.art === "rad" ? RAD.felder : null, radPunkte: rd.art === "rad" ? RAD.punkte : null,
+    radReihe: rd.art === "rad" ? (s.radReihe?.length ? s.radReihe : s.teams) : null };
 }
 /* Die Handys bekommen die Lösung erst bei der Auflösung: kein Urteil an den Karten, keine richtige Reihenfolge,
    keine richtigen Paare. Bei Zeitstrahl und Paaren kennen sie nur die gemischte Reihenfolge und antworten mit
@@ -1820,9 +1990,19 @@ function rundeOeffentlich(s: Spiel) {
 function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
   const fr = frage(s), rd = runde(s);
   if (!fr || !rd) return null;
-  const o: Record<string, unknown> = { nr: s.f + 1, von: rd.fragen.length, text: fr.text, emoji: fr.emoji ?? null,
+  const o: Record<string, unknown> = { nr: s.f + 1, von: fragenZahl(s, rd), text: fr.text, emoji: fr.emoji ?? null,
     optionen: fr.optionen ?? null, einheit: fr.einheit ?? null, art: rd.art, gesamt: frageNr(s) };
   if (rd.art === "zoom") o.bild = fr.bild;
+  if (rd.art === "rad") {
+    // Glücksrad: Eine Quizfrage sehen alle, einen Begriff zum Erklären, Vorspielen oder Summen nur der Beamer (zeigt ihn
+    // erst bei der Auflösung) und das Handy der Person vorne (über den Zustand der Handys)
+    const z = s.rad, auf = z && z.a >= 0 ? rd.aufgaben?.[z.a] : undefined;
+    const offen = !!auf && (auf.typ === "quiz" || mitLoesung);
+    Object.assign(o, { felder: RAD.felder, team: z?.team ?? radTeam(s), typ: z?.typ ?? null, feld: z?.gedreht ? z.feld : null,
+      gedreht: z?.gedreht ?? 0, wertung: z?.wertung ?? null, mitPerson: !!z?.pid, punkte: RAD.punkte,
+      aufgabe: offen ? auf!.text : null, antwort: offen && mitLoesung ? auf!.antwort ?? null : null,
+      info: offen && mitLoesung ? auf!.info ?? null : null, quelle: offen && mitLoesung ? auf!.quelle ?? null : null });
+  }
   if (rd.art === "urteil") o.karten = (fr.karten ?? []).map((p) => (mitLoesung ? { ...p } : { wer: p.wer, text: p.text }));
   if (rd.art === "reihenfolge") {
     const liste = fr.schritte ?? [], a = mischung(liste.length, saat(s));
@@ -1877,7 +2057,8 @@ function frageOeffentlich(s: Spiel, mitLoesung: boolean) {
     o.toepfe = (fr.toepfe ?? []).map((t) => ({ name: t.name, sub: t.sub, farbe: t.farbe, ...(mitLoesung ? { wert: t.wert } : {}) }));
     o.summe = fr.summe ?? 0;
   }
-  if (mitLoesung) Object.assign(o, { richtig: fr.richtig ?? null, wert: fr.wert ?? null, info: fr.info ?? null,
+  // Beim Glücksrad stehen Info und Quelle an der Aufgabe, nicht an der Platzhalter-Frage
+  if (mitLoesung && rd.art !== "rad") Object.assign(o, { richtig: fr.richtig ?? null, wert: fr.wert ?? null, info: fr.info ?? null,
     quelle: fr.quelle ?? null, min: fr.min ?? null, max: fr.max ?? null });
   return o;
 }
@@ -1961,7 +2142,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
   if (pfad === "/api/quiz" && req.method === "GET") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
     return h.json({ teams: TEAMS, sets: SETS, runden: RUNDEN.map((r) => ({ id: r.id, titel: r.titel, zeichen: r.zeichen, art: r.art,
-      fragen: r.fragen.length, dauer: r.dauer, regel: r.regel, mini: MINI.includes(r.art), nurTeams: nurTeams(r) })) });
+      fragen: r.art === "rad" ? RAD.zuege : r.fragen.length, dauer: r.dauer, regel: r.regel, mini: MINI.includes(r.art), nurTeams: nurTeams(r) })) });
   }
   if (pfad === "/api/quiz" && req.method === "POST") {
     if (!lehrer) return h.fehler("Nur mit Lehrer-Link.", 403);
@@ -2004,7 +2185,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     const von = b.von as Record<string, unknown> | undefined;
     // Bei Buzzerfragen gehört der Durchgang dazu: Ein zweites R oder F nach einem Falsch wertet nicht das nächste Team
     const passt = !von || (von.phase === alt.phase && von.r === alt.r && von.f === alt.f && (von.v === undefined || von.v === alt.bz?.versuch) &&
-      (von.t === undefined || von.t === alt.bl?.teil));
+      (von.t === undefined || von.t === alt.bl?.teil) && (von.d === undefined || von.d === (alt.rad?.gedreht ?? 0)));
     const neu: Spiel = structuredClone(alt);
     const jetzt = Date.now();
     const atomar = kv.atomic().check(eintrag);
@@ -2018,6 +2199,11 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
           : rd.art === "hoeher" ? { hoeher: await hoeherListe(kv, code, q, true) } : undefined;
         const e = auswerten(neu, rd, fr, await alleAntworten(kv, code, q, true), await alleSpieler(kv, code, true), extra);
         atomar.set(k.ergebnis(code, q), e, { expireIn: ABLAUF });
+        // Glücksrad: Die Aufgabe ist verbraucht, wer vorne war, kommt später wieder dran
+        if (rd.art === "rad" && neu.rad && neu.rad.a >= 0) {
+          (neu.radWeg ??= []).push(neu.rad.a);
+          if (neu.rad.pid) (neu.radVorne ??= []).push(neu.rad.pid);
+        }
         for (const [id, x] of Object.entries(e.teams)) neu.punkte[id] = (neu.punkte[id] ?? 0) + x.punkte;
         neu.geloest.push(q);
       }
@@ -2038,7 +2224,21 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       case "weiter":
         if (!passt) return h.json(await lehrerStand(kv, alt));
         if (neu.phase === "lobby") { neu.phase = "runde"; neu.r = 0; neu.f = 0; }
-        else if (neu.phase === "runde") { neu.f = 0; frageStarten(neu, jetzt); }
+        else if (neu.phase === "runde") {
+          neu.f = 0;
+          // Glücksrad: Reihenfolge der Teams festlegen, nur Teams mit Handys sind dran
+          if (runde(neu)?.art === "rad") {
+            const sp = await alleSpieler(kv, code, true);
+            neu.radReihe = neu.teams.filter((t) => sp.some((x) => x.team === t));
+          }
+          frageStarten(neu, jetzt);
+        }
+        else if (neu.phase === "frage" && runde(neu)?.art === "rad" && neu.rad) {
+          // Glücksrad: Weiter dreht das Rad. Ist es schon gedreht, wertet die Lehrkraft mit R oder F (oder löst mit A auf).
+          if (neu.rad.gedreht) return h.json(await lehrerStand(kv, alt));
+          const fehler = radDrehen(neu, runde(neu)!, await alleSpieler(kv, code, true), jetzt);
+          if (fehler) return h.fehler(fehler);
+        }
         else if (neu.phase === "frage" && istBuzzer(neu) && neu.bz) {
           // Buzzerfrage: Weiter startet 3-2-1. Läuft es schon, ändert Weiter nichts (Auflösen geht mit A).
           if (neu.bz.frei) return h.json(await lehrerStand(kv, alt));
@@ -2046,17 +2246,33 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
         }
         else if (neu.phase === "frage") await frageZuEnde();
         else if (neu.phase === "aufloesung") {
-          if (neu.f + 1 < (runde(neu)?.fragen.length ?? 0)) { neu.f++; frageStarten(neu, jetzt); }
+          const rr = runde(neu);
+          if (rr && neu.f + 1 < fragenZahl(neu, rr)) { neu.f++; frageStarten(neu, jetzt); }
           else neu.phase = "stand";
         } else if (neu.phase === "stand") {
           if (neu.r + 1 < neu.runden.length) { neu.r++; neu.f = 0; neu.phase = "runde"; }
           else neu.phase = "ende";
         }
+        // Glücksrad: Schon die Rundenkarte zeigt, welche Teams in welcher Reihenfolge dran sind
+        if (neu.phase === "runde" && runde(neu)?.art === "rad") {
+          const sp = await alleSpieler(kv, code, true);
+          neu.radReihe = neu.teams.filter((t) => sp.some((x) => x.team === t));
+        }
         break;
       case "aufloesen":
         if (!passt || neu.phase !== "frage") return h.json(await lehrerStand(kv, alt));
+        // Glücksrad: Vor dem Drehen gibt es nichts aufzulösen
+        if (runde(neu)?.art === "rad" && !neu.rad?.gedreht) return h.json(await lehrerStand(kv, alt));
         await frageZuEnde();
         break;
+      case "drehen": {
+        // Glücksrad nochmal drehen (passt die Aufgabe nicht oder fehlt die Person): gleiches Team, neue Aufgabe
+        if (!passt) return h.json(await lehrerStand(kv, alt));
+        if (neu.phase !== "frage" || runde(neu)?.art !== "rad" || !neu.rad || neu.rad.wertung) return h.fehler("Gerade läuft kein Zug am Glücksrad.");
+        const fehler = radDrehen(neu, runde(neu)!, await alleSpieler(kv, code, true), jetzt);
+        if (fehler) return h.fehler(fehler);
+        break;
+      }
       case "bluffweg": {
         // Unpassende Erklärung: fällt aus der Wahl, Stimmen dafür zählen nicht
         const i = Number.isInteger(b.i) ? (b.i as number) : -1;
@@ -2070,12 +2286,21 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       case "zeit":
         if (neu.phase !== "frage") return h.fehler("Mehr Zeit gibt es nur während einer Frage.");
         if (istBuzzer(neu)) return h.fehler("Bei Buzzerfragen läuft keine Uhr.");
+        if (runde(neu)?.art === "rad" && !neu.rad?.gedreht) return h.fehler("Erst drehen, dann läuft die Uhr.");
         neu.zusatz = Math.min(120, neu.zusatz + 10);
         break;
       case "richtig":
       case "falsch": {
-        // Buzzer: Die Lehrkraft wertet die Antwort des Teams, das zuerst gebuzzert hat
         if (!passt) return h.json(await lehrerStand(kv, alt));
+        // Glücksrad: Die Lehrkraft wertet die Aufgabe des Teams am Zug
+        if (neu.phase === "frage" && runde(neu)?.art === "rad" && neu.rad) {
+          if (!neu.rad.gedreht) return h.fehler("Erst das Rad drehen.");
+          if (jetzt < neu.start) return h.fehler("Das Rad dreht sich noch.");
+          neu.rad.wertung = b.aktion === "richtig" ? "richtig" : "falsch";
+          await loesen();
+          break;
+        }
+        // Buzzer: Die Lehrkraft wertet die Antwort des Teams, das zuerst gebuzzert hat
         if (neu.phase !== "frage" || !istBuzzer(neu) || !neu.bz) return h.fehler("Gerade läuft keine Buzzerfrage.");
         const lage = buzzLage(neu, await buzzListe(kv, code, neu.bz.q, neu.bz.versuch, true), jetzt);
         if (!lage.sieger) return h.fehler("Noch hat kein Team gebuzzert.");
@@ -2124,6 +2349,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       case "neu":
         await loescheAlles(kv, code, b.spieler === true);
         Object.assign(neu, { phase: "lobby", r: 0, f: 0, start: 0, zusatz: 0, punkte: {}, korrektur: {}, geloest: [], lauf: alt.lauf + 1 });
+        delete neu.rad; delete neu.radReihe; delete neu.radWeg; delete neu.radVorne;
         spielerGeaendert = true;
         break;
       default:
@@ -2197,6 +2423,12 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
       }
       // Team-Tresor: die eigenen Hinweise und wie weit das eigene Team ist
       const rdT = runde(s), frT = frage(s);
+      // Glücksrad: Wer vorne ist, bekommt den Begriff aufs Handy, sobald das Rad steht (die Handys warten bis start)
+      if (s.phase === "frage" && rdT?.art === "rad" && s.rad) {
+        const z = s.rad, auf = z.a >= 0 ? rdT.aufgaben?.[z.a] : undefined;
+        out.rad = { meinTeam: z.team === ich.team, vorne: !!z.pid && z.pid === pid,
+          begriff: z.pid === pid && auf && !z.wertung ? auf.text : null };
+      }
       // Bluffen: beim Schreiben die Erklärung des eigenen Teams, beim Wählen die Auswahl (die eigene ist gesperrt)
       if (s.phase === "frage" && rdT?.art === "bluff") {
         const texte = await bluffListe(kv, code, qKey(s));
@@ -2360,6 +2592,7 @@ export async function quizRoute(req: Request, url: URL, pfad: string, lehrer: bo
     if (!aktuell || aktuell.phase !== "frage") return h.fehler("Gerade läuft keine Frage. Schauen Sie zum Beamer.", 409);
     if (Date.now() > aktuell.start + dauerMs(aktuell) + KULANZ_MS) return h.fehler("Die Zeit ist um.", 409);
     const rd = runde(aktuell)!, fr = frage(aktuell)!;
+    if (rd.art === "rad") return h.fehler("Beim Glücksrad antwortet das Team laut.");
     let w: number | number[];
     if (rd.art === "geo") {
       if (!geoOk(b.w)) return h.fehler("Bitte auf der Karte einen Ort antippen.");

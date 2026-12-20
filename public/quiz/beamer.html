@@ -398,6 +398,60 @@ h1, h2, p { margin: 0; }
 .bzchips .bzchip { font-size: calc(var(--u) * .95); padding: calc(var(--u) * .2) calc(var(--u) * .7) calc(var(--u) * .2) calc(var(--u) * .2); }
 .bzchips .bzchip .av { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); font-size: calc(var(--u) * .9); }
 .bzrunde { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 2) calc(var(--u) * 4.5); align-items: center; align-content: center; }
+
+/* Glücksrad: Rad mit Goldrand und Lämpchen, das Feld unter dem Zeiger entscheidet */
+.radwer { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+.radwer .av { width: calc(var(--u) * 4.2); height: calc(var(--u) * 4.2); font-size: calc(var(--u) * 2.4); flex: none; }
+.radbuehne { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--u) * 1.4) calc(var(--u) * 4); align-items: safe center; min-height: 0; height: 100%; }
+.radpunkte { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(var(--u) * .7); justify-content: center; }
+.radpunkte .bzchip b { font-size: calc(var(--u) * 1.45); font-weight: 900; font-variant-numeric: tabular-nums; margin-left: calc(var(--u) * .2); }
+.bzchip.dran { background: var(--gold); color: var(--tinte); }
+.rad { width: min(calc(var(--u) * 34), 44vh); aspect-ratio: 1; justify-self: center; }
+.rad svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.radfeld path { stroke: var(--grund); stroke-width: 1.4; }
+.radfeld text { text-anchor: middle; dominant-baseline: central; }
+.radname { font-family: "DM Sans Q", system-ui, sans-serif; font-weight: 800; font-size: 7.8px; fill: var(--tinte); }
+.radicon { font-size: 13px; }
+.rad .rand { fill: none; stroke: var(--gold); stroke-width: 5; }
+.rad .birne { fill: #FFF3C4; }
+.rad .birne.b2 { fill: var(--gold); }
+.rad .nabe { fill: var(--grund); stroke: var(--gold); stroke-width: 3; }
+.rad .nabetext { font-size: 17px; text-anchor: middle; dominant-baseline: central; }
+.rad .zeiger { fill: var(--gold); stroke: var(--grund); stroke-width: 2.2; stroke-linejoin: round; }
+.radfrage.dreht .birne { animation: blinken .5s steps(2, jump-none) infinite; }
+.radfrage.dreht .birne.b2 { animation-delay: .25s; }
+@keyframes blinken { 50% { opacity: .2; } }
+.radfrage.steht .radfeld:not(.ziel), .radfrage.aufgeloest .radfeld:not(.ziel) { opacity: .45; transition: opacity .6s; }
+.radseite { min-width: 0; align-self: center; }
+.radlegende { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 1.1); }
+.radlegende li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 1.1); align-items: center; }
+.radlegende .pt { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; background: var(--k); display: grid; place-items: center; font-size: calc(var(--u) * 1.8); }
+.radlegende b { display: block; font-size: calc(var(--u) * 1.8); font-weight: 900; line-height: 1.1; }
+.radlegende span { font-size: calc(var(--u) * 1.3); color: var(--leise); font-weight: 600; }
+.radtipp { margin-top: calc(var(--u) * 1.8); font-size: calc(var(--u) * 1.5); font-weight: 800; color: var(--gold); }
+.radkarte { background: var(--k); color: var(--tinte); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 2.2) calc(var(--u) * 2.6); box-shadow: var(--druck);
+  display: grid; gap: calc(var(--u) * 1.1); animation: knall .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.radtyp { display: inline-flex; align-items: center; gap: calc(var(--u) * .6); justify-self: start; background: rgba(255, 255, 255, .55); border-radius: 99px;
+  padding: calc(var(--u) * .35) calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.5); font-weight: 900; }
+.radaufgabe { font-size: calc(var(--u) * 3.1); font-weight: 900; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.radaufgabe.lang { font-size: calc(var(--u) * 2.4); }
+.radvorne { font-size: calc(var(--u) * 2.2); font-weight: 900; }
+.radregel { font-size: calc(var(--u) * 1.5); font-weight: 600; opacity: .8; }
+.radlabel { display: block; font-size: calc(var(--u) * 1.3); font-weight: 800; opacity: .7; margin-bottom: calc(var(--u) * .2); }
+.radloesung { display: block; font-size: calc(var(--u) * 4.4); font-weight: 900; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.radloesung.lang { font-size: calc(var(--u) * 2.6); }
+.radloesung.sehrlang { font-size: calc(var(--u) * 2.1); line-height: 1.12; letter-spacing: -.015em; }
+.radkarte .bzpunkte { justify-self: start; font-size: calc(var(--u) * 1.9); }
+.radfrage.dreht .radkarte { display: none; }
+.radfrage.steht .radlegende, .radfrage.steht .radtipp { display: none; }
+.radfrage:not(.steht) .ring { visibility: hidden; }
+.radrunde { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 2) calc(var(--u) * 4.5); align-items: center; align-content: center; }
+.radrunde .rad { width: min(calc(var(--u) * 30), 42vh); }
+.radrunde .scheibe { transform-box: fill-box; transform-origin: center; animation: drehen 40s linear infinite; }
+.radrunde .wievielte { font-size: calc(var(--u) * 1.5); font-weight: 800; color: var(--gold); }
+.radrunde h1 { font-size: calc(var(--u) * 5.2); font-weight: 900; letter-spacing: -.035em; line-height: 1; margin: calc(var(--u) * .4) 0 calc(var(--u) * 1.4); }
+.radrunde .meta { font-size: calc(var(--u) * 1.35); color: var(--leise); margin-top: calc(var(--u) * 1.2); }
+@media (prefers-reduced-motion: reduce) { .radrunde .scheibe, .radfrage.dreht .birne { animation: none; } }
 .bzrunde .runde { gap: calc(var(--u) * 1); }
 .bzregeln { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * .9); font-size: calc(var(--u) * 1.75); line-height: 1.3; }
 .bzregeln li { display: flex; gap: calc(var(--u) * 1); align-items: flex-start; }
@@ -710,6 +764,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
         if (r.art === 'bluff') return r.fragen + ' Begriffe, Erklärungen erfinden, nur in Teams';
         if (r.art === 'hoeher') return r.fragen + ' Ketten, mehr oder weniger?';
         if (r.art === 'meinung') return r.fragen + ' Aussagen, Klasse einschätzen';
+        if (r.art === 'rad') return 'Etwa ' + r.fragen + ' Züge: Quiz, Erklären, Pantomime, Summen, nur in Teams';
         return r.fragen + ' Fragen';
       };
       var rundenWahl = function () {
@@ -801,7 +856,8 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     } else if (s.phase === 'frage' && s.frage && s.frage.art === 'bluff' && s.frage.teil !== 'waehlen') {
       var geschr = s.bluff ? s.bluff.geschrieben.length : 0;
       status += '<span class="pille' + (geschr >= (s.teams || []).length ? ' voll' : '') + '">Erklärungen: <b class="zahl">' + geschr + '</b> von ' + (s.teams || []).length + ' Teams</span>';
-    } else if (s.phase === 'frage') status += '<span class="pille' + (s.spieler && s.antworten >= s.spieler ? ' voll' : '') + '"><b class="zahl">' + s.antworten + '</b> von ' + s.spieler + ' fertig</span>';
+    } else if (s.phase === 'frage' && s.frage && s.frage.art === 'rad') status += '';
+    else if (s.phase === 'frage') status += '<span class="pille' + (s.spieler && s.antworten >= s.spieler ? ' voll' : '') + '"><b class="zahl">' + s.antworten + '</b> von ' + s.spieler + ' fertig</span>';
     status += '<span class="pille">Code <b>' + esc(s.code.toUpperCase()) + '</b></span>';
     var st = document.getElementById('status');
     if (st.dataset.html !== status) { st.innerHTML = status; st.dataset.html = status; }
@@ -849,6 +905,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
   function rundenkarte(s) {
     var r = s.runde;
     if (r.art === 'buzzer') return bzRundenkarte(s);
+    if (r.art === 'rad') return radRundenkarte(s);
     var meta = r.mini ? 'Minispiel am Handy, ' + (r.fragen > 1 ? r.fragen + ' Durchgänge, je ' : '') + r.dauer + ' Sekunden'
       : r.art === 'geo' ? r.fragen + ' Fotos aus aller Welt, je ' + r.dauer + ' Sekunden'
       : r.art === 'jahr' ? r.fragen + ' Fotos, je ' + r.dauer + ' Sekunden'
@@ -1681,6 +1738,8 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     else if (art === 'buzz') { o('sawtooth', 150, 0, .75, .55); o('square', 151.5, 0, .75, .22); o('sawtooth', 225, 0, .75, .18); }
     else if (art === 'richtig') { o('triangle', 1047, 0, .16, .6); o('triangle', 1319, .12, .16, .6); o('triangle', 1568, .24, .4, .6); }
     else if (art === 'falsch') { o('square', 220, 0, .22, .28); o('square', 160, .22, .45, .28); }
+    else if (art === 'klick') o('triangle', 1700, 0, .03, .16);
+    else if (art === 'zeit') { o('sine', 660, 0, .18, .5); o('sine', 660, .26, .18, .5); }
   }
   function bewerten(aktion) {
     var s = stand, bz = s && s.buzz;
@@ -1689,9 +1748,136 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     steuer(aktion, { team: bz.sieger, von: { phase: s.phase, r: s.r, f: s.f, v: bz.versuch } });
   }
 
+  /* ---------- Glücksrad ---------- */
+  var RADTYP = {
+    quiz: { name: 'Quiz', lang: 'Quizfrage', e: '❓', hex: '#FFB38A', regel: 'Frage am Beamer. Das Team antwortet laut.' },
+    erklaeren: { name: 'Erklären', lang: 'Erklären', e: '💬', hex: '#9FE0D4', regel: 'Eine Person erklärt den Begriff, ohne das Wort zu sagen.' },
+    pantomime: { name: 'Pantomime', lang: 'Pantomime', e: '🎭', hex: '#C9B7F2', regel: 'Eine Person spielt den Begriff vor: ohne Worte und ohne Geräusche.' },
+    summen: { name: 'Summen', lang: 'Summen', e: '🎵', hex: '#F2E58A', regel: 'Eine Person summt das Lied. Das Team rät den Titel.' }
+  };
+  var RADREGEL = { erklaeren: 'Erklären, ohne das Wort oder Teile davon zu sagen.', pantomime: 'Vorspielen ohne Worte und ohne Geräusche.', summen: 'Summen ohne Text. Das Team rät den Titel.' };
+  function istRadFrage(s) { return !!(s && s.phase === 'frage' && s.frage && s.frage.art === 'rad'); }
+  // Das Rad steht, wo die letzte Drehung aufgehört hat. Jede Drehung (Zeitpunkt und Feld) bekommt einmal Start- und Zielwinkel.
+  var radRuhe = 0, radSpins = {}, radKlick = -1, radGestoppt = '', radZeitUm = '';
+  function radSpin(f) {
+    var key = f.gedreht + '|' + f.feld;
+    if (!radSpins[key]) {
+      var versatz = ((f.gedreht % 997) / 997 - .5) * 26; // nicht immer genau in der Mitte des Felds
+      var ziel = ((360 - (f.feld + .5) * 45 + versatz) % 360 + 360) % 360;
+      radSpins[key] = { von: radRuhe, bis: radRuhe + 5 * 360 + ((ziel - radRuhe) % 360 + 360) % 360 };
+    }
+    return radSpins[key];
+  }
+  function radWinkel(s) {
+    var f = s.frage;
+    if (!f || !f.gedreht) return radRuhe;
+    var sp = radSpin(f), t = Math.min(1, Math.max(0, (jetzt() - f.gedreht) / Math.max(1, s.start - f.gedreht)));
+    return sp.von + (sp.bis - sp.von) * (1 - Math.pow(1 - t, 4)); // schnell los, langsam auslaufen
+  }
+  function radSvg(felder, winkel, ziel, mitte) {
+    var R = 92, g = Math.PI / 180, seg = '', birnen = '';
+    felder.forEach(function (typ, i) {
+      var T = RADTYP[typ], a0 = i * 45 * g, a1 = (i + 1) * 45 * g;
+      seg += '<g class="radfeld' + (ziel === i ? ' ziel' : '') + '"><path d="M0 0L' + (R * Math.sin(a0)).toFixed(2) + ' ' + (-R * Math.cos(a0)).toFixed(2) +
+        'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.sin(a1)).toFixed(2) + ' ' + (-R * Math.cos(a1)).toFixed(2) + 'Z" fill="' + T.hex + '"/>' +
+        '<g transform="rotate(' + ((i + .5) * 45) + ')"><text class="radicon" y="-77">' + T.e + '</text><text class="radname" y="-57">' + esc(T.name) + '</text></g></g>';
+    });
+    for (var k = 0; k < 16; k++) birnen += '<circle class="birne' + (k % 2 ? ' b2' : '') + '" r="2.4" cx="' + (97 * Math.sin(k * 22.5 * g)).toFixed(2) + '" cy="' + (-97 * Math.cos(k * 22.5 * g)).toFixed(2) + '"/>';
+    return '<svg viewBox="-110 -110 220 220" role="img" aria-label="Glücksrad mit den Feldern Quiz, Erklären, Pantomime und Summen">' +
+      '<g class="scheibe" id="radscheibe" transform="rotate(' + winkel.toFixed(2) + ')">' + seg + '</g>' +
+      '<circle class="rand" r="97"/>' + birnen + '<circle class="nabe" r="19"/><text class="nabetext">' + (mitte || '🎄') + '</text>' +
+      '<path class="zeiger" d="M-10 -108 L10 -108 L0 -84 Z"/></svg>';
+  }
+  function radChipsHtml(s, dran) {
+    return (s.teams || []).map(function (id) {
+      var t = teamVon(s, id);
+      return '<span class="bzchip' + (id === dran ? ' dran' : '') + '">' + av(t) + '<span>' + esc(t.name) + '</span><b>' + (t.punkte || 0) + '</b></span>';
+    }).join('');
+  }
+  function radRundenkarte(s) {
+    var r = s.runde, reihe = (r.radReihe || s.teams || []).map(function (id) { return esc(teamVon(s, id).name); });
+    return '<div class="radrunde"><div class="rad">' + radSvg(r.felder || [], 0, null, '') + '</div><div>' +
+      '<div class="wievielte">Runde ' + r.nr + ' von ' + r.von + '</div><h1>' + esc(r.titel) + '</h1><ol class="bzregeln">' +
+      '<li><span class="nr">1</span><span>Die Teams sind reihum dran' + (reihe.length ? ': ' + reihe.join(', ') : '') + '.</span></li>' +
+      '<li><span class="nr">2</span><span>Das Rad entscheidet: <b>Quiz</b>, <b>Erklären</b>, <b>Pantomime</b> oder <b>Summen</b>.</span></li>' +
+      '<li><span class="nr">3</span><span>Bei Erklären, Pantomime und Summen kommt eine Person aus dem Team nach vorne. Das Wort sieht nur sie auf ihrem Handy.</span></li>' +
+      '<li><span class="nr">4</span><span>Das Team rät laut, die anderen sind leise. Richtig: ' + (r.radPunkte || 20) + ' Punkte.</span></li></ol>' +
+      '<p class="meta">' + r.fragen + ' Züge, jedes Team ist gleich oft dran</p></div></div>';
+  }
+  function radAnsicht(s) {
+    var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung', t = teamVon(s, f.team), T = RADTYP[f.typ] || null;
+    var steht = aufg || (f.gedreht && jetzt() >= s.start), richtig = f.wertung === 'richtig';
+    var kopf = '<div class="fkopf"><div class="fort">' + esc(r.titel) + '<span>Zug ' + f.nr + ' von ' + f.von + '</span></div>' +
+      '<h2 class="ftext radwer">' + av(t) + '<span>Team ' + esc(t.name) + (aufg ? (richtig ? ' hat es geschafft!' : ' war dran') : ' ist dran') + '</span></h2></div>';
+    var rechts = aufg || !f.gedreht ? '<div></div>' : ringHtml();
+    var legende = '<ul class="radlegende">' + ['quiz', 'erklaeren', 'pantomime', 'summen'].map(function (k) {
+      var x = RADTYP[k];
+      return '<li style="--k:' + x.hex + '"><span class="pt">' + x.e + '</span><span><b>' + x.name + '</b><span>' + x.regel + '</span></span></li>';
+    }).join('') + '</ul><p class="radtipp">' + (f.gedreht ? 'Das Rad dreht sich …' : 'Leertaste: Rad drehen') + '</p>';
+    var karte = '';
+    if (T) {
+      var sek = Math.round(s.dauer / 1000), lang = (f.aufgabe || '').length > 70;
+      karte = '<div class="radkarte" style="--k:' + T.hex + '"><span class="radtyp">' + T.e + ' ' + T.lang + '</span>';
+      if (aufg) {
+        var wort = f.typ === 'quiz' ? 'Lösung' : f.typ === 'summen' ? 'Das Lied' : 'Der Begriff', loes = f.typ === 'quiz' ? f.antwort : f.aufgabe;
+        karte += (f.typ === 'quiz' ? '<p class="radregel">' + esc(f.aufgabe) + '</p>' : '') +
+          '<div><span class="radlabel">' + wort + '</span><b class="radloesung' + ((loes || '').length > 90 ? ' sehrlang' : (loes || '').length > 40 ? ' lang' : '') + '">' + esc(loes || '') + '</b></div>' +
+          (richtig ? '<div class="bzpunkte" style="--t:' + esc(t.c) + '">' + av(t) + '<span>' + esc(t.name) + '</span><span>+' + (f.punkte || 20) + '</span></div>'
+            : '<div class="bzpunkte leer">Diesmal gibt es keine Punkte.</div>');
+      } else if (f.typ === 'quiz') {
+        karte += '<p class="radaufgabe' + (lang ? ' lang' : '') + '">' + esc(f.aufgabe || '') + '</p><p class="radregel">Team ' + esc(t.name) + ' antwortet laut. ' + sek + ' Sekunden. Richtig: ' + (f.punkte || 20) + ' Punkte.</p>';
+      } else if (f.mitPerson) {
+        // Den Begriff zeigt der Beamer erst bei der Auflösung, vorher steht er nur auf dem Handy der Person vorne
+        karte += '<p class="radaufgabe">📱 Das Wort steht auf einem Handy aus Team ' + esc(t.name) + '.</p><p class="radvorne">Wer es hat: nach vorne!</p>' +
+          '<p class="radregel">' + RADREGEL[f.typ] + ' ' + sek + ' Sekunden.</p>';
+      } else {
+        karte += '<p class="radaufgabe">Aus Team ' + esc(t.name) + ' ist gerade kein Handy verbunden.</p><p class="radregel">Mit N neu drehen.</p>';
+      }
+      karte += '</div>';
+    }
+    var stufe = aufg ? ' aufgeloest' : f.gedreht ? (steht ? ' steht' : ' dreht') : '';
+    var winkel = aufg && f.gedreht ? radSpin(f).bis : radWinkel(s);
+    return '<section class="frage radfrage' + stufe + '" id="radfrage">' + kopf + rechts + '<div class="finhalt"><div class="radbuehne">' +
+      '<div class="radpunkte">' + radChipsHtml(s, f.team) + '</div>' +
+      '<div class="rad">' + radSvg(f.felder || [], winkel, f.gedreht ? f.feld : null, t.e) + '</div>' +
+      '<div class="radseite">' + (aufg ? '' : legende) + karte + '</div></div></div>' + (aufg ? infoHtml(f) : '<div></div>') + '</section>';
+  }
+  /* Drehen, Klicken und die Uhr laufen hier, ohne neu zu zeichnen */
+  function radTakt(s) {
+    var f = s.frage, a = radWinkel(s), scheibe = document.getElementById('radscheibe'), sec = document.getElementById('radfrage');
+    if (scheibe) scheibe.setAttribute('transform', 'rotate(' + a.toFixed(2) + ')');
+    if (!f.gedreht) return;
+    var steht = jetzt() >= s.start, key = s.r + '|' + s.f + '|' + f.gedreht;
+    if (sec) { sec.classList.toggle('steht', steht); sec.classList.toggle('dreht', !steht); }
+    if (!steht) {
+      var unterZeiger = Math.floor((((360 - a) % 360) + 360) % 360 / 45);
+      if (unterZeiger !== radKlick) { radKlick = unterZeiger; ton('klick'); }
+      return;
+    }
+    if (radGestoppt !== key) {
+      radGestoppt = key; radRuhe = radSpin(f).bis % 360;
+      if (jetzt() - s.start < 1500) ton('los');
+    }
+    var rest = (s.start + s.dauer - jetzt()) / 1000, anteil = Math.max(0, Math.min(1, rest / (s.dauer / 1000)));
+    var lauf = document.getElementById('ringlauf'), sekEl = document.getElementById('sek'), ring = document.getElementById('ring');
+    if (lauf) lauf.style.strokeDashoffset = (100 * (1 - anteil)).toFixed(2);
+    if (sekEl) sekEl.textContent = Math.max(0, Math.ceil(rest));
+    if (ring) ring.classList.toggle('knapp', rest <= 5);
+    // Die Zeit ist um: ein Ton, gewertet wird trotzdem erst mit R oder F
+    if (rest <= 0 && radZeitUm !== key) { radZeitUm = key; if (rest > -1.5) ton('zeit'); }
+  }
+  function radBewerten(aktion) {
+    var s = stand;
+    // Gewertet wird erst, wenn das Rad steht
+    if (!istRadFrage(s) || !s.frage.gedreht || s.frage.wertung || jetzt() < s.start) return;
+    ton(aktion === 'richtig' ? 'richtig' : 'falsch');
+    steuer(aktion);
+  }
+
   function frageAnsicht(s) {
     var f = s.frage, r = s.runde, aufg = s.phase === 'aufloesung', e = s.ergebnis || {};
     if (f.art === 'buzzer') return buzzerAnsicht(s);
+    if (f.art === 'rad') return radAnsicht(s);
     if (f.art === 'jahr') return jahrAnsicht(s);
     if (f.art === 'kurve') return kurveAnsicht(s);
     if (f.art === 'tresor') return tresorAnsicht(s);
@@ -1771,27 +1957,35 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     document.body.classList.toggle('thema-kurve', art === 'kurve');
     document.body.classList.toggle('thema-hl', art === 'hoeher');
     var tresorFrage = s.phase === 'frage' && s.frage && s.frage.art === 'tresor';
+    var radFrage = istRadFrage(s), radGedreht = radFrage && !!s.frage.gedreht;
     var ansicht = s.phase + '|' + s.r + '|' + s.f + '|' + (s.phase === 'aufloesung' ? JSON.stringify(s.ergebnis) : '') +
       (s.phase === 'stand' || s.phase === 'ende' ? '|' + punkteJson : '') +
       (bzFrage ? '|' + JSON.stringify([!!bz.frei, bz.versuch, bz.raus, bz.sieger, bz.liste, s.geraete]) : '') +
       (tresorFrage ? '|' + JSON.stringify([s.tresor, s.liste.map(function (z) { return [z.id, z.mitglieder]; })]) : '') +
-      (s.phase === 'frage' && s.frage && s.frage.art === 'bluff' ? '|' + JSON.stringify([s.frage.teil, s.frage.wahl]) : '');
+      (s.phase === 'frage' && s.frage && s.frage.art === 'bluff' ? '|' + JSON.stringify([s.frage.teil, s.frage.wahl]) : '') +
+      (radFrage ? '|' + JSON.stringify([s.frage.gedreht, s.frage.feld, s.frage.typ, s.frage.team, s.frage.mitPerson, s.teams]) : '');
     var schreibt = s.phase === 'frage' && s.frage && s.frage.art === 'bluff' && s.frage.teil !== 'waehlen';
     var tasten = { lobby: '<span><b>→</b>Quiz starten</span>', runde: '<span><b>→</b>los</span><span><b>←</b>zurück</span>', frage: '<span><b>A</b>auflösen</span><span><b>Z</b>10 Sekunden mehr</span>',
       aufloesung: '<span><b>→</b>weiter</span>', stand: '<span><b>→</b>' + (s.r + 1 < s.runden.length ? 'nächste Runde' : 'Siegerehrung') + '</span><span>Punkte korrigieren: Maus auf eine Zeile</span>',
       ende: '<span><b>←</b>zurück zum Quiz</span>' };
     if (bzFrage) tasten.frage = '<span><b>Leertaste</b>3-2-1 starten</span><span><b>R</b>richtig</span><span><b>F</b>falsch</span><span><b>A</b>auflösen</span>';
     if (schreibt) tasten.frage = '<span><b>→</b>zum Wählen</span><span><b>Z</b>10 Sekunden mehr</span>';
-    tastenEl.innerHTML = (tasten[s.phase] || '') + (s.phase !== 'lobby' && s.phase !== 'ende' ? '<span><b>S</b>Siegerehrung</span>' : '') + '<span><b>B</b>schwarz</span>' + (bzFrage ? '' : '<span><b>F</b>Vollbild</span>');
+    if (radFrage) tasten.frage = radGedreht ? '<span><b>R</b>richtig</span><span><b>F</b>falsch</span><span><b>N</b>neu drehen</span><span><b>Z</b>10 Sekunden mehr</span>'
+      : '<span><b>Leertaste</b>Rad drehen</span>';
+    tastenEl.innerHTML = (tasten[s.phase] || '') + (s.phase !== 'lobby' && s.phase !== 'ende' ? '<span><b>S</b>Siegerehrung</span>' : '') + '<span><b>B</b>schwarz</span>' + (bzFrage || radGedreht ? '' : '<span><b>F</b>Vollbild</span>');
     var k = '';
     if (bzFrage) {
       if (bz.sieger) k += '<button class="knopf richtigk" data-a="richtig" type="button">Richtig (R)</button><button class="knopf falschk" data-a="falsch" type="button">Falsch (F)</button>';
       k += '<button class="knopf" data-a="aufloesen" type="button">Auflösen</button>';
+    } else if (radFrage) {
+      if (radGedreht) k += '<button class="knopf richtigk" data-a="richtig" type="button">Richtig (R)</button><button class="knopf falschk" data-a="falsch" type="button">Falsch (F)</button>' +
+        '<button class="knopf" data-a="drehen" type="button">Neu drehen (N)</button>';
     } else if (s.phase === 'frage') k += '<button class="knopf" data-a="zeit" type="button">+10 Sekunden</button><button class="knopf" data-a="aufloesen" type="button">' + (schreibt ? 'Zum Wählen' : 'Auflösen') + '</button>';
     if (['runde', 'frage', 'aufloesung'].indexOf(s.phase) >= 0) k += '<button class="knopf" data-a="ueberspringen" type="button">Runde überspringen</button>';
     if (s.phase !== 'lobby' && s.phase !== 'ende') k += '<button class="knopf sieg" data-a="ende" type="button">Zur Siegerehrung</button>';
     if (s.phase === 'ende') k += '<button class="knopf" data-a="zurueck" type="button">Zurück zum Quiz</button><button class="knopf" data-a="neu" type="button">Noch einmal spielen</button>';
     else if (bzFrage) { if (!bz.frei) k += '<button class="knopf haupt" data-a="weiter" type="button">3-2-1 starten</button>'; }
+    else if (radFrage) { if (!radGedreht) k += '<button class="knopf haupt" data-a="weiter" type="button">Rad drehen</button>'; }
     else k += '<button class="knopf haupt" data-a="weiter" type="button">' + (s.phase === 'lobby' ? 'Quiz starten' : 'Weiter') + '</button>';
     if (knoepfeEl.dataset.html !== k) { knoepfeEl.innerHTML = k; knoepfeEl.dataset.html = k; }
     // Buzzer-Kärtchen in Lobby und Rundenkarte bei jeder Abfrage auffrischen
@@ -1841,6 +2035,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     var s = stand;
     if (!s || s.phase !== 'frage') return;
     if (istBzFrage(s)) { buzzerTakt(s); return; }
+    if (istRadFrage(s)) { radTakt(s); return; }
     var rest = (s.start + s.dauer - jetzt()) / 1000;
     var anteil = Math.max(0, Math.min(1, rest / (s.dauer / 1000)));
     var lauf = document.getElementById('ringlauf'), sekEl = document.getElementById('sek'), ring = document.getElementById('ring');
@@ -1870,6 +2065,8 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     var s = stand; if (!s) return;
     var von = { phase: s.phase, r: s.r, f: s.f };
     if (s.phase === 'frage' && s.frage && s.frage.art === 'bluff') von.t = s.frage.teil;
+    // Glücksrad: Ein doppelter Tastendruck dreht nicht zweimal und wertet nicht die nächste Drehung
+    if ((s.phase === 'frage' || s.phase === 'aufloesung') && s.frage && s.frage.art === 'rad') von.d = s.frage.gedreht || 0;
     var body = Object.assign({ aktion: aktion, von: von }, extra || {});
     return api('/' + CODE + '/steuer', body).then(neuerStand).catch(function (e) { meldung(e.message); });
   }
@@ -1888,7 +2085,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     var tresorAlle = s.frage && s.frage.art === 'tresor' && s.tresor && s.teams && s.teams.length && s.tresor.geknackt.length >= s.teams.length;
     var bluffSchreiben = s.frage && s.frage.art === 'bluff' && s.frage.teil !== 'waehlen';
     var bluffAlle = bluffSchreiben && s.bluff && s.teams && s.teams.length && s.bluff.geschrieben.length >= s.teams.length;
-    var andereAlle = s.frage && s.frage.art !== 'tresor' && !bluffSchreiben && s.spieler > 0 && s.antworten >= s.spieler;
+    var andereAlle = s.frage && s.frage.art !== 'tresor' && s.frage.art !== 'rad' && !bluffSchreiben && s.spieler > 0 && s.antworten >= s.spieler;
     if (s.phase === 'frage' && (tresorAlle || bluffAlle || andereAlle)) {
       var schluessel = frageSchluessel(s);
       if (alleFuer !== schluessel) {
@@ -1951,7 +2148,7 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
   knoepfeEl.addEventListener('click', function (e) {
     audio();
     var b = e.target.closest('button[data-a]'); if (!b) return;
-    if (b.dataset.a === 'richtig' || b.dataset.a === 'falsch') { bewerten(b.dataset.a); return; }
+    if (b.dataset.a === 'richtig' || b.dataset.a === 'falsch') { if (istRadFrage(stand)) radBewerten(b.dataset.a); else bewerten(b.dataset.a); return; }
     if (b.dataset.a === 'neu') { if (confirm('Alle Antworten und Punkte löschen und neu beginnen? Die Namen bleiben.')) steuer('neu'); return; }
     steuer(b.dataset.a);
   });
@@ -1970,12 +2167,20 @@ body.thema-hl .knopf.haupt:hover { background: #FFF989; border-color: #FFF989; }
     if (taste === 'b' || taste === '.') { schwarz.style.display = schwarz.style.display === 'block' ? 'none' : 'block'; return; }
     // Bei einer Buzzerfrage heißt F „falsch“, sobald ein Team gebuzzert hat; sonst Vollbild
     var bzFrage = istBzFrage(stand), bz = (stand && stand.buzz) || {};
-    if (taste === 'f' && !(bzFrage && bz.sieger)) { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); return; }
+    var radF = istRadFrage(stand), radG = radF && !!stand.frage.gedreht;
+    if (taste === 'f' && !(bzFrage && bz.sieger) && !radG) { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); return; }
     if (!stand) return;
     if (bzFrage) {
       if (taste === 'r') { bewerten('richtig'); return; }
       if (taste === 'f' || taste === 'x') { bewerten('falsch'); return; }
       if (['ArrowRight', ' ', 'Enter', 'PageDown'].indexOf(e.key) >= 0) { e.preventDefault(); if (!bz.frei) steuer('weiter'); return; }
+    }
+    if (radF) {
+      // Glücksrad: Leertaste dreht, danach wertet die Lehrkraft mit R oder F
+      if (radG && taste === 'r') { radBewerten('richtig'); return; }
+      if (radG && (taste === 'f' || taste === 'x')) { radBewerten('falsch'); return; }
+      if (radG && taste === 'n') { steuer('drehen'); return; }
+      if (['ArrowRight', ' ', 'Enter', 'PageDown'].indexOf(e.key) >= 0) { e.preventDefault(); if (!radG) steuer('weiter'); return; }
     }
     if (['ArrowRight', ' ', 'Enter', 'PageDown'].indexOf(e.key) >= 0) { e.preventDefault(); if (stand.phase !== 'ende') steuer('weiter'); }
     else if (['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); if (['runde', 'ende'].indexOf(stand.phase) >= 0) steuer('zurueck'); }

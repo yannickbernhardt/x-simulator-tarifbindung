@@ -260,9 +260,21 @@ Wahrnehmungsfehler der Stationen: Erwartung, Halo, erster Eindruck, Sympathie, H
 (Paare zu den Beobachtungsformen), Was wollen alle von Finn? (Rollen nach Dahrendorf, Finn wie im Live-Spiel „Alle ziehen an
 Finn“), Okay oder tabu? (Datenschutz im Praktikum, Knöpfe „Okay“ und „Tabu“), Praktikum im Advent (Kita und Pflege, drei
 Fragen aus „Pflege im Advent“ mit `pflegeFrage()`), eine eigene Buzzer-Runde (sechs Fragen zu den Themen, sechs aus der
-Buzzer-Runde der Sozialassistenz) und Was denkt die Klasse? mit einer Aussage zu Kita und Pflege. Vorausgewählt sind 11 Runden
-(etwa 55 Minuten), der Rest des Pools ist abgewählt. Beim Paare-Spiel nennt `paarWorte` die Hinweise für links und rechts
-(„erst die Situation antippen, dann die Form“).
+Buzzer-Runde der Sozialassistenz) und Was denkt die Klasse? mit einer Aussage zu Kita und Pflege. Vorausgewählt sind 12 Runden
+mit dem Glücksrad (etwa 64 Minuten), der Rest des Pools ist abgewählt. Beim Paare-Spiel nennt `paarWorte` die Hinweise für links
+und rechts („erst die Situation antippen, dann die Form“).
+
+Glücksrad (Art `rad`, nur im Teamspiel, Idee aus dem TikTok-Video einer Lehrkraft, Dezember 2026), je Set eine eigene Runde:
+`rad-f` (FOS, vorausgewählt vor dem Finale), `rad-p` (Sozialassistenz) und `rad-k` (KFZ), die beiden letzten zuerst abgewählt.
+Am Beamer ein Rad mit acht Feldern, je zwei für Quiz, Erklären, Pantomime und Summen; darüber die Punkte der Teams. Die Teams
+mit Handys sind reihum dran (Reihenfolge fest ab der Rundenkarte), jedes Team gleich oft, zusammen etwa sechs Züge
+(`RAD.zuege`). Leertaste dreht (4,6 Sekunden, mit Klicken), der Server zieht Feld und Aufgabe, keine Aufgabe kommt zweimal.
+Bei Erklären, Pantomime und Summen bekommt ein Handy aus dem Team am Zug das Wort groß aufs Display (wer noch nicht vorne
+war, zuerst); der Beamer zeigt es erst bei der Auflösung, andere Handys bekommen es nie. Quizfragen stehen am Beamer und
+an den Handys des Teams. Die Uhr läuft erst, wenn das Rad steht (Quiz 30, Erklären 60, Pantomime 60, Summen 45 Sekunden), und
+löst nicht von selbst auf: R richtig (20 Punkte), F falsch, N neu drehen (gleiches Team, andere Aufgabe), Z 10 Sekunden mehr,
+A auflösen ohne Punkte. Die Aufgaben stehen je Runde in `aufgaben` (Quiz mit Antwort, Info und Quelle; Begriffe und Liedtitel
+ohne Liedtexte); beim Start prüft der Server, dass jedes Feld genug Aufgaben hat und keine doppelt ist.
 
 „Wo bin ich?“ (Art `geo`, je 4 Fotos): Der Beamer zeigt ein Straßenfoto, die Handys eine Weltkarte zum Zoomen (zwei Finger,
 Plus und Minus, Ziehen) und Antippen. Punkte wie bei GeoGuessr: 10 × e^(−km/1500), also bei 100 km noch 9, bei 1000 km 5.

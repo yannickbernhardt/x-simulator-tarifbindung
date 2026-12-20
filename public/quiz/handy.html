@@ -417,6 +417,18 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
 .bzregel { border-radius: 14px; padding: 10px 12px; color: var(--tinte); font-weight: 600; }
 .bzregel.team { background: var(--b); }
 .bzregel.solo { background: var(--a); }
+/* Glücksrad: Das Wort steht groß auf dem Handy der Person vorne, in der Farbe des Felds */
+.radkarte2 { background: var(--k, var(--flaeche)); color: var(--tinte); border-radius: 22px; padding: 22px 18px; text-align: center; box-shadow: var(--druck); }
+.radkarte2 .leise { color: rgba(42, 18, 34, .72); }
+.radtyp2 { display: inline-block; background: rgba(255, 255, 255, .55); border-radius: 99px; padding: 4px 13px; font-size: 14.5px; font-weight: 900; margin-bottom: 12px; }
+.radkarte2 h1 { font-size: 23px; margin-bottom: 4px; }
+.begriff { font-size: clamp(30px, 10.5vw, 46px); font-weight: 900; line-height: 1.04; letter-spacing: -.02em; margin: 16px 0 14px; overflow-wrap: anywhere; hyphens: auto; }
+.radkarte2 .regel2 { font-weight: 700; line-height: 1.35; }
+.radkarte2 .nicht { margin-top: 12px; font-size: 14px; font-weight: 800; }
+.radfrage2 { font-size: 19px; font-weight: 800; line-height: 1.28; margin: 12px 0; }
+.raddreht { display: inline-block; animation: drehen2 1.2s linear infinite; }
+@keyframes drehen2 { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .raddreht { animation: none; } }
 .bzwechsel { border: 2px dashed var(--gold); border-radius: 16px; padding: 12px 14px; text-align: center; font-weight: 800; margin-bottom: 14px; }
 .bzwechsel b { color: var(--gold); }
 </style>
@@ -464,7 +476,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   /* ---------- Kopf ---------- */
   function kopf() {
     var ich = z && z.ich, html;
-    var ring = z && z.phase === 'frage' && !(z.frage && z.frage.art === 'buzzer') ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
+    var radOhneUhr = z && z.frage && z.frage.art === 'rad' && (!z.frage.gedreht || jetzt() < z.start);
+    var ring = z && z.phase === 'frage' && !(z.frage && z.frage.art === 'buzzer') && !radOhneUhr ? '<div class="miniring" id="miniring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="42"/><circle class="lauf" id="miniringlauf" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="minisek"></b></div>' : '';
     if (ich) {
       html = av(ich) + '<div class="wer"><span>' + (teams() ? 'Team ' : '') + esc(ich.name) + '</span><small>Platz ' + ich.platz + (z.von ? ' von ' + z.von : '') + '</small></div>' +
         '<div class="rechts"><span class="pille">' + ich.punkte + ' P.</span>' + ring + '</div>';
@@ -543,9 +556,55 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       (f.team ? 'Nach dem Buzzern darf Ihr Team 5 Sekunden flüstern.' : 'Die Person vorne antwortet allein.') + '</p>' +
       '<p class="leise">Nach jeder Frage: Wer vorne saß, geht nach hinten.</p></div>';
   }
+  /* ---------- Glücksrad ---------- */
+  var RADHANDY = {
+    quiz: { name: 'Quizfrage', e: '❓', k: '#FFB38A' },
+    erklaeren: { name: 'Erklären', e: '💬', k: '#9FE0D4', regel: 'Erklären Sie den Begriff, ohne das Wort oder Teile davon zu sagen.' },
+    pantomime: { name: 'Pantomime', e: '🎭', k: '#C9B7F2', regel: 'Spielen Sie den Begriff vor: ohne Worte und ohne Geräusche.' },
+    summen: { name: 'Summen', e: '🎵', k: '#F2E58A', regel: 'Summen Sie das Lied, ohne den Text zu singen. Ihr Team rät den Titel.' }
+  };
+  function radTeam() {
+    var id = z.frage.team;
+    return (z.teams || []).filter(function (t) { return t.id === id; })[0] || { id: id, name: id || '?', e: '?', c: '#F6F0DC' };
+  }
+  function radOrt() { return '<div class="ort">' + esc(z.runde.titel) + ', Zug ' + z.frage.nr + ' von ' + z.frage.von + '</div>'; }
+  function radSteht() { return !!(z.frage.gedreht && jetzt() >= z.start); }
+  function radAnsicht() {
+    var f = z.frage, r = z.rad || {}, t = radTeam(), T = RADHANDY[f.typ];
+    if (!f.gedreht) {
+      return radOrt() + '<div class="karte">' + av(t, 'riesig') + '<h1>' + (r.meinTeam ? 'Ihr Team ist dran!' : 'Team ' + esc(t.name) + ' ist dran') + '</h1>' +
+        '<p class="leise">Gleich dreht sich das Rad am Beamer.</p></div>';
+    }
+    if (!radSteht()) return radOrt() + '<div class="karte"><div class="gross raddreht">🎡</div><h1>Das Rad dreht sich …</h1><p class="leise">Schauen Sie zum Beamer.</p></div>';
+    if (r.vorne && r.begriff) {
+      return radOrt() + '<div class="radkarte2" style="--k:' + T.k + '"><span class="radtyp2">' + T.e + ' ' + T.name + '</span><h1>Sie sind dran!</h1>' +
+        '<p class="leise">Kommen Sie nach vorne.</p><div class="begriff">' + esc(r.begriff) + '</div><p class="regel2">' + T.regel + '</p>' +
+        '<p class="nicht">Nicht den anderen zeigen!</p></div>';
+    }
+    if (r.meinTeam && f.typ === 'quiz') {
+      return radOrt() + '<div class="radkarte2" style="--k:' + T.k + '"><span class="radtyp2">' + T.e + ' ' + T.name + '</span><h1>Ihr Team ist dran!</h1>' +
+        '<p class="radfrage2">' + esc(f.aufgabe || '') + '</p><p class="leise">Antworten Sie laut. Richtig: ' + (f.punkte || 20) + ' Punkte.</p></div>';
+    }
+    if (r.meinTeam) {
+      return radOrt() + '<div class="radkarte2" style="--k:' + T.k + '"><span class="radtyp2">' + T.e + ' ' + T.name + '</span><h1>Ihr Team rät!</h1>' +
+        '<p class="leise">' + (f.mitPerson ? 'Jemand aus Ihrem Team hat das Wort auf dem Handy und kommt nach vorne. ' : '') + 'Rufen Sie Ihre Tipps laut.</p></div>';
+    }
+    return radOrt() + '<div class="karte">' + av(t, 'riesig') + '<h1>Team ' + esc(t.name) + ' ist dran</h1>' +
+      '<p class="leise">' + T.e + ' ' + T.name + '. Schauen Sie zum Beamer und rufen Sie nicht rein.</p></div>';
+  }
+  function radLoesung(f) {
+    var t = radTeam(), T = RADHANDY[f.typ] || RADHANDY.quiz, richtig = f.wertung === 'richtig', meins = !!(z.ich && z.ich.id === f.team);
+    var titel = richtig ? (meins ? 'Ihr Team hat es geschafft!' : 'Punkte für Team ' + esc(t.name)) : 'Diesmal keine Punkte.';
+    var loes = f.typ === 'quiz' ? '<p>' + esc(f.aufgabe || '') + '</p><p>Lösung: <b>' + esc(f.antwort || '') + '</b></p>'
+      : '<p>' + T.e + ' ' + T.name + ': <b>' + esc(f.aufgabe || '') + '</b></p>';
+    return radOrt() + '<div class="ergebnis ' + (richtig ? (meins ? 'gut' : 'mittel') : 'schlecht') + '"><div class="gross">' + (richtig ? '🎉' : '🎡') + '</div>' +
+      '<b class="titel">' + titel + '</b>' + loes + (richtig && meins ? plus(f.punkte || 20) : '') + '</div>' + platzzeile() + infoBlock(f);
+  }
+
   function frageAnsicht() {
     var f = z.frage;
     if (f.art === 'buzzer') return buzzerHinweis();
+    if (f.art === 'rad') return radAnsicht();
     if (f.art === 'tresor') return tresorAnsicht();
     if (f.art === 'bluff') return bluffAnsicht();
     if (f.art === 'hoeher') return hoeherAnsicht();
@@ -1470,6 +1529,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   function aufloesung() {
     var f = z.frage, e = z.ergebnis || {}, m = z.mein, hatte = hatGeantwortet(), info = z.info || {};
     if (f.art === 'buzzer') return buzzerLoesung();
+    if (f.art === 'rad') return radLoesung(f);
     if (f.art === 'jahr') return jahrLoesung(f, e, m, hatte);
     if (f.art === 'kurve') return kurveLoesung(f, e, m, hatte);
     if (f.art === 'tresor') return tresorLoesung(f, e);
@@ -1560,8 +1620,9 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
     var bl = z.phase === 'frage' && z.bluff ? JSON.stringify([z.bluff.teil, z.bluff.wahl]) : '';
     // Höher oder tiefer: Das Spiel läuft am Handy weiter, die eigene Antwort baut nichts neu auf
     var hl = z.phase === 'frage' && z.frage && z.frage.art === 'hoeher';
+    var rad = z.phase === 'frage' && z.frage && z.frage.art === 'rad' ? JSON.stringify([z.rad, z.frage.gedreht, z.frage.typ, z.frage.team, radSteht()]) : '';
     var schluessel = [z.phase, z.runde && z.runde.nr, z.frage && z.frage.nr, ich ? ich.id + ich.name : '-', hl ? '' : JSON.stringify(z.meine), umbenennen,
-      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr, bl].join('|');
+      z.phase === 'stand' || z.phase === 'ende' || z.phase === 'aufloesung' ? JSON.stringify([z.top, ich && ich.platz, ich && ich.punkte, z.ergebnis]) : '', tr, bl, rad].join('|');
     // Beim Tippen des Namens nicht neu zeichnen, sonst ist das Eingabefeld leer
     if ((!ich || umbenennen) && z.phase !== 'ende') schluessel = 'anmelden|' + umbenennen + '|' + (ich ? ich.name : '');
     if (z.runde && z.runde.bilder) ladeVor(z.runde.bilder);
@@ -1584,6 +1645,10 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
         '<h1>' + esc(z.runde.titel) + '</h1><p style="margin-bottom:12px">' + esc(z.runde.regel) + '</p><p class="leise">Gleich geht es los.</p></div>';
     } else if (z.phase === 'frage') {
       inhalt.innerHTML = frageAnsicht();
+      if (z.rad && z.rad.vorne && z.rad.begriff && radSteht()) {
+        var rk = z.runde.nr + '|' + z.frage.nr + '|' + z.frage.gedreht;
+        if (radVibriert !== rk) { radVibriert = rk; if (navigator.vibrate) navigator.vibrate([80, 60, 80]); }
+      }
       if (!hatGeantwortet()) spielZeichnen();
       bindeDetektiv(inhalt);
       tresorAktualisieren(); bluffAktualisieren(); hlGroesse();
@@ -1606,9 +1671,11 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
         (ich ? '<p class="leise">' + ich.punkte + ' Punkte</p>' : '') + '<p style="margin-top:12px;font-weight:800;color:var(--gold)">Frohe Weihnachten und einen guten Rutsch!</p></div>' + (z.top ? rangliste() : '');
     }
   }
-  var letzterStand = null, letzteSeite = '';
+  var letzterStand = null, letzteSeite = '', radVibriert = '', imUhrZeichnen = false;
 
   function uhr() {
+    // Glücksrad: Sobald das Rad steht, erscheint das Wort (oder die Aufgabe), ohne auf die nächste Abfrage zu warten
+    if (z && z.phase === 'frage' && z.frage && z.frage.art === 'rad' && !imUhrZeichnen) { imUhrZeichnen = true; try { zeichnen(); } finally { imUhrZeichnen = false; } }
     if (!z || z.phase !== 'frage' || (z.frage && z.frage.art === 'buzzer')) return;
     var restMs = z.start + z.dauer - jetzt(), rest = Math.max(0, Math.ceil(restMs / 1000)), anteil = Math.max(0, Math.min(1, restMs / z.dauer));
     var lauf = document.getElementById('miniringlauf'), s = document.getElementById('minisek'), ring = document.getElementById('miniring');
