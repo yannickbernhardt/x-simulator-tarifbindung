@@ -789,7 +789,9 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
       huegel + '<circle cx="100" cy="108" r="84" fill="url(#schneeglanz)"/>' + punkte +
       '<ellipse cx="70" cy="66" rx="22" ry="12" fill="#FFFFFF" opacity=".95" transform="rotate(-32 70 66)"/></svg>';
   }
-  /* Tipp-Spiel: Reifen aufpumpen (KFZ) oder Schneeball rollen (Sozialassistenz); d ist der Anteil von 80 Tipps */
+  /* Tipp-Spiel: Reifen aufpumpen (KFZ) oder Schneeball rollen (Sozialassistenz); d ist der Anteil von TIPP_VOLL Tipps.
+     Gezählt wird ohne Deckel bis zur Sicherheitsgrenze des Servers (999); Reifen und Schneeball sind bei 200 Tipps voll. */
+  var TIPP_VOLL = 200, TIPP_GRENZE = 999;
   var MOTIVE = {
     reifen: { svg: reifenSvg, knopf: 'Reifen aufpumpen: hier tippen', los: 'Pumpen!', mal: 'gepumpt',
       form: function (d) { return 'scale(' + (1 + (1 - d) * .12).toFixed(3) + ',' + (.82 + .18 * d).toFixed(3) + ')'; } },
@@ -798,7 +800,7 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   };
   function motiv() { return MOTIVE[(z && z.runde && z.runde.motiv) || 'reifen'] || MOTIVE.reifen; }
   function malePumpe(feld) {
-    var M = motiv(), d = Math.min(1, entwurfFuer().tipps / 80);
+    var M = motiv(), d = Math.min(1, entwurfFuer().tipps / TIPP_VOLL);
     feld.innerHTML = '<div class="pumpe" id="pumpe" data-z="warten"><div class="pumpzahl" id="pumpzahl"></div><div class="pumptext" id="pumptext"></div>' +
       '<button class="reifenknopf" id="reifenknopf" type="button" aria-label="' + M.knopf + '">' + M.svg() + '</button><div class="druck"><i id="druckbalken"></i></div></div>';
     if (d > 0) document.getElementById('druckbalken').style.width = (100 * d).toFixed(1) + '%';
@@ -825,8 +827,8 @@ body.thema-kurve .plus { background: #1D2124; color: #FFB547; }
   function pumpen(ev) {
     var e = entwurfFuer(), fe = z.frage.fenster, t = jetzt() - z.start;
     if (t < fe.ab || t >= fe.bis || hatGeantwortet()) return;
-    e.tipps = Math.min(150, e.tipps + 1);
-    var druck = Math.min(1, e.tipps / 80);
+    e.tipps = Math.min(TIPP_GRENZE, e.tipps + 1);
+    var druck = Math.min(1, e.tipps / TIPP_VOLL);
     var rb = document.getElementById('reifenbild');
     if (rb) rb.style.transform = motiv().form(druck);
     var bal = document.getElementById('druckbalken'); if (bal) bal.style.width = (100 * druck).toFixed(1) + '%';

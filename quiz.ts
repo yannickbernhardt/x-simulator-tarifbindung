@@ -39,7 +39,9 @@ const KULANZ_MS = 1500;
 const SCHAETZ_PUNKTE = [15, 10, 6, 3, 1, 0];
 const FALSCH_ZU_VIEL = 60;        // Töpfe: Wer 60 Cent oder mehr falsch verteilt, bekommt nichts
 const REAKT = { schnell: 250, langsam: 700, min: 100, max: 3000 }; // Reaktionstest in Millisekunden
-const TIPP_MAX = 150;             // Reifen aufpumpen: mehr als 15 Tipps pro Sekunde schafft niemand
+// Reifen aufpumpen und Schneeball rollen: nur eine Sicherheitsgrenze gegen Unsinn. 150 war zu knapp, in der Klasse kamen
+// viele mit mehreren Fingern hin und lagen dann gleichauf (Dez 2026). 999 in 10 Sekunden schafft niemand.
+const TIPP_MAX = 999;
 const NAME_MIN = 2, NAME_MAX = 16;
 const GEO_KM = 1500;              // Wo bin ich?: Punkte wie bei GeoGuessr, 10 × e^(−km / 1500)
 
